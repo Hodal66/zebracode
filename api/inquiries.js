@@ -5,6 +5,7 @@ import { notifyNewInquiry } from '../lib/notify.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+const SOURCES = ['contact', 'quote', 'service', 'academy'];
 const num = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) < 10_000_000 ? Math.round(Number(v)) : null);
 
 export default async function handler(req, res) {
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
   if (clean(b.website, 200)) return res.status(200).json({ ok: true });
 
   const data = {
-    source: b.source === 'quote' ? 'quote' : 'contact',
+    source: SOURCES.includes(b.source) ? b.source : 'contact',
     name: clean(b.name, 120),
     email: clean(b.email, 200).toLowerCase(),
     phone: clean(b.phone, 40),
@@ -32,6 +33,8 @@ export default async function handler(req, res) {
     project_type: clean(b.project_type, 80),
     complexity: clean(b.complexity, 40),
     timeline: clean(b.timeline, 40),
+    budget: clean(b.budget, 40),
+    page: clean(b.page, 200),
     estimate_low: num(b.estimate_low),
     estimate_high: num(b.estimate_high),
     user_agent: clean(req.headers['user-agent'], 300),
@@ -41,7 +44,7 @@ export default async function handler(req, res) {
   if (!data.name) errors.name = 'Please enter your full name.';
   if (!data.email) errors.email = 'Please enter your email address.';
   else if (!EMAIL_RE.test(data.email)) errors.email = 'Please enter a valid email address.';
-  if (data.source === 'contact' && data.message.length < 10) errors.message = 'Please add a few details (at least 10 characters).';
+  if (data.source !== 'quote' && data.message.length < 10) errors.message = 'Please add a few details (at least 10 characters).';
   if (data.source === 'quote' && !data.project_type) errors.project_type = 'Please choose a project type.';
   if (Object.keys(errors).length) return res.status(422).json({ ok: false, error: 'Validation failed', errors });
 

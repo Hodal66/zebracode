@@ -1,0 +1,23 @@
+// Single source of truth for company facts. Only verified details live here.
+export const SITE = {
+  name: 'ZEBRACODE',
+  url: 'https://zebracode.vercel.app',
+  email: 'Zebracode250@gmail.com',
+  phone: '+250 782 439 775',
+  waNumber: '250782439775',
+  address: 'Kigali, Kicukiro, Giporoso, KK18, Rwanda',
+  addressShort: 'Kigali, Rwanda',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Giporoso%2C+Kicukiro%2C+Kigali%2C+Rwanda',
+  reply: 'within one business day',
+  videoSrc: 'https://player.cloudinary.com/embed/?cloud_name=drup6zubq&public_id=image-to-video%2Fi2v_71ffa3bcbd084a5d95999e121ebbd0da&player%5Bautoplay%5D=true&player%5Bmuted%5D=true&player%5Bloop%5D=true&player%5Bcontrols%5D=false',
+  team: [
+    { name: 'Muheto Hodal', role: 'System Manager', initials: 'MH' },
+    { name: 'Muhire Gilbert', role: 'Software Design Engineer', initials: 'MG' },
+    { name: 'Hakizimana Pascal', role: 'UI/UX Designer', initials: 'HP' },
+  ],
+  // Real client feedback ONLY. Leave empty until a client has approved a quote. Each entry: { quote, name, role, company }
+  testimonials: [],
+};
+
+export const wa = (msg) => `https://wa.me/${SITE.waNumber}?text=${encodeURIComponent(msg)}`;
+export const waService = (name) => wa(`Hello ZEBRACODE, I am interested in your ${name} service. I would like to know more about your services and pricing.`);

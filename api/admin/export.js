@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   if (!authed) return res.status(401).end('Not signed in');
   try {
     const rows = await listInquiries({ limit: 1000 });
-    const cols = ['id', 'created_at', 'status', 'source', 'name', 'email', 'phone', 'company', 'country', 'service', 'project_type', 'complexity', 'timeline', 'estimate_low', 'estimate_high', 'message', 'notes'];
+    const cols = ['id', 'created_at', 'status', 'source', 'name', 'email', 'phone', 'company', 'country', 'service', 'project_type', 'complexity', 'timeline', 'budget', 'page', 'estimate_low', 'estimate_high', 'message', 'notes'];
     const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\r\n');
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="zebracode-inquiries-${new Date().toISOString().slice(0, 10)}.csv"`);

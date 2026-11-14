@@ -122,6 +122,7 @@
 (function(){
   var STATUS = {new:'New', in_progress:'In progress', won:'Won', lost:'Lost', spam:'Spam'};
   var COLOR = {new:'var(--new)', in_progress:'var(--prog)', won:'var(--won)', lost:'var(--lost)', spam:'var(--spam)'};
+  var SOURCE = {contact:'Contact form', quote:'Quote wizard', service:'Service request', academy:'Academy registration'};
   var state = {items:[], counts:{}, status:'', q:'', open:null};
   var $ = function(id){ return document.getElementById(id); };
   function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; }
@@ -178,7 +179,7 @@
       var r = el('button','row' + (it.status === 'new' ? ' unread':'')); r.type = 'button';
       var who = el('div','who'); who.appendChild(el('b',null,it.name)); who.appendChild(el('span',null,it.email));
       var what = el('div','what'); what.appendChild(el('b',null, it.source === 'quote' ? (it.project_type || 'Quote request') : (it.service || 'General inquiry')));
-      what.appendChild(el('span',null, it.source === 'quote' ? (it.complexity + ' · ' + it.timeline) : (it.message || '').slice(0,70)));
+      what.appendChild(el('span',null, it.source === 'quote' ? (it.complexity + ' · ' + it.timeline) : ((SOURCE[it.source] || '') + ' · ' + (it.message || '').slice(0,60))));
       var when = el('span','when', fmt(it.created_at)); when.style.color = 'var(--soft)'; when.style.fontSize = '.85rem';
       r.appendChild(who); r.appendChild(what); r.appendChild(when); r.appendChild(badge(it.status));
       r.addEventListener('click', function(){ openDrawer(it.id); });
@@ -193,9 +194,9 @@
     var c = el('button','close','×'); c.type = 'button'; c.setAttribute('aria-label','Close'); c.addEventListener('click', closeDrawer); d.appendChild(c);
     d.appendChild(badge(it.status));
     d.appendChild(el('h2',null,it.name));
-    d.appendChild(el('div','sub','#' + it.id + ' · ' + (it.source === 'quote' ? 'Quote request' : 'Contact form') + ' · ' + fmt(it.created_at)));
+    d.appendChild(el('div','sub','#' + it.id + ' · ' + (SOURCE[it.source] || 'Contact form') + ' · ' + fmt(it.created_at)));
     var dl = el('dl','dl');
-    [['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],
+    [['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],['Budget',it.budget],['Sent from',it.page],
      ['Estimate', it.estimate_low ? '$' + it.estimate_low + ' – $' + it.estimate_high : '']].forEach(function(p){ if(!p[1]) return; dl.appendChild(el('dt',null,p[0])); dl.appendChild(el('dd',null,p[1])); });
     d.appendChild(dl);
     if(it.message){ d.appendChild(el('label',null,'Message')); d.appendChild(el('div','msgbox',it.message)); }

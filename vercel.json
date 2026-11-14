@@ -1,5 +1,4 @@
 {
-  "rewrites": [{ "source": "/admin", "destination": "/admin/index.html" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -11,7 +10,11 @@
       ]
     },
     {
-      "source": "/admin(.*)",
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }]
+    },
+    {
+      "source": "/admin/(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cache-Control", "value": "no-store" }

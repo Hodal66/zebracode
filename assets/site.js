@@ -1,0 +1,141 @@
+/* ZEBRACODE site behaviour: small, dependency-free. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // ---- header state + scroll progress (one rAF-throttled handler)
+  var header = $('#siteHeader'), bar = $('#scrollBar'), ticking = false;
+  function onScroll() {
+    header.classList.toggle('scrolled', window.scrollY > 30);
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(window.scrollY / max, 1) : 0) + ')';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  // ---- mobile menu (focus trap, Escape, scroll lock, inert when closed)
+  var mm = $('#mobileMenu'), openBtn = $('#menuBtn'), closeBtn = $('#menuClose');
+  function focusables() { return $$('a[href],button,summary', mm); }
+  function openMenu() {
+    mm.classList.add('open'); mm.removeAttribute('inert'); mm.setAttribute('aria-hidden', 'false');
+    openBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden';
+    setTimeout(function () { var f = focusables(); if (f[0]) f[0].focus(); }, 60);
+  }
+  function closeMenu() {
+    if (!mm.classList.contains('open')) return;
+    mm.classList.remove('open'); mm.setAttribute('inert', ''); mm.setAttribute('aria-hidden', 'true');
+    openBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; openBtn.focus();
+  }
+  if (openBtn) { openBtn.addEventListener('click', openMenu); closeBtn.addEventListener('click', closeMenu); }
+  $$('.mm-links a', mm).forEach(function (a) { a.addEventListener('click', function () { mm.classList.remove('open'); mm.setAttribute('inert', ''); document.body.style.overflow = ''; }); });
+  document.addEventListener('keydown', function (e) {
+    if (!mm || !mm.classList.contains('open')) return;
+    if (e.key === 'Escape') return closeMenu();
+    if (e.key === 'Tab') {
+      var f = focusables(), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1100 && mm.classList.contains('open')) closeMenu(); });
+
+  // ---- reveal on scroll
+  var items = $$('[data-reveal]');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
+    items.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
+  } else { items.forEach(function (el) { el.classList.add('in'); }); }
+
+  // ---- count-up (final numbers are already in the HTML)
+  var counters = $$('[data-count]');
+  if (counters.length && 'IntersectionObserver' in window && !reduce) {
+    var co = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target, end = parseFloat(el.getAttribute('data-count')), t0 = null; co.unobserve(el);
+        (function tick(ts) { if (t0 === null) t0 = ts; var k = Math.min((ts - t0) / 1200, 1); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(performance.now());
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (el) { co.observe(el); });
+  }
+
+  // ---- portfolio filter
+  var chips = $$('[data-filter]');
+  if (chips.length) {
+    var cards = $$('#projGrid .proj-card'), empty = $('#emptyMsg');
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var f = c.getAttribute('data-filter'), shown = 0;
+        chips.forEach(function (x) { var on = x === c; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        cards.forEach(function (card) { var m = f === 'all' || card.getAttribute('data-cats').split(' ').indexOf(f) > -1; card.hidden = !m; if (m) { shown++; card.classList.add('in'); } });
+        empty.hidden = shown > 0;
+      });
+    });
+  }
+
+  // ---- pricing billing toggle
+  var bills = $$('[data-billing]');
+  bills.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var annual = b.getAttribute('data-billing') === 'annual';
+      bills.forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      $$('.pm').forEach(function (e) { e.hidden = annual; }); $$('.pa').forEach(function (e) { e.hidden = !annual; });
+    });
+  });
+
+  // ---- inquiry forms -> /api/inquiries (never claims success unless the server confirms)
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var CONTACT = { email: 'Zebracode250@gmail.com' };
+  function postInquiry(payload) {
+    return fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok === true, status: r.status, data: j }; }); });
+  }
+  window.zcPostInquiry = postInquiry;
+  var params = new URLSearchParams(location.search);
+
+  $$('form[data-inquiry]').forEach(function (form) {
+    var svc = form.elements.service, msg = form.elements.message, status = $('.status', form), busy = false;
+    var wanted = params.get('service');
+    if (svc && wanted) { for (var i = 0; i < svc.options.length; i++) { if (svc.options[i].text.toLowerCase() === wanted.toLowerCase()) { svc.selectedIndex = i; break; } } }
+    var plan = params.get('plan');
+    if (plan && msg && !msg.value) msg.value = 'I would like to start the SwiftMarket ' + plan + ' plan' + (plan === 'Free' ? '.' : ' with the free trial.') + ' Please tell me how to get set up.';
+
+    function setErr(name, text) {
+      var inp = form.elements[name], e = $('#' + inp.id + '-e', form); if (!e) return;
+      e.textContent = text || ''; if (text) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    }
+    function say(text, cls) { status.textContent = text; status.className = 'status' + (cls ? ' ' + cls : ''); }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var f = form.elements, name = f.name.value.trim(), email = f.email.value.trim(), message = f.message.value.trim();
+      var nE = name ? '' : 'Please enter your full name.';
+      var eE = !email ? 'Please enter your email address.' : (EMAIL_RE.test(email) ? '' : 'Please enter a valid email address.');
+      var mE = message.length >= 10 ? '' : 'Please add a few details (at least 10 characters).';
+      setErr('name', nE); setErr('email', eE); setErr('message', mE);
+      if (nE || eE || mE) { say('Please fix the highlighted fields.', 'bad'); (nE ? f.name : eE ? f.email : f.message).focus(); return; }
+      busy = true; var btn = $('button[type=submit]', form), label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; say('');
+      var source = form.getAttribute('data-source');
+      postInquiry({
+        source: source, name: name, email: email, message: message, page: form.getAttribute('data-page') || location.pathname,
+        phone: f.phone ? f.phone.value.trim() : '', company: f.company ? f.company.value.trim() : '', service: svc ? svc.value : '',
+        budget: f.budget ? f.budget.value : '', timeline: f.timeline ? f.timeline.value : '', website: f.website.value
+      }).then(function (r) {
+        busy = false; btn.disabled = false; btn.textContent = label;
+        if (r.ok) { form.reset(); if (svc && svc.getAttribute('data-default')) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].text === svc.getAttribute('data-default')) svc.selectedIndex = i; } say('Thank you, ' + name.split(' ')[0] + '. We received your request and will reply to ' + email + ' within one business day.', 'ok'); return; }
+        if (r.status === 422 && r.data.errors) { Object.keys(r.data.errors).forEach(function (k) { if (f[k]) setErr(k, r.data.errors[k]); }); say('Please fix the highlighted fields.', 'bad'); return; }
+        if (r.status === 429) { say(r.data.error || 'Too many requests. Please try again in a few minutes.', 'bad'); return; }
+        fallback();
+      }).catch(function () { busy = false; btn.disabled = false; btn.textContent = label; fallback(); });
+      function fallback() {
+        var body = ['Name: ' + name, 'Email: ' + email, 'Phone: ' + (f.phone ? f.phone.value : ''), 'Service: ' + (svc ? svc.value : ''), '', message].join('\n');
+        window.location.href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent('Website enquiry: ' + (svc && svc.value ? svc.value : 'General')) + '&body=' + encodeURIComponent(body);
+        say('We could not send this online, so we opened your email app. Your message is only sent once you press send there. You can also email ' + CONTACT.email + ' or message us on WhatsApp.', 'bad');
+      }
+    });
+  });
+})();
