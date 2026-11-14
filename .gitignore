@@ -9,3 +9,4 @@ _site/
 # Internal company register: never commit
 *.xlsx
 *.docx
+ZEBRACODE-Letterhead/
