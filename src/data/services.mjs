@@ -1,4 +1,4 @@
-// The 12 ZEBRACODE services. Content is intentionally specific to each service.
+// The ZEBRACODE services (one page each). Content is intentionally specific to each service.
 // No prices, guarantees or client claims are invented here; timelines are stated as "depends on scope".
 export const SERVICES = [
   {
@@ -338,7 +338,7 @@ export const SERVICES = [
     examples: [],
     faqs: [
       { q: 'What do I need to send?', a: 'Your departure and destination, travel dates and the number of travellers.' },
-      { q: 'Do you handle visas?', a: 'Flight services cover tickets. For education-related visa guidance, see Study Abroad Assistance.' },
+      { q: 'Do you handle visas?', a: 'Flight services cover tickets. For visa requirements and application guidance, see Visa Application Assistance.' },
       { q: 'How do I get a quote?', a: 'Submit the form or message us on WhatsApp with your trip details.' },
       { q: 'Can you book for a group?', a: 'Yes. Tell us how many travellers and the dates.' },
     ],
@@ -379,6 +379,46 @@ export const SERVICES = [
       { q: 'Which countries do you support?', a: 'Tell us where you want to study in the form and we will confirm what we can help with.' },
       { q: 'What documents will I need?', a: 'It varies by school and country. We give you a clear checklist after our first conversation.' },
       { q: 'Do you charge fees?', a: 'Fees depend on the support you need. Request a quote and we will explain clearly.' },
+      { q: 'Do you help with the visa itself?', a: 'Yes. Visa guidance is available as its own service, Visa Application Assistance, and covers requirements, documents and forms. It cannot guarantee approval.' },
+    ],
+  },
+  {
+    slug: 'visa-application-assistance', name: 'Visa Application Assistance', icon: 'doc', visual: 'visa',
+    short: 'Guidance through visa requirements, documents and application steps, so you apply carefully and completely.',
+    lead: 'A visa application has strict requirements and little room for mistakes. We help you understand what is needed, prepare your documents and complete each step clearly.',
+    meaning: [
+      'Visa application assistance means guidance through the process: working out which visa applies to you, what documents are required, how to complete forms accurately and what the submission steps are.',
+      'We are not an embassy, consulate or government agency, and we cannot guarantee approval, speed or any outcome. Decisions belong to the immigration authorities. Our role is to help you apply carefully and completely.',
+    ],
+    problems: [
+      { t: 'Requirements are unclear', d: 'Official guidance can be long and hard to apply to your own situation.' },
+      { t: 'Document mistakes cause delays', d: 'Missing, outdated or badly presented documents are a common reason applications are slowed down.' },
+      { t: 'Forms are easy to get wrong', d: 'Small errors or inconsistencies between forms and documents create avoidable problems.' },
+      { t: 'You are unsure what comes next', d: 'Appointments, submission steps and follow-up are unfamiliar for many first-time applicants.' },
+    ],
+    offers: [
+      { t: 'Requirements check', d: 'Understand which visa applies and what the authority asks for.' },
+      { t: 'Document checklist', d: 'A clear list of what to gather, tailored to your case.' },
+      { t: 'Form completion guidance', d: 'Help filling in application forms accurately and consistently.' },
+      { t: 'Document organisation', d: 'Guidance on arranging and presenting your supporting documents.' },
+      { t: 'Submission and appointment guidance', d: 'Know the steps for submitting and what to expect.' },
+      { t: 'Questions answered', d: 'Support by email or WhatsApp while you prepare.' },
+    ],
+    benefits: ['A clear checklist from start to finish', 'Fewer avoidable mistakes', 'Honest advice, no unrealistic promises', 'Someone to ask along the way'],
+    process: [
+      { t: 'First conversation', d: 'Your destination, purpose of travel and timeline.' },
+      { t: 'Requirements and checklist', d: 'We map what is required and what you already have.' },
+      { t: 'Prepare documents', d: 'Gather, check and organise everything needed.' },
+      { t: 'Complete forms', d: 'Fill in and review the application together.' },
+      { t: 'Submit and follow up', d: 'Guidance on submission, appointments and next steps.' },
+    ],
+    examples: [],
+    faqs: [
+      { q: 'Can you guarantee that my visa will be approved?', a: 'No. Visa decisions are made by immigration authorities. We help you understand the requirements and submit a careful, complete application, but we cannot promise any outcome.' },
+      { q: 'Which countries and visa types do you help with?', a: 'It depends on your case. Tell us where you are going and why in the request form, and we will confirm honestly whether we can help.' },
+      { q: 'What documents will I need?', a: 'It varies by country and visa type. After our first conversation we give you a clear checklist for your situation.' },
+      { q: 'Can you also help with my study application or flights?', a: 'Yes. See Study Abroad Assistance for school applications and Flight Ticket Services for tickets.' },
+      { q: 'How much does it cost?', a: 'Fees depend on the support you need. Request a quote and we will explain clearly before you commit.' },
     ],
   },
   {

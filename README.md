@@ -2,7 +2,7 @@
 
 Website for **ZEBRACODE**, a Kigali-based technology and digital solutions company.
 
-- **Site:** 35 static pages generated from data + templates (no framework, no client-side dependencies).
+- **Site:** static pages generated from data + templates (no framework, no client-side dependencies).
 - **Inquiries:** every form posts to `/api/inquiries` (Vercel serverless function) and is stored in **Neon Postgres**.
 - **Dashboard:** `/admin/` is a private, login-protected inbox for those inquiries (search, status, notes, CSV export).
 
@@ -10,7 +10,7 @@ Website for **ZEBRACODE**, a Kigali-based technology and digital solutions compa
 
 ```
 src/site.mjs            company facts (email, phone, WhatsApp, address, team, testimonials)
-src/data/services.mjs   the 12 services (one page each)
+src/data/services.mjs   the services (one page each)
 src/data/projects.mjs   portfolio (each item labelled product / concept / client)
 src/data/courses.mjs    the 6 Academy courses
 src/pages.mjs           page builders   |  src/templates.mjs  layout + components  |  src/ui.mjs  icons + visuals

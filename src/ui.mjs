@@ -12,6 +12,7 @@ const P = {
   book: '<path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2Z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7Z"/>',
   box: '<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3.3 7.5 8.7 5 8.7-5M12 22V12"/>',
   flow: '<path d="M21 12a9 9 0 0 0-15-6.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15 6.7L21 16"/><path d="M16 16h5v5"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   check: '<path d="m5 12 5 5L20 7"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
@@ -48,6 +49,7 @@ export const VISUALS = {
   learn: `<div class="mk learn"><div class="lc"><b></b><i></i><i class="s"></i><em><u style="width:72%"></u></em></div><div class="lc"><b></b><i></i><i class="s"></i><em><u style="width:40%"></u></em></div><div class="lc"><b></b><i></i><i class="s"></i><em><u style="width:18%"></u></em></div></div>`,
   travel: `<div class="mk pass"><div class="pass-top"><span>FROM</span><div class="route"><i></i><hr><span class="pl">${icon('plane')}</span><hr><i></i></div><span>TO</span></div><div class="pass-body"><div><small>Date</small><b></b></div><div><small>Travellers</small><b></b></div><div><small>Option</small><b></b></div></div><div class="pass-bar">${bars(18, 'pb')}</div></div>`,
   abroad: `<div class="mk globe"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="80"/><ellipse cx="100" cy="100" rx="36" ry="80"/><path d="M20 100h160M30 64h140M30 136h140"/><circle class="pin" cx="62" cy="70" r="5"/><circle class="pin" cx="132" cy="112" r="5"/></svg><div class="ck"><p><span>${icon('check')}</span><i></i></p><p><span>${icon('check')}</span><i></i></p><p><span></span><i></i></p></div></div>`,
+  visa: `<div class="mk visa"><div class="ppt"><div class="ppt-top"><span></span><i></i></div><div class="ppt-lines"><i></i><i class="s"></i><i></i><i class="s"></i></div><div class="stamp">${icon('check')}</div></div><div class="ck"><p><span>${icon('check')}</span><i></i></p><p><span>${icon('check')}</span><i></i></p><p><span></span><i></i></p></div></div>`,
   product: `<div class="mk pkgs"><div class="pk a">${icon('box')}<i></i></div><div class="pk b">${icon('layout')}<i></i></div><div class="pk c">${icon('shield')}<i></i></div></div>`,
   flow: `<div class="mk flow"><div class="fcol"><small>Today</small>${bars(3, 'fp')}</div><div class="farrow">${icon('arrow')}</div><div class="fcol on"><small>Digital</small>${bars(3, 'fd')}</div></div>`,
 };

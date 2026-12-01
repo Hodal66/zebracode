@@ -55,7 +55,7 @@ function footer() {
           <li>${waIcon}<a href="${wa('Hello ZEBRACODE, I would like to know more about your services.')}" target="_blank" rel="noopener">WhatsApp us</a></li>
           <li>${icon('pin')}<a href="${SITE.mapsUrl}" target="_blank" rel="noopener">${SITE.address}</a></li>
         </ul></div>
-      <div><h2>Services</h2>${list(SERVICES.slice(0, 6).map((s) => [`/services/${s.slug}/`, s.name]).concat([['/services/', 'All 12 services →']]))}</div>
+      <div><h2>Services</h2>${list(SERVICES.slice(0, 6).map((s) => [`/services/${s.slug}/`, s.name]).concat([['/services/', `All ${SERVICES.length} services →`]]))}</div>
       <div><h2>More services</h2>${list(SERVICES.slice(6).map((s) => [`/services/${s.slug}/`, s.name]))}</div>
       <div><h2>Company</h2>${list([['/about/', 'About'], ['/work/', 'Our work'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'], ['/start-a-project/', 'Start a project']])}
         <h2 class="sp">Learn &amp; products</h2>${list([['/academy/', 'ZEBRACODE Academy'], ['/academy/courses/', 'All courses'], ['/swiftmarket/', 'SwiftMarket']])}</div>
