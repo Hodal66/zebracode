@@ -2,7 +2,7 @@
 export const SITE = {
   name: 'ZEBRACODE',
   url: 'https://zebracode.vercel.app',
-  email: 'Zebracode250@gmail.com',
+  email: 'Zebracode25@gmail.com',
   phone: '+250 782 439 775',
   waNumber: '250782439775',
   address: 'Kigali, Kicukiro, Giporoso, KK18, Rwanda',

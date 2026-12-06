@@ -47,7 +47,7 @@
   function mailto() {
     var e = est();
     var lines = ['Project type: ' + state.type, 'Complexity: ' + state.complexity, 'Timeline: ' + state.timeline, 'Automatic estimate (not a quote): $' + e.low + ' – $' + e.high, '', 'Name: ' + state.name, 'Email: ' + state.email, 'Phone: ' + (state.phone || '-'), 'Company: ' + (state.company || '-'), 'Country: ' + (state.country || '-'), '', state.idea || ''];
-    return 'mailto:Zebracode250@gmail.com?subject=' + encodeURIComponent('Project request: ' + state.type + ' (' + state.name + ')') + '&body=' + encodeURIComponent(lines.join('\n'));
+    return 'mailto:Zebracode25@gmail.com?subject=' + encodeURIComponent('Project request: ' + state.type + ' (' + state.name + ')') + '&body=' + encodeURIComponent(lines.join('\n'));
   }
   function render(focus) {
     dots.forEach(function (d) { d.classList.toggle('active', parseInt(d.getAttribute('data-s'), 10) <= Math.min(step, 4)); });

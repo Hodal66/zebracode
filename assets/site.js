@@ -90,7 +90,7 @@
 
   // ---- inquiry forms -> /api/inquiries (never claims success unless the server confirms)
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  var CONTACT = { email: 'Zebracode250@gmail.com' };
+  var CONTACT = { email: 'Zebracode25@gmail.com' };
   function postInquiry(payload) {
     return fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok === true, status: r.status, data: j }; }); });
