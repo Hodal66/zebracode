@@ -1,0 +1,49 @@
+# ZEBRACODE
+
+> ZEBRACODE is a technology and digital solutions company based in Kigali, Kicukiro, Giporoso, KK18, Rwanda. It designs and builds websites, mobile and web applications and software, runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform. It works with clients in Rwanda and worldwide.
+
+- Website: https://zebracode.app/
+- Email: Zebracode25@gmail.com
+- Phone and WhatsApp: +250 782 439 775
+- Address: Kigali, Kicukiro, Giporoso, KK18, Rwanda
+- Team: Muheto Hodal (System Manager), Muhire Gilbert (Software Design Engineer), Hakizimana Pascal (UI/UX Designer)
+- Typical reply time: within one business day
+
+## Services
+
+- [Website Development](https://zebracode.app/services/website-development/): Fast, mobile-first websites and online stores that explain your business and turn visitors into enquiries.
+- [Mobile App Development](https://zebracode.app/services/mobile-app-development/): iOS and Android apps, from first sketch to app-store launch.
+- [Web Application Development](https://zebracode.app/services/web-application-development/): Dashboards, portals and internal tools built around how your team actually works.
+- [UI/UX Design](https://zebracode.app/services/ui-ux-design/): Interfaces designed around real users, tested before a line of code ships.
+- [Software Development](https://zebracode.app/services/software-development/): Custom systems and APIs for businesses whose needs outgrow off-the-shelf tools.
+- [Digital Marketing](https://zebracode.app/services/digital-marketing/): Positioning, content and campaigns that bring the right people to what you have built.
+- [AI Training & Monitoring](https://zebracode.app/services/ai-training-monitoring/): Practical AI adoption for teams: tools, workflows and ongoing support.
+- [Technology Training](https://zebracode.app/services/technology-training/): Courses in development, design and digital skills, taught by people who ship.
+- [Flight Ticket Services](https://zebracode.app/services/flight-ticket-services/): Ticket search and booking assistance for personal and business travel.
+- [Study Abroad & Scholarship Assistance](https://zebracode.app/services/study-abroad-assistance/): We help students find schools and scholarships around the world, then apply with confidence.
+- [Visa Application Assistance](https://zebracode.app/services/visa-application-assistance/): Guidance through visa requirements, documents and application steps, so you apply carefully and completely.
+- [Ready-Made Products](https://zebracode.app/services/ready-made-products/): Software we've already built, ready to license and launch on quickly.
+- [Business Digitalization](https://zebracode.app/services/business-digitalization/): Moving paper-based operations onto tools that save time and reduce error.
+
+## Work
+
+- [SwiftMarket](https://zebracode.app/work/swiftmarket/): A hosted platform for launching and running an online store without starting from zero.
+- [Hotel booking website](https://zebracode.app/work/hotel-booking-concept/): A design demonstration of a booking-focused hotel website with a simple search and clear room options. (concept design, not client work)
+- [Delivery tracking app](https://zebracode.app/work/delivery-tracking-concept/): A design demonstration of live delivery tracking: route map, courier details and a clear arrival time. (concept design, not client work)
+- [Payments dashboard](https://zebracode.app/work/payments-dashboard-concept/): A design demonstration of a merchant payments dashboard built for clarity at a glance. (concept design, not client work)
+
+## ZEBRACODE Academy
+
+- [Web Development](https://zebracode.app/academy/courses/web-development/): Learn to design, build and publish websites from scratch.
+- [Mobile App Development](https://zebracode.app/academy/courses/mobile-app-development/): Build apps for phones and learn how an app goes from idea to store.
+- [UI/UX Design](https://zebracode.app/academy/courses/ui-ux-design/): Design interfaces people understand, using the process professional designers follow.
+- [Programming](https://zebracode.app/academy/courses/programming/): The core skills behind all software: logic, data and problem solving.
+- [Digital Marketing](https://zebracode.app/academy/courses/digital-marketing/): Learn to reach customers online with content, social media and search.
+- [Artificial Intelligence for Business](https://zebracode.app/academy/courses/ai-for-business/): Understand AI tools and use them safely and productively at work.
+
+## Company
+
+- [About](https://zebracode.app/about/): Who ZEBRACODE is, mission and team
+- [Pricing](https://zebracode.app/pricing/): SwiftMarket plans
+- [Contact](https://zebracode.app/contact/): Ways to reach the team
+- [Start a project](https://zebracode.app/start-a-project/): Request a quote
