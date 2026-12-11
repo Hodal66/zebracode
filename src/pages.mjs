@@ -3,7 +3,7 @@ import { SERVICES, serviceBySlug } from './data/services.mjs';
 import { PROJECTS, CATEGORIES, KINDS, projectBySlug } from './data/projects.mjs';
 import { COURSES } from './data/courses.mjs';
 import { icon, waIcon, visual } from './ui.mjs';
-import { page, esc, crumbs, crumbSchema, head, serviceCard, courseCard, projectCard, steps, faq, faqSchema, ctaBand, inquiryForm, contactAside, orgSchema, SERVICE_OPTIONS, COURSE_OPTIONS, KIND_LABEL } from './templates.mjs';
+import { page, esc, crumbs, crumbSchema, head, serviceCard, courseCard, projectCard, steps, faq, faqSchema, websiteSchema, ctaBand, inquiryForm, contactAside, orgSchema, SERVICE_OPTIONS, COURSE_OPTIONS, KIND_LABEL } from './templates.mjs';
 
 const NUM = { 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen' };
 const GENERAL_WA = 'Hello ZEBRACODE, I would like to know more about your services.';
@@ -96,7 +96,7 @@ ${ctaBand({ title: 'Have an idea? Let’s turn it into something meaningful.', t
   return page({
     title: 'ZEBRACODE: Digital Products, Design & Technology, Kigali', path: '/',
     desc: 'ZEBRACODE is a Kigali-based technology company building websites, apps and software, with AI training, Academy courses, study-abroad and scholarship support.',
-    body, schema: [orgSchema(), faqSchema(GENERAL_FAQS)],
+    body, schema: [orgSchema(), websiteSchema(), faqSchema(GENERAL_FAQS)],
   });
 }
 
