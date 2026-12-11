@@ -34,5 +34,37 @@ const prio = (u) => (u === '/' ? '1.0' : u.split('/').filter(Boolean).length ===
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([u]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod><priority>${prio(u)}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
+// llms.txt: a plain-language summary for AI assistants and answer engines (https://llmstxt.org), built from the same data as the pages.
+const team = SITE.team.map((t) => `${t.name} (${t.role})`).join(', ');
+fs.writeFileSync(path.join(ROOT, 'llms.txt'), `# ${SITE.name}
+
+> ${SITE.name} is a technology and digital solutions company based in ${SITE.address}. It designs and builds websites, mobile and web applications and software, runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform. It works with clients in Rwanda and worldwide.
+
+- Website: ${SITE.url}/
+- Email: ${SITE.email}
+- Phone and WhatsApp: ${SITE.phone}
+- Address: ${SITE.address}
+- Team: ${team}
+- Typical reply time: ${SITE.reply}
+
+## Services
+
+${SERVICES.map((s) => `- [${s.name}](${SITE.url}/services/${s.slug}/): ${s.short}`).join('\n')}
+
+## Work
+
+${PROJECTS.map((p) => `- [${p.name}](${SITE.url}/work/${p.slug}/): ${p.short}${p.kind === 'concept' ? ' (concept design, not client work)' : ''}`).join('\n')}
+
+## ZEBRACODE Academy
+
+${COURSES.map((c) => `- [${c.name}](${SITE.url}/academy/courses/${c.slug}/): ${c.short}`).join('\n')}
+
+## Company
+
+- [About](${SITE.url}/about/): Who ZEBRACODE is, mission and team
+- [Pricing](${SITE.url}/pricing/): SwiftMarket plans
+- [Contact](${SITE.url}/contact/): Ways to reach the team
+- [Start a project](${SITE.url}/start-a-project/): Request a quote
+`);
 fs.writeFileSync(path.join(ROOT, 'scripts/pages.json'), JSON.stringify(pages.map(([u]) => u)));
-console.log(`built ${pages.length} pages + 404 + sitemap + robots`);
+console.log(`built ${pages.length} pages + 404 + sitemap + robots + llms.txt`);
