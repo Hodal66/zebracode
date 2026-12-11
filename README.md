@@ -57,3 +57,7 @@ If the database is unreachable the forms fall back to opening the visitor's emai
 ## Deploy
 
 Every push to `main` deploys on Vercel.
+
+## Telling search engines about new pages
+
+After a deploy, run `node scripts/indexnow.mjs` to submit every page to Bing (and other IndexNow engines), or pass paths to submit only those, e.g. `node scripts/indexnow.mjs /insights/new-post/`. The key file in the site root must stay published.
