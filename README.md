@@ -28,7 +28,14 @@ The generated `index.html` files are committed, so Vercel serves them directly w
 npm install
 node scripts/build.mjs          # regenerate pages after editing anything in src/
 node scripts/check-links.mjs    # must report no problems before you push
+node scripts/test-api.mjs       # contact form + admin API tests (in-memory, safe to run anywhere)
 ```
+
+Vercel runs `check-links.mjs` and `test-api.mjs` on every deploy (`buildCommand` in `vercel.json`). If either fails, the deploy stops and the live site stays as it was.
+
+- **Add an Insights article:** add an entry at the top of `POSTS` in `src/data/posts.mjs`, then rebuild. For its sharing image run `pip install fonttools brotli cairocffi pillow`, then `python3 scripts/make-og.py && node scripts/build.mjs`. Pages without an image fall back to `assets/og.png`.
+- **Security headers:** the Content-Security-Policy lives in `vercel.json`. If you add an outside service (analytics, chat widget, new video host), add its domain there, or the browser will block it. The inline script hash covers `document.documentElement.classList.add('js')` only; keep other scripts in files.
+- **Fonts** are self-hosted in `assets/fonts/` (SIL Open Font License, see the licence files there).
 
 - **Edit a service / course / project:** change its entry in `src/data/`, rebuild, push.
 - **Add a real testimonial:** add `{ quote, name, role, company }` to `testimonials` in `src/site.mjs`. The empty state disappears automatically. Only add feedback a client has approved.

@@ -53,6 +53,10 @@ for (const [p, s] of Object.entries(html)) {
   const og = (s.match(/property="og:url" content="([^"]*)"/) || [])[1];
   if (og && !og.startsWith(PRIMARY + '/')) problems.push(`${p}: og:url not on ${PRIMARY} → ${og}`);
 }
+for (const [p, s] of Object.entries(html)) {
+  const ogi = (s.match(/property="og:image" content="([^"]*)"/) || [])[1];
+  if (ogi && !fs.existsSync(path.join(ROOT, ogi.replace(PRIMARY, '')))) problems.push(`${p}: og:image file missing → ${ogi}`);
+}
 const robots = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
 if (!robots.includes(`Sitemap: ${PRIMARY}/sitemap.xml`)) problems.push(`robots.txt: Sitemap line must be "Sitemap: ${PRIMARY}/sitemap.xml"`);
 if (!/Disallow: \/admin\//.test(robots) || !/Disallow: \/api\//.test(robots)) problems.push('robots.txt: must block /admin/ and /api/');
