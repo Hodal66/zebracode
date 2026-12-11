@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node scripts/check-links.mjs",
+  "outputDirectory": ".",
   "redirects": [
     {
       "source": "/:path*",
