@@ -19,6 +19,20 @@ EYEBROW = {"services": "Service", "work": "Our work", "academy": "ZEBRACODE Acad
            "start-a-project": "Start a project", "privacy": "Policy", "terms": "Policy"}
 
 
+# section labels for the translated pages (the page title and description come from the translated page itself)
+EYEBROW_I18N = {
+    "fr": {"Service": "Service", "Our work": "Nos réalisations", "Insights": "Articles", "Pricing": "Tarifs", "About": "À propos",
+           "Contact": "Contact", "Start a project": "Démarrer un projet", "Policy": "Politique",
+           "Digital products · Design · Technology": "Produits numériques · Design · Technologie"},
+    "sw": {"Service": "Huduma", "Our work": "Kazi zetu", "Insights": "Makala", "Pricing": "Bei", "About": "Kuhusu",
+           "Contact": "Mawasiliano", "Start a project": "Anzisha mradi", "Policy": "Sera",
+           "Digital products · Design · Technology": "Bidhaa za kidijitali · Usanifu · Teknolojia"},
+    "rw": {"Service": "Serivisi", "Our work": "Ibyo twakoze", "Insights": "Inyandiko", "Pricing": "Ibiciro", "About": "Abo turi bo",
+           "Contact": "Twandikire", "Start a project": "Tangira umushinga", "Policy": "Politiki",
+           "Digital products · Design · Technology": "Ibicuruzwa by’ikoranabuhanga · Igishushanyo · Ikoranabuhanga"},
+}
+
+
 def static_font(woff2, weight, name):
     f = TTFont(os.path.join(ROOT, "assets", "fonts", woff2))
     f.flavor = None
@@ -67,8 +81,12 @@ def draw(url, title, desc, out):
     c.set_source_rgba(*BLUE, 0.35); c.set_line_width(6)
     c.arc(1010, 250, 165, -0.6, 2.2); c.stroke()
 
-    seg = url.strip("/").split("/")[0] if url != "/" else ""
-    eyebrow = EYEBROW.get(seg, "Digital products · Design · Technology").upper()
+    parts = url.strip("/").split("/")
+    lang = parts[0] if parts and parts[0] in EYEBROW_I18N else None
+    seg = (parts[1] if lang and len(parts) > 1 else ("" if lang else parts[0])) if url != "/" else ""
+    eyebrow = EYEBROW.get(seg, "Digital products · Design · Technology")
+    if lang: eyebrow = EYEBROW_I18N[lang].get(eyebrow, eyebrow)
+    eyebrow = eyebrow.upper()
     c.set_source_rgb(*BLUE); c.rectangle(70, 77, 34, 3); c.fill()
     c.select_font_face("ZC Body Bold"); c.set_font_size(19)
     c.set_source_rgba(0.72, 0.78, 0.9, 1); c.move_to(118, 86); c.show_text(eyebrow)
