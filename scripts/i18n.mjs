@@ -111,6 +111,10 @@ function translatePage(html, lang, dict, missing, urlPath) {
       if (name === 'meta') {
         const a = attrsOf(tag);
         if ((META_KEYS.test(a.name || '') || META_KEYS.test(a.property || '')) && a.content) tag = tag.replace(/\scontent="([^"]*)"/, (m, v) => ` content="${escAttr(tr(decode(v)))}"`);
+        if ((a.property === 'og:image' || a.name === 'twitter:image') && urlPath !== '/404.html') {
+          const slug = `${lang}${urlPath}`.replace(/^\/|\/$/g, '').replace(/\//g, '-');
+          if (fs.existsSync(path.join(ROOT, 'assets', 'og', `${slug}.jpg`))) tag = tag.replace(/\scontent="([^"]*)"/, ` content="${SITE.url}/assets/og/${slug}.jpg"`);
+        }
         if (a.property === 'og:url') tag = tag.replace(/\scontent="([^"]*)"/, (m, v) => ` content="${prefixAbs(lang, v)}"`);
       }
       if (name === 'link' && /rel="canonical"/.test(tag)) tag = tag.replace(/href="([^"]*)"/, (m, v) => `href="${prefixAbs(lang, v.replace(/^\/[a-z]{2}(?=\/)/, ''))}"`);
