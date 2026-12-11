@@ -61,7 +61,7 @@ nav.primary{display:flex;align-items:center;gap:26px;margin-left:auto}
 .menu-all{display:flex;align-items:center;gap:8px;margin-top:8px;padding:12px;border-top:1px solid var(--line-d);color:#8fb0ff;font-weight:700;font-size:.85rem}.menu-all .ic{width:16px;height:16px}
 .nav-right{display:flex;align-items:center;gap:14px}
 .hamburger{display:none;background:none;border:0;color:#fff;padding:6px}.hamburger .ic{width:26px;height:26px}
-@media (max-width:1100px){nav.primary,.nav-right .btn{display:none}.hamburger{display:block}.nav-right{margin-left:auto}}
+@media (max-width:1300px){nav.primary,.nav-right .btn{display:none}.hamburger{display:block}.nav-right{margin-left:auto}}
 .mobile-menu{position:fixed;inset:0;background:var(--deep);z-index:150;display:flex;flex-direction:column;overflow:auto;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .mobile-menu.open{opacity:1;visibility:visible}
 .mm-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px}
@@ -358,4 +358,6 @@ path.line{pathLength:1}
 .mm-langs{display:flex;flex-wrap:wrap;gap:8px;padding:8px 24px 0}
 .mm-langs a{color:rgba(255,255,255,.85);text-decoration:none;font-size:14px;padding:7px 12px;border:1px solid var(--line-d);border-radius:999px}
 .mm-langs a[aria-current]{border-color:var(--blue);color:#fff;background:rgba(47,111,237,.18)}
-@media (max-width:1100px){.lang-switch{display:none}}
+@media (max-width:1300px){.lang-switch{display:none}}
+/* keep menu labels and the header button on one line in every language */
+.nav-link,.nav-right .btn{white-space:nowrap}
