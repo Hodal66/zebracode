@@ -3,6 +3,7 @@
 > ZEBRACODE is a technology and digital solutions company based in Kigali, Kicukiro, Giporoso, KK18, Rwanda. It designs and builds websites, mobile and web applications and software, runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform. It works with clients in Rwanda and worldwide.
 
 - Website: https://zebracode.app/
+- Languages: English (https://zebracode.app/), French (https://zebracode.app/fr/), Kiswahili (https://zebracode.app/sw/), Kinyarwanda (https://zebracode.app/rw/)
 - Email: Zebracode25@gmail.com
 - Phone and WhatsApp: +250 782 439 775
 - Address: Kigali, Kicukiro, Giporoso, KK18, Rwanda

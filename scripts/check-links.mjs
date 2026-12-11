@@ -39,7 +39,8 @@ for (const [page, src] of Object.entries(html)) {
   // structure
   const h1 = (src.match(/<h1\b/g) || []).length; if (h1 !== 1) problems.push(`${page}: ${h1} <h1> elements`);
   if (!/<title>[^<]{10,}/.test(src)) problems.push(`${page}: weak/missing <title>`);
-  const d = (src.match(/<meta name="description" content="([^"]*)"/) || [])[1]; if (!d || d.length < 50 || d.length > 175) problems.push(`${page}: meta description length ${d ? d.length : 0}`);
+  const d = (src.match(/<meta name="description" content="([^"]*)"/) || [])[1]; const maxD = /^\/(fr|sw|rw)\//.test(page) ? 220 : 175; // translations run longer than English
+  if (!d || d.length < 50 || d.length > maxD) problems.push(`${page}: meta description length ${d ? d.length : 0}`);
   if (!/rel="canonical"/.test(src)) problems.push(`${page}: no canonical`);
   for (const m of src.matchAll(/<button\b([^>]*)>/g)) { if (!/\btype=/.test(m[1])) problems.push(`${page}: <button> without type → ${m[1].slice(0, 60)}`); }
 }

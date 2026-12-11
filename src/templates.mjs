@@ -146,11 +146,11 @@ export function inquiryForm({ id, source, options, selected = '', selectLabel = 
       ${source === 'academy' ? '' : `<div class="field"><label for="${id}-company">Company name <em>(optional)</em></label><input id="${id}-company" name="company" type="text" autocomplete="organization"></div>`}
     </div>
     <div class="field"><label for="${id}-service">${selectLabel}</label>
-      <select id="${id}-service" name="service" data-default="${esc(selected)}"><option value="">Select…</option>${options.map((o) => `<option${o === selected ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+      <select id="${id}-service" name="service" data-default="${esc(selected)}"><option value="">Select…</option>${options.map((o) => `<option value="${esc(o)}"${o === selected ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
     <div class="field"><label for="${id}-message">${msgLabel}</label><textarea id="${id}-message" name="message" rows="5" placeholder="${esc(msgPlaceholder)}" required aria-describedby="${id}-message-e"></textarea><span class="err" id="${id}-message-e" role="alert"></span></div>
     ${optional && source !== 'academy' ? `<div class="row2">
-      <div class="field"><label for="${id}-budget">Budget range <em>(optional)</em></label><select id="${id}-budget" name="budget"><option value="">Select…</option>${BUDGETS.map((b) => `<option>${b}</option>`).join('')}</select></div>
-      <div class="field"><label for="${id}-timeline">Expected completion time <em>(optional)</em></label><select id="${id}-timeline" name="timeline"><option value="">Select…</option>${TIMELINES.map((b) => `<option>${b}</option>`).join('')}</select></div></div>` : ''}
+      <div class="field"><label for="${id}-budget">Budget range <em>(optional)</em></label><select id="${id}-budget" name="budget"><option value="">Select…</option>${BUDGETS.map((b) => `<option value="${esc(b)}">${b}</option>`).join('')}</select></div>
+      <div class="field"><label for="${id}-timeline">Expected completion time <em>(optional)</em></label><select id="${id}-timeline" name="timeline"><option value="">Select…</option>${TIMELINES.map((b) => `<option value="${esc(b)}">${b}</option>`).join('')}</select></div></div>` : ''}
     <button class="btn btn-solid" type="submit">${submit}</button>
     <p class="form-note">${note || `We reply ${SITE.reply}. Your details are used only to answer your request.`} See our <a href="/privacy/">Privacy Policy</a>.</p>
     <div class="status" role="status" aria-live="polite"></div>

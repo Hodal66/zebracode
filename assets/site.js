@@ -88,8 +88,14 @@
     });
   });
 
+  // ---- language switcher: close on outside click or Escape
+  document.addEventListener('click', function (e) { $$('.lang-switch[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('.lang-switch[open]').forEach(function (d) { d.removeAttribute('open'); }); });
+
   // ---- inquiry forms -> /api/inquiries (never claims success unless the server confirms)
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // UI text for non-English pages comes from /assets/i18n/<lang>.js (window.ZC_I18N); English is the fallback.
+  var T = window.zcT = function (s, vars) { var d = window.ZC_I18N, out = (d && d[s]) || s; if (vars) Object.keys(vars).forEach(function (k) { out = out.split('{' + k + '}').join(vars[k]); }); return out; };
   var CONTACT = { email: 'Zebracode25@gmail.com' };
   function postInquiry(payload) {
     return fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
@@ -101,9 +107,9 @@
   $$('form[data-inquiry]').forEach(function (form) {
     var svc = form.elements.service, msg = form.elements.message, status = $('.status', form), busy = false;
     var wanted = params.get('service');
-    if (svc && wanted) { for (var i = 0; i < svc.options.length; i++) { if (svc.options[i].text.toLowerCase() === wanted.toLowerCase()) { svc.selectedIndex = i; break; } } }
+    if (svc && wanted) { for (var i = 0; i < svc.options.length; i++) { if (svc.options[i].value.toLowerCase() === wanted.toLowerCase()) { svc.selectedIndex = i; break; } } }
     var plan = params.get('plan');
-    if (plan && msg && !msg.value) msg.value = 'I would like to start the SwiftMarket ' + plan + ' plan' + (plan === 'Free' ? '.' : ' with the free trial.') + ' Please tell me how to get set up.';
+    if (plan && msg && !msg.value) msg.value = T(plan === 'Free' ? 'I would like to start the SwiftMarket {plan} plan. Please tell me how to get set up.' : 'I would like to start the SwiftMarket {plan} plan with the free trial. Please tell me how to get set up.', { plan: plan });
 
     function setErr(name, text) {
       var inp = form.elements[name], e = $('#' + inp.id + '-e', form); if (!e) return;
@@ -113,12 +119,12 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault(); if (busy) return;
       var f = form.elements, name = f.name.value.trim(), email = f.email.value.trim(), message = f.message.value.trim();
-      var nE = name ? '' : 'Please enter your full name.';
-      var eE = !email ? 'Please enter your email address.' : (EMAIL_RE.test(email) ? '' : 'Please enter a valid email address.');
-      var mE = message.length >= 10 ? '' : 'Please add a few details (at least 10 characters).';
+      var nE = name ? '' : T('Please enter your full name.');
+      var eE = !email ? T('Please enter your email address.') : (EMAIL_RE.test(email) ? '' : T('Please enter a valid email address.'));
+      var mE = message.length >= 10 ? '' : T('Please add a few details (at least 10 characters).');
       setErr('name', nE); setErr('email', eE); setErr('message', mE);
-      if (nE || eE || mE) { say('Please fix the highlighted fields.', 'bad'); (nE ? f.name : eE ? f.email : f.message).focus(); return; }
-      busy = true; var btn = $('button[type=submit]', form), label = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…'; say('');
+      if (nE || eE || mE) { say(T('Please fix the highlighted fields.'), 'bad'); (nE ? f.name : eE ? f.email : f.message).focus(); return; }
+      busy = true; var btn = $('button[type=submit]', form), label = btn.textContent; btn.disabled = true; btn.textContent = T('Sending…'); say('');
       var source = form.getAttribute('data-source');
       postInquiry({
         source: source, name: name, email: email, message: message, page: form.getAttribute('data-page') || location.pathname,
@@ -126,15 +132,15 @@
         budget: f.budget ? f.budget.value : '', timeline: f.timeline ? f.timeline.value : '', website: f.website.value
       }).then(function (r) {
         busy = false; btn.disabled = false; btn.textContent = label;
-        if (r.ok) { form.reset(); if (svc && svc.getAttribute('data-default')) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].text === svc.getAttribute('data-default')) svc.selectedIndex = i; } say('Thank you, ' + name.split(' ')[0] + '. We received your request and will reply to ' + email + ' within one business day.', 'ok'); return; }
-        if (r.status === 422 && r.data.errors) { Object.keys(r.data.errors).forEach(function (k) { if (f[k]) setErr(k, r.data.errors[k]); }); say('Please fix the highlighted fields.', 'bad'); return; }
-        if (r.status === 429) { say(r.data.error || 'Too many requests. Please try again in a few minutes.', 'bad'); return; }
+        if (r.ok) { form.reset(); if (svc && svc.getAttribute('data-default')) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].value === svc.getAttribute('data-default')) svc.selectedIndex = i; } say(T('Thank you, {name}. We received your request and will reply to {email} within one business day.', { name: name.split(' ')[0], email: email }), 'ok'); return; }
+        if (r.status === 422 && r.data.errors) { Object.keys(r.data.errors).forEach(function (k) { if (f[k]) setErr(k, T(r.data.errors[k])); }); say(T('Please fix the highlighted fields.'), 'bad'); return; }
+        if (r.status === 429) { say(T(r.data.error || 'Too many requests. Please try again in a few minutes.'), 'bad'); return; }
         fallback();
       }).catch(function () { busy = false; btn.disabled = false; btn.textContent = label; fallback(); });
       function fallback() {
         var body = ['Name: ' + name, 'Email: ' + email, 'Phone: ' + (f.phone ? f.phone.value : ''), 'Service: ' + (svc ? svc.value : ''), '', message].join('\n');
         window.location.href = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent('Website enquiry: ' + (svc && svc.value ? svc.value : 'General')) + '&body=' + encodeURIComponent(body);
-        say('We could not send this online, so we opened your email app. Your message is only sent once you press send there. You can also email ' + CONTACT.email + ' or message us on WhatsApp.', 'bad');
+        say(T('We could not send this online, so we opened your email app. Your message is only sent once you press send there. You can also email {email} or message us on WhatsApp.', { email: CONTACT.email }), 'bad');
       }
     });
   });
