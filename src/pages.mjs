@@ -3,6 +3,7 @@ import { SERVICES, serviceBySlug } from './data/services.mjs';
 import { PROJECTS, CATEGORIES, KINDS, projectBySlug } from './data/projects.mjs';
 import { COURSES } from './data/courses.mjs';
 import { POSTS } from './data/posts.mjs';
+import { LOCAL } from './data/local.mjs';
 import { icon, waIcon, visual } from './ui.mjs';
 import { page, esc, crumbs, crumbSchema, head, serviceCard, courseCard, projectCard, steps, faq, faqSchema, websiteSchema, ctaBand, inquiryForm, contactAside, orgSchema, SERVICE_OPTIONS, COURSE_OPTIONS, KIND_LABEL } from './templates.mjs';
 
@@ -110,6 +111,7 @@ export function servicesIndex() {
     schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'What we offer', title: 'Our services', lead: `${NUM[SERVICES.length]} services under one roof. Pick one to see what it covers, how we work and how to request it.`, actions: btn('/start-a-project/', 'Start a Project') + waBtn(GENERAL_WA, 'Ask on WhatsApp') })}
 ${sec(`<h2 class="sr-only">All services</h2><div class="svc-grid">${SERVICES.map(serviceCard).join('')}</div>`)}
+${sec(`${head('In Rwanda', 'Popular with Rwandan businesses', 'Guides to the projects businesses in Kigali and across Rwanda ask us about most.')}<div class="svc-grid">${LOCAL.map(localCard).join('')}</div>`, 'sec-soft')}
 ${ctaBand({ title: 'Not sure which service you need?', text: 'Describe your goal and we will point you to the right starting point.', primary: ['/contact/', 'Talk to us'], waMsg: GENERAL_WA })}`,
   });
 }
@@ -385,5 +387,29 @@ export function postPage(p) {
 <section class="sec"><div class="wrap narrow prose"><p class="small">Published ${fmtDate(p.date)} · ${p.readMins} min read · ZEBRACODE team</p>${body}${p.sources ? `<h2>Sources</h2><ul>${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>
 ${rel.length ? sec(`${head('Related services', 'How we can help')}<div class="svc-grid three">${rel.map(serviceCard).join('')}</div>`, 'sec-soft') : ''}
 ${ctaBand({ title: 'Ready to start your project?', text: 'Tell us about your business and we will reply within one business day.', primary: ['/start-a-project/', 'Start a Project'], waMsg: GENERAL_WA })}`,
+  });
+}
+
+// ============================================================ RWANDA SEARCH PAGES
+const localCard = (l) => `<a class="svc-card" href="/${l.slug}/" data-reveal><span class="svc-ic">${icon(l.icon)}</span><h3>${esc(l.title)}</h3><p>${esc(l.desc)}</p><span class="more">Read the guide ${icon('arrow')}</span></a>`;
+
+export function localPage(l) {
+  const c = [['/', 'Home'], [`/${l.slug}/`, l.title]];
+  const svc = serviceBySlug[l.service];
+  const alt = l.alt === 'swiftmarket' ? null : serviceBySlug[l.alt];
+  const msg = `Hello ZEBRACODE, I found your ${l.title} page and I would like to discuss my project.`;
+  const others = LOCAL.filter((x) => x.slug !== l.slug);
+  return page({
+    title: l.title, path: `/${l.slug}/`, desc: l.desc,
+    schema: [crumbSchema(c), faqSchema(l.faqs), { '@context': 'https://schema.org', '@type': 'Service', name: l.title, description: l.desc, serviceType: svc.name, provider: { '@id': `${SITE.url}/#organization` }, areaServed: { '@type': 'Country', name: 'Rwanda' } }],
+    body: `${phero({ crumb: crumbs(c), tag: 'Kigali, Rwanda', title: esc(l.h1), lead: esc(l.lead), actions: btn('#request', `Get a quote ${icon('arrow')}`) + waBtn(msg), vis: visual(l.visual) })}
+${sec(`<div class="split"><div>${head('What you get', 'What is included')}${li(l.gets)}</div>
+<div class="callout">${icon('pin')}<h3>Based in Kigali</h3><p>${esc(SITE.address)}</p><p>We reply ${esc(SITE.reply)}.</p><p><a href="/services/${svc.slug}/">${esc(svc.name)} →</a>${l.alt === 'swiftmarket' ? '<br><a href="/swiftmarket/">SwiftMarket →</a>' : alt ? `<br><a href="/services/${alt.slug}/">${esc(alt.name)} →</a>` : ''}</p></div></div>`)}
+${sec(`${head('Local know-how', 'Built for how Rwanda does business')}<div class="why-grid four">${l.local.map((p) => `<div class="why" data-reveal><h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div>`).join('')}</div>`, 'sec-soft')}
+${sec(`${head('How we work', 'From first message to launch')}${steps(svc.process)}`)}
+${sec(`${head('FAQ', 'Common questions')}${faq(l.faqs)}`, 'sec-soft narrow')}
+<section class="sec sec-dark" id="request"><div class="wrap"><div class="req-grid"><div>${head('Get started', 'Tell us about your project', `Fill in the short form and we will reply ${SITE.reply} with questions and a clear written quote.`)}
+${inquiryForm({ id: 'localForm', source: 'service', options: SERVICE_OPTIONS, selected: l.alt === 'swiftmarket' ? '' : svc.name, page: `/${l.slug}/`, submit: 'Send request' })}</div>${contactAside(msg)}</div></div></section>
+${sec(`${head('More guides', 'Other projects in Rwanda')}<div class="svc-grid three">${others.map(localCard).join('')}</div>`)}`,
   });
 }

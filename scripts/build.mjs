@@ -10,6 +10,7 @@ import { PROJECTS } from '../src/data/projects.mjs';
 import { COURSES } from '../src/data/courses.mjs';
 import { POSTS } from '../src/data/posts.mjs';
 import * as P from '../src/pages.mjs';
+import { LOCAL } from '../src/data/local.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const symbol = fs.readFileSync(path.join(ROOT, 'src/logo-symbol.html'), 'utf8');
@@ -20,6 +21,7 @@ const pages = [
   ['/work/', P.workIndex()], ...PROJECTS.map((p) => [`/work/${p.slug}/`, P.projectPage(p)]),
   ['/academy/', P.academyHome()], ['/academy/courses/', P.coursesIndex()], ...COURSES.map((c) => [`/academy/courses/${c.slug}/`, P.coursePage(c)]),
   ['/insights/', P.insightsIndex()], ...POSTS.map((p) => [`/insights/${p.slug}/`, P.postPage(p)]),
+  ...LOCAL.map((l) => [`/${l.slug}/`, P.localPage(l)]),
   ['/swiftmarket/', P.swiftmarketPage()], ['/pricing/', P.pricingPage()], ['/about/', P.aboutPage()],
   ['/contact/', P.contactPage()], ['/start-a-project/', P.startPage()], ['/privacy/', P.privacyPage()], ['/terms/', P.termsPage()],
 ];
@@ -75,6 +77,10 @@ ${COURSES.map((c) => `- [${c.name}](${SITE.url}/academy/courses/${c.slug}/): ${c
 ## Insights
 
 ${POSTS.map((p) => `- [${p.title}](${SITE.url}/insights/${p.slug}/): ${p.desc}`).join('\n')}
+
+## Guides for Rwanda
+
+${LOCAL.map((l) => `- [${l.title}](${SITE.url}/${l.slug}/): ${l.desc}`).join('\n')}
 
 ## Company
 
