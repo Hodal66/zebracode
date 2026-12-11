@@ -3,6 +3,44 @@
 // Each post: { slug, title, desc (50-175 chars), date (YYYY-MM-DD), readMins, intro, sections: [{ h, p: [..] , list?: [..] }], related: [service slugs] }
 export const POSTS = [
   {
+    slug: 'rwanda-young-coders-prizes-2026',
+    title: 'Rwanda’s young coders in 2026: the competitions and prizes to know',
+    desc: 'A roundup of the 2026 hackathons and tech competitions in Rwanda, from Rwanda Coding Academy’s wins to Rwf90 million in seed funding for young innovators.',
+    date: '2026-12-11', readMins: 5,
+    intro: '2026 has been a busy year for young Rwandan builders. Students and graduates have taken home prizes for AI tools, satellite early-warning systems and data projects, and some have carried Rwanda’s name to continental stages. Here is a roundup of the competitions that made the news.',
+    sections: [
+      { h: 'Rwanda Coding Academy keeps winning', p: [
+        'In October, Mosqai Shield, a student company from Rwanda Coding Academy built around an AI-powered mosquito tracker, won the 2026 Junior Achievement (JA) Rwanda Company of the Year competition in Kigali. The team received $500 and a trophy. SPKG Company from Saint Ignace TSS placed second and Avoca Glow Rwanda from GS Gacuriro TSS placed third.',
+        'Mosqai Shield went on to represent Rwanda at the JA Africa Company of the Year competition in Cape Town from 2 to 4 December, where student companies from 11 African countries pitched. The continental title went to AgroLens Technologies of Nigeria, a student-led AI farming platform.',
+        'Earlier in the year, Rwanda Coding Academy was also named among the top 50 schools in the world shortlisted for the $1 million Global Schools Prize 2026.',
+      ] },
+      { h: 'Space technology for early warning', p: [
+        'At the Space Innovation Challenge 2026 Demo Day on 9 June, organised by the Rwanda Space Agency with the Ministry of ICT and Innovation and TRL Space Rwanda, Rwanda Coding Academy again finished first. Its team presented the Satellite Early Sentinel for Africa (SESSA), a satellite-powered early-warning system inspired by frequent landslides. Hope Haven Christian School came second and Ecole des Sciences Byimana third.',
+      ] },
+      { h: 'Rwf90 million in seed funding for young innovators', p: [
+        'In June, the Digital Skills for Employability (DSE) Programme Hackathon closed with an awards ceremony in Kigali. Twenty winners from 230 participants shared Rwf90 million in seed funding for projects in healthcare, education, agriculture, business and financial inclusion. Among them was e-Mboni, whose founder received Rwf7.5 million.',
+      ] },
+      { h: 'Data and water: hackathons with a public mission', p: [
+        'In March, the Rwanda Water Resources Board and the ARCOS Network awarded the winners of the 3rd Water Resources Modeling Hackathon, which focused on water modelling and erosion control.',
+        'The National Institute of Statistics of Rwanda (NISR) ran its 2026 Big Data Hackathon for university students, who built data-science solutions using NISR and other open datasets. After a coaching and mentorship phase, the awarding ceremony is scheduled for 11 December 2026, with laptops for the top three teams.',
+      ] },
+      { h: 'What this means for businesses in Rwanda', p: [
+        'These competitions show a growing pool of young developers who can build practical software: AI tools, data dashboards, mobile apps and systems that solve local problems. For businesses, that means more local talent to build with, and more reason to bring your own operations online.',
+        'At ZEBRACODE we build websites, apps and software in Kigali, and through ZEBRACODE Academy we train the next generation of builders. Congratulations to every team that competed this year.',
+      ] },
+    ],
+    sources: [
+      ['The New Times: AI-powered mosquito tracker wins JA Rwanda’s Company of the Year Competition (22 October 2026)', 'https://www.newtimes.co.rw/article/39895/news/featured/ai-powered-mosquito-tracker-wins-ja-rwandas-company-of-the-year-competition/amp'],
+      ['TechEconomy: Nigerian student startup wins JA Africa’s 2026 Company of the Year (7 December 2026)', 'https://techeconomy.ng/nigerian-students-win-ja-africa-company-of-the-year-2026'],
+      ['The New Times: Rwanda Coding Academy shortlisted for $1m Global Schools Prize (1 May 2026)', 'https://www.newtimes.co.rw/article/35309/news/education/rwanda-coding-academy-shortlisted-for-1m-global-schools-prize'],
+      ['AllAfrica: Students compete in Space Innovation Challenge (June 2026)', 'https://allafrica.com/stories/202606100575.html'],
+      ['AllAfrica: DSE Talent Connect showcases youth innovation, awards Rwf90m in seed funding (17 June 2026)', 'https://allafrica.com/stories/202606170222.html'],
+      ['Rwanda Water Resources Board: RWB awards young innovators at the 3rd Water Resources Modeling Hackathon (26 March 2026)', 'https://www.rwb.rw/actualites/info-details/rwb-awards-young-innovators-at-the-3rd-water-resources-modeling-hackathon'],
+      ['NISR: 2026 Big Data Hackathon Competition', 'https://statistics.gov.rw/about/hackathon/2026-hackathon-competition'],
+    ],
+    related: ['technology-training', 'software-development', 'ai-training-monitoring'],
+  },
+  {
     slug: 'choosing-a-website-developer-in-rwanda',
     title: 'How to choose a website developer in Rwanda: 8 questions to ask',
     desc: 'Eight questions to ask any web developer or agency in Rwanda before you pay a deposit, so you get a website that works for your business.',
