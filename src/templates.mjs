@@ -85,6 +85,7 @@ export function page({ title, desc, path, body, schema = [], ogImage = ogFor(pat
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="#0f141c">
+<meta name="msvalidate.01" content="ABB4547507CB781AEF939D0A51545947">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ZEBRACODE"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE.url}${ogImage}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(fullTitle)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE.url}${ogImage}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f141c'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-weight='700' font-size='34' text-anchor='middle' fill='%232f6fed'%3EZ%3C/text%3E%3C/svg%3E">
