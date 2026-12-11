@@ -7,6 +7,7 @@ import { SITE } from '../src/site.mjs';
 import { SERVICES } from '../src/data/services.mjs';
 import { PROJECTS } from '../src/data/projects.mjs';
 import { COURSES } from '../src/data/courses.mjs';
+import { POSTS } from '../src/data/posts.mjs';
 import * as P from '../src/pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,6 +18,7 @@ const pages = [
   ...SERVICES.map((s) => [`/services/${s.slug}/`, P.servicePage(s)]),
   ['/work/', P.workIndex()], ...PROJECTS.map((p) => [`/work/${p.slug}/`, P.projectPage(p)]),
   ['/academy/', P.academyHome()], ['/academy/courses/', P.coursesIndex()], ...COURSES.map((c) => [`/academy/courses/${c.slug}/`, P.coursePage(c)]),
+  ['/insights/', P.insightsIndex()], ...POSTS.map((p) => [`/insights/${p.slug}/`, P.postPage(p)]),
   ['/swiftmarket/', P.swiftmarketPage()], ['/pricing/', P.pricingPage()], ['/about/', P.aboutPage()],
   ['/contact/', P.contactPage()], ['/start-a-project/', P.startPage()], ['/privacy/', P.privacyPage()], ['/terms/', P.termsPage()],
 ];
@@ -58,6 +60,10 @@ ${PROJECTS.map((p) => `- [${p.name}](${SITE.url}/work/${p.slug}/): ${p.short}${p
 ## ZEBRACODE Academy
 
 ${COURSES.map((c) => `- [${c.name}](${SITE.url}/academy/courses/${c.slug}/): ${c.short}`).join('\n')}
+
+## Insights
+
+${POSTS.map((p) => `- [${p.title}](${SITE.url}/insights/${p.slug}/): ${p.desc}`).join('\n')}
 
 ## Company
 

@@ -2,6 +2,7 @@ import { SITE, wa, waService } from './site.mjs';
 import { SERVICES, serviceBySlug } from './data/services.mjs';
 import { PROJECTS, CATEGORIES, KINDS, projectBySlug } from './data/projects.mjs';
 import { COURSES } from './data/courses.mjs';
+import { POSTS } from './data/posts.mjs';
 import { icon, waIcon, visual } from './ui.mjs';
 import { page, esc, crumbs, crumbSchema, head, serviceCard, courseCard, projectCard, steps, faq, faqSchema, websiteSchema, ctaBand, inquiryForm, contactAside, orgSchema, SERVICE_OPTIONS, COURSE_OPTIONS, KIND_LABEL } from './templates.mjs';
 
@@ -355,4 +356,34 @@ export const termsPage = () => legal('Terms of Service', '/terms/', 'The terms t
 export function notFound() {
   return page({ title: 'Page not found', path: '/404.html', desc: 'The page you are looking for does not exist on the ZEBRACODE website. Use the links to get back to our services, work or contact page.', noindex: true,
     body: `<section class="phero notfound"><div class="hero-grain" aria-hidden="true"></div><div class="wrap"><p class="eyebrow"><span class="stripe"></span>Error 404</p><h1>That page doesn’t exist</h1><p class="lede">It may have moved. Try one of these instead.</p><div class="hero-ctas">${btn('/', 'Go home')}${btn('/services/', 'Our services', 'btn-ghost-light')}${btn('/contact/', 'Contact us', 'btn-ghost-light')}</div></div></section>` });
+}
+
+// ============================================================ INSIGHTS (blog)
+const fmtDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const postCard = (p) => `<a class="svc-card" href="/insights/${p.slug}/" data-reveal><span class="svc-ic">${icon('doc')}</span><h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p><span class="more">Read article · ${p.readMins} min</span></a>`;
+
+export function insightsIndex() {
+  const c = [['/', 'Home'], ['/insights/', 'Insights']];
+  return page({
+    title: 'Insights: Websites, Apps and Digital Growth | ZEBRACODE', path: '/insights/',
+    desc: 'Practical guides from ZEBRACODE in Kigali for business owners in Rwanda: websites, apps, design and getting found online.',
+    schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'Blog', name: 'ZEBRACODE Insights', url: `${SITE.url}/insights/`, publisher: { '@id': `${SITE.url}/#organization` } }],
+    body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: 'Guides for growing your business online', lead: 'Plain-language advice on websites, apps, design and getting found on Google, written for business owners in Rwanda.', actions: btn('/start-a-project/', 'Start a Project') + waBtn(GENERAL_WA, 'Ask on WhatsApp') })}
+${sec(`<div class="svc-grid">${POSTS.map(postCard).join('')}</div>`)}
+${ctaBand({ title: 'Have a question we have not answered?', text: 'Tell us what you are working on and we will point you in the right direction.', primary: ['/contact/', 'Talk to us'], waMsg: GENERAL_WA })}`,
+  });
+}
+
+export function postPage(p) {
+  const c = [['/', 'Home'], ['/insights/', 'Insights'], [`/insights/${p.slug}/`, p.title]];
+  const rel = p.related.map((s) => serviceBySlug[s]).filter(Boolean);
+  const body = p.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : ''}`).join('');
+  return page({
+    title: `${p.title} | ZEBRACODE`, path: `/insights/${p.slug}/`, desc: p.desc,
+    schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, dateModified: p.date, mainEntityOfPage: `${SITE.url}/insights/${p.slug}/`, image: `${SITE.url}/assets/og.png`, author: { '@id': `${SITE.url}/#organization` }, publisher: { '@id': `${SITE.url}/#organization` }, inLanguage: 'en' }],
+    body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: esc(p.title), lead: `${esc(p.intro)}` })}
+<section class="sec"><div class="wrap narrow prose"><p class="small">Published ${fmtDate(p.date)} · ${p.readMins} min read · ZEBRACODE team</p>${body}</div></section>
+${rel.length ? sec(`${head('Related services', 'How we can help')}<div class="svc-grid three">${rel.map(serviceCard).join('')}</div>`, 'sec-soft') : ''}
+${ctaBand({ title: 'Ready to start your project?', text: 'Tell us about your business and we will reply within one business day.', primary: ['/start-a-project/', 'Start a Project'], waMsg: GENERAL_WA })}`,
+  });
 }
