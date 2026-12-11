@@ -64,7 +64,7 @@ function footer() {
     <div class="foot-bottom"><span>© <span id="yr">${new Date().getFullYear()}</span> ZEBRACODE. All rights reserved.</span>
       <span class="legal"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></span></div>
   </div></footer>
-  <a class="wa-float" href="${wa('Hello ZEBRACODE, I would like to know more about your services.')}" target="_blank" rel="noopener" aria-label="Chat with ZEBRACODE on WhatsApp (opens in a new tab)">${waIcon}<span>WhatsApp</span></a>`;
+  <aside aria-label="WhatsApp"><a class="wa-float" href="${wa('Hello ZEBRACODE, I would like to know more about your services.')}" target="_blank" rel="noopener" aria-label="Chat with ZEBRACODE on WhatsApp (opens in a new tab)">${waIcon}<span>WhatsApp</span></a></aside>`;
 }
 
 /** Full HTML document. `schema` is an array of JSON-LD objects. */

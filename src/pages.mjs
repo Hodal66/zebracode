@@ -109,7 +109,7 @@ export function servicesIndex() {
     desc: `All ${SERVICES.length} ZEBRACODE services: web, app and software, UI/UX, marketing, training, flights, study abroad and scholarships, visas and more.`,
     schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'What we offer', title: 'Our services', lead: `${NUM[SERVICES.length]} services under one roof. Pick one to see what it covers, how we work and how to request it.`, actions: btn('/start-a-project/', 'Start a Project') + waBtn(GENERAL_WA, 'Ask on WhatsApp') })}
-${sec(`<div class="svc-grid">${SERVICES.map(serviceCard).join('')}</div>`)}
+${sec(`<h2 class="sr-only">All services</h2><div class="svc-grid">${SERVICES.map(serviceCard).join('')}</div>`)}
 ${ctaBand({ title: 'Not sure which service you need?', text: 'Describe your goal and we will point you to the right starting point.', primary: ['/contact/', 'Talk to us'], waMsg: GENERAL_WA })}`,
   });
 }
@@ -147,7 +147,7 @@ export function workIndex() {
     desc: 'ZEBRACODE projects: our SwiftMarket product and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.',
     schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'Portfolio', title: 'Our work', lead: 'Our own products and design concepts. We label every item honestly, and add real client projects here as they are approved for publishing.', actions: btn('/start-a-project/', 'Start a Project') })}
-${sec(`<div class="filter" role="group" aria-label="Filter projects">${CATEGORIES.map((k, i) => `<button type="button" class="chipbtn${i === 0 ? ' on' : ''}" data-filter="${k.id}" aria-pressed="${i === 0}">${k.label}</button>`).join('')}</div>
+${sec(`<h2 class="sr-only">All projects</h2><div class="filter" role="group" aria-label="Filter projects">${CATEGORIES.map((k, i) => `<button type="button" class="chipbtn${i === 0 ? ' on' : ''}" data-filter="${k.id}" aria-pressed="${i === 0}">${k.label}</button>`).join('')}</div>
 <div class="legend">${Object.entries(KINDS).filter(([k]) => k !== 'client').map(([k, v]) => `<span><i class="badge badge-${k}">${v.label}</i> ${v.note}</span>`).join('')}</div>
 <div class="proj-grid" id="projGrid">${PROJECTS.map(projectCard).join('')}</div><p class="empty-msg" id="emptyMsg" hidden>No projects in this category yet.</p>`)}
 ${ctaBand({ title: 'Want your project here next?', text: 'Tell us what you are building and we will help you plan it.', primary: ['/start-a-project/', 'Start a Project'], secondary: ['/contact/', 'Contact us'], waMsg: GENERAL_WA })}`,
@@ -205,7 +205,7 @@ export function coursesIndex() {
     title: 'Academy Courses', path: '/academy/courses/', desc: 'All ZEBRACODE Academy courses: Web Development, Mobile App Development, UI/UX Design, Programming, Digital Marketing and AI for Business.',
     schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'ZEBRACODE Academy', title: 'All courses', lead: 'Six practical courses. Open one to see what you will learn, who it is for and how to register.', actions: btn('/academy/#register', 'Register your interest') })}
-${sec(`<div class="svc-grid">${COURSES.map(courseCard).join('')}</div>`)}
+${sec(`<h2 class="sr-only">All courses</h2><div class="svc-grid">${COURSES.map(courseCard).join('')}</div>`)}
 ${ctaBand({ title: 'Not sure which course to pick?', text: 'Tell us your goal and we will suggest a starting point.', primary: ['/academy/#register', 'Ask us'], waMsg: 'Hello ZEBRACODE, I am interested in ZEBRACODE Academy. Please help me choose a course.' })}`,
   });
 }
@@ -369,7 +369,7 @@ export function insightsIndex() {
     desc: 'Practical guides from ZEBRACODE in Kigali for business owners in Rwanda: websites, apps, design and getting found online.',
     schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'Blog', name: 'ZEBRACODE Insights', url: `${SITE.url}/insights/`, publisher: { '@id': `${SITE.url}/#organization` } }],
     body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: 'Guides for growing your business online', lead: 'Plain-language advice on websites, apps, design and getting found on Google, written for business owners in Rwanda.', actions: btn('/start-a-project/', 'Start a Project') + waBtn(GENERAL_WA, 'Ask on WhatsApp') })}
-${sec(`<div class="svc-grid">${POSTS.map(postCard).join('')}</div>`)}
+${sec(`<h2 class="sr-only">All articles</h2><div class="svc-grid">${POSTS.map(postCard).join('')}</div>`)}
 ${ctaBand({ title: 'Have a question we have not answered?', text: 'Tell us what you are working on and we will point you in the right direction.', primary: ['/contact/', 'Talk to us'], waMsg: GENERAL_WA })}`,
   });
 }
