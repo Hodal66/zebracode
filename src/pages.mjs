@@ -365,7 +365,7 @@ const postCard = (p) => `<a class="svc-card" href="/insights/${p.slug}/" data-re
 export function insightsIndex() {
   const c = [['/', 'Home'], ['/insights/', 'Insights']];
   return page({
-    title: 'Insights: Websites, Apps and Digital Growth | ZEBRACODE', path: '/insights/',
+    title: 'Insights: Websites, Apps and Digital Growth', path: '/insights/',
     desc: 'Practical guides from ZEBRACODE in Kigali for business owners in Rwanda: websites, apps, design and getting found online.',
     schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'Blog', name: 'ZEBRACODE Insights', url: `${SITE.url}/insights/`, publisher: { '@id': `${SITE.url}/#organization` } }],
     body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: 'Guides for growing your business online', lead: 'Plain-language advice on websites, apps, design and getting found on Google, written for business owners in Rwanda.', actions: btn('/start-a-project/', 'Start a Project') + waBtn(GENERAL_WA, 'Ask on WhatsApp') })}
@@ -379,7 +379,7 @@ export function postPage(p) {
   const rel = p.related.map((s) => serviceBySlug[s]).filter(Boolean);
   const body = p.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : ''}`).join('');
   return page({
-    title: `${p.title} | ZEBRACODE`, path: `/insights/${p.slug}/`, desc: p.desc,
+    title: p.title, path: `/insights/${p.slug}/`, desc: p.desc,
     schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, dateModified: p.date, mainEntityOfPage: `${SITE.url}/insights/${p.slug}/`, image: `${SITE.url}/assets/og.png`, author: { '@id': `${SITE.url}/#organization` }, publisher: { '@id': `${SITE.url}/#organization` }, inLanguage: 'en' }],
     body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: esc(p.title), lead: `${esc(p.intro)}` })}
 <section class="sec"><div class="wrap narrow prose"><p class="small">Published ${fmtDate(p.date)} · ${p.readMins} min read · ZEBRACODE team</p>${body}</div></section>
