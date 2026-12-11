@@ -95,7 +95,7 @@ ${sec(`${head('FAQ', 'Questions we often hear', '', true)}${faq(GENERAL_FAQS)}`,
 ${ctaBand({ title: 'Have an idea? Let’s turn it into something meaningful.', text: 'Tell us what you want to build. We’ll come back to you with honest next steps.', primary: ['/start-a-project/', 'Start a Project'], secondary: ['/contact/', 'Contact Our Team'], waMsg: GENERAL_WA })}`;
   return page({
     title: 'ZEBRACODE: Digital Products, Design & Technology, Kigali', path: '/',
-    desc: 'ZEBRACODE is a Kigali-based technology company building websites, apps and software, with AI training, Academy courses, study-abroad and scholarship support.',
+    desc: 'ZEBRACODE is a Kigali-based technology company building websites, mobile and web apps and software, with UI/UX design, AI training and Academy courses.',
     body, schema: [orgSchema(), faqSchema(GENERAL_FAQS)],
   });
 }
@@ -105,7 +105,7 @@ export function servicesIndex() {
   const c = [['/', 'Home'], ['/services/', 'Services']];
   return page({
     title: 'Our Services', path: '/services/',
-    desc: `All ${SERVICES.length} ZEBRACODE services: web, app and software, UI/UX, marketing, training, flights, study abroad and scholarships, visas and more.`,
+    desc: `All ${SERVICES.length} ZEBRACODE services: websites, mobile and web apps, software, UI/UX design, digital marketing, AI and technology training, and business digitalization.`,
     schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'What we offer', title: 'Our services', lead: `${NUM[SERVICES.length]} services under one roof. Pick one to see what it covers, how we work and how to request it.`, actions: btn('/start-a-project/', 'Start a Project') + waBtn(GENERAL_WA, 'Ask on WhatsApp') })}
 ${sec(`<div class="svc-grid">${SERVICES.map(serviceCard).join('')}</div>`)}
@@ -284,8 +284,8 @@ export function aboutPage() {
     title: 'About ZEBRACODE', path: '/about/', desc: 'ZEBRACODE is a Kigali-based company combining technology, creativity, education and digital business solutions. Meet the team and our approach.',
     schema: [crumbSchema(c), orgSchema()],
     body: `${phero({ crumb: crumbs(c), tag: 'About us', title: 'Technology, creativity and learning in one team', lead: 'ZEBRACODE is a technology and digital solutions company based in Kigali, Rwanda, building for clients in Rwanda and around the world.', actions: btn('/start-a-project/', 'Start a Project') + btn('/contact/', 'Contact us', 'btn-ghost-light') })}
-${sec(`<div class="split"><div>${head('Who we are', 'Our story')}<p>ZEBRACODE designs and builds websites, mobile and web applications and software products. Alongside client work we run ZEBRACODE Academy, help organisations adopt AI, and help students find schools and scholarships worldwide, and support people with visa applications and flight bookings.</p><p>We believe technology is powerful, and design makes it human. Keeping both under one roof means nothing gets lost between the idea and the build.</p></div>
-<div class="callout"><h3>At a glance</h3><dl class="dl"><dt>Based in</dt><dd>${SITE.address}</dd><dt>Works with</dt><dd>Clients in Rwanda and worldwide, remotely by default</dd><dt>Services</dt><dd>${SERVICES.length}, from development and design to training, travel and visas</dd><dt>Reply time</dt><dd>${SITE.reply}</dd></dl></div></div>`)}
+${sec(`<div class="split"><div>${head('Who we are', 'Our story')}<p>ZEBRACODE designs and builds websites, mobile and web applications and software products. Alongside client work we run ZEBRACODE Academy, and help organisations adopt AI.</p><p>We believe technology is powerful, and design makes it human. Keeping both under one roof means nothing gets lost between the idea and the build.</p></div>
+<div class="callout"><h3>At a glance</h3><dl class="dl"><dt>Based in</dt><dd>${SITE.address}</dd><dt>Works with</dt><dd>Clients in Rwanda and worldwide, remotely by default</dd><dt>Services</dt><dd>${SERVICES.length}, from development and design to training and digitalization</dd><dt>Reply time</dt><dd>${SITE.reply}</dd></dl></div></div>`)}
 ${sec(`<div class="split"><div class="vm" data-reveal><span class="svc-ic">${icon('spark')}</span><h3>Our mission</h3><p>To help businesses and individuals use technology with confidence by building digital products that work, and sharing the skills to grow with them.</p></div>
 <div class="vm" data-reveal><span class="svc-ic">${icon('globe')}</span><h3>Our vision</h3><p>To be a trusted technology partner from Kigali that clients and learners can rely on, wherever they are.</p></div></div>`, 'sec-soft')}
 ${sec(`${head('Core values', 'What guides our work')}<div class="why-grid">${[
@@ -322,12 +322,12 @@ export function startPage() {
 }
 
 // ============================================================ LEGAL (drafts: needs review by a qualified lawyer)
-const legal = (title, path, intro, sections) => {
+const legal = (title, path, intro, sections, updated) => {
   const c = [['/', 'Home'], [path, title]];
   return page({
     title, path, desc: `${title} for the ZEBRACODE website. ${intro}`.slice(0, 165), schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'Legal', title, lead: intro })}
-<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: ${new Date().toISOString().slice(0, 10)}. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.</p>${sections.map(([h2, ps]) => `<h2>${h2}</h2>${ps.map((p) => (p.startsWith('<') ? p : `<p>${p}</p>`)).join('')}`).join('')}</div></section>`,
+<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: ${updated}. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.</p>${sections.map(([h2, ps]) => `<h2>${h2}</h2>${ps.map((p) => (p.startsWith('<') ? p : `<p>${p}</p>`)).join('')}`).join('')}</div></section>`,
   });
 };
 export const privacyPage = () => legal('Privacy Policy', '/privacy/', 'How ZEBRACODE collects, uses and protects personal information on this website.', [
@@ -339,18 +339,17 @@ export const privacyPage = () => legal('Privacy Policy', '/privacy/', 'How ZEBRA
   ['Your rights', [`You may ask to see, correct or delete the personal information we hold about you by emailing <a href="mailto:${SITE.email}">${SITE.email}</a>. We handle personal data in line with applicable Rwandan data protection law.`]],
   ['Cookies', ['This site does not use advertising or tracking cookies. Third-party content such as the video player may set its own technical cookies.']],
   ['Changes', ['We may update this policy and will change the date above when we do.']],
-]);
+], '2026-12-06');
 export const termsPage = () => legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', [
   ['Using this website', ['You may use this website for lawful purposes. Content, branding and design belong to ZEBRACODE unless stated otherwise. Do not copy or misuse it.']],
   ['Quotes and services', ['Information on this website is general. Prices, timelines and deliverables for services are confirmed in a written quote or agreement. Automatic estimates on this site are not quotes.']],
-  ['Study abroad, scholarship, visa and travel services', ['We assist with school and scholarship searches, applications, documents, visa guidance and flight bookings. We are not a government agency or an embassy. We do not guarantee admission, scholarships, visas or particular fares; decisions belong to schools, scholarship providers, immigration authorities and airlines, and their rules apply.']],
   ['Academy', ['Course dates, fees and formats are confirmed on registration and may change between intakes.']],
   ['SwiftMarket', ['SwiftMarket plans, features and pricing are as shown on the SwiftMarket and Pricing pages and may change. Paid plan terms, including trial and billing, are confirmed when you sign up.']],
   ['Intellectual property', ['Ownership of work we create for you is agreed in writing before work starts. We may refer to completed work in our portfolio only with your permission.']],
   ['Liability', ['We take care to keep this website accurate, but provide it as-is. To the extent permitted by law, ZEBRACODE is not liable for losses arising from using the website. Nothing limits liability that cannot lawfully be limited.']],
   ['Governing law', ['These terms are governed by the laws of the Republic of Rwanda.']],
   ['Contact', [`Questions: <a href="mailto:${SITE.email}">${SITE.email}</a>.`]],
-]);
+], '2026-12-11');
 
 export function notFound() {
   return page({ title: 'Page not found', path: '/404.html', desc: 'The page you are looking for does not exist on the ZEBRACODE website. Use the links to get back to our services, work or contact page.', noindex: true,

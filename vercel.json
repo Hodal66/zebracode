@@ -12,6 +12,21 @@
       ],
       "destination": "https://zebracode.app/:path*",
       "permanent": true
+    },
+    {
+      "source": "/services/flight-ticket-services/:path*",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/study-abroad-assistance/:path*",
+      "destination": "/services/",
+      "permanent": true
+    },
+    {
+      "source": "/services/visa-application-assistance/:path*",
+      "destination": "/services/",
+      "permanent": true
     }
   ],
   "headers": [
