@@ -3,6 +3,50 @@
 // Each post: { slug, title, desc (50-175 chars), date (YYYY-MM-DD), readMins, intro, sections: [{ h, p: [..] , list?: [..] }], related: [service slugs] }
 export const POSTS = [
   {
+    slug: 'website-data-protection-rwanda',
+    title: 'Your website and Rwanda’s data protection law: a practical guide for 2026',
+    desc: 'If your website has a contact form, newsletter or online shop, it collects personal data. What Rwanda’s data protection law means for your website in 2026.',
+    date: '2026-12-11', readMins: 6,
+    intro: 'Almost every business website collects personal data: names and phone numbers from a contact form, emails for a newsletter, addresses for deliveries. In Rwanda that data is protected by law, and in 2026 the regulator has made clear that registering is only the first step. Here is what that means for your website, in plain language.',
+    sections: [
+      { h: 'The law in brief', p: [
+        'Rwanda’s Law Nº 058/2021 of 13 October 2021 relating to the protection of personal data and privacy was published in the Official Gazette on 15 October 2021. The National Cyber Security Authority (NCSA) supervises it through its Data Protection and Privacy Office.',
+        'Since the law came in, many organisations have registered with that office as data controllers or processors. For 2026, the NCSA’s message has been “Compliance is Beyond Registration”: the regulator now expects organisations to be accountable for how they actually handle personal data, not only to hold a certificate.',
+      ] },
+      { h: 'What counts as personal data on a website', p: ['If your website lets people reach you or buy from you, it probably collects some of the following.'], list: [
+        'Names, phone or WhatsApp numbers and email addresses from contact and quote forms',
+        'Email addresses for newsletters or account sign-ups',
+        'Delivery addresses and order history in an online shop',
+        'CVs and documents uploaded through job or application forms',
+        'Technical data such as IP addresses collected by analytics, security tools or embedded videos',
+      ] },
+      { h: 'Where your website stores data matters', p: [
+        'Many websites are hosted on servers outside Rwanda, and many form, email and analytics tools store data abroad. Under Articles 48 to 50 of the law, sharing, transferring or storing personal data outside Rwanda is restricted, and data controllers and processors need authorisation from the NCSA to do it. The law also expects a written contract with whoever receives the data abroad.',
+        'So a good first question for your web developer is simple: where exactly is the data from my website stored, and which outside services receive it?',
+      ] },
+      { h: 'A practical checklist for website owners', p: ['None of this needs to be complicated. Start with these steps.'], list: [
+        'List every place your website collects personal data, and what each form actually needs. Remove fields you do not use.',
+        'Publish a clear privacy policy: what you collect, why, where it is stored, how long you keep it and how people can contact you about it.',
+        'Find out where your hosting, database, email and form tools store data, and whether any of it leaves Rwanda.',
+        'Use HTTPS on every page, strong passwords and two-step sign-in for anyone with admin access to the website.',
+        'Limit who can see form submissions and customer data, and delete old enquiries you no longer need.',
+        'Decide who in your business handles questions and requests about personal data, and how quickly you will respond.',
+        'Check your registration with the NCSA Data Protection and Privacy Office, and get professional advice on cross-border storage if your data leaves Rwanda.',
+      ] },
+      { h: 'Why it is worth doing', p: [
+        'Handling data carefully is not only about avoiding problems. Customers are more willing to fill in a form when they can see that their details are respected, and larger clients and partners increasingly ask suppliers how they protect data. A clean, well-documented website makes those conversations easy.',
+        'This article is general information, not legal advice. For your specific situation, speak to a qualified lawyer or data protection adviser. If you want help reviewing what your website collects and where it goes, the ZEBRACODE team in Kigali can walk through it with you.',
+      ] },
+    ],
+    sources: [
+      ['MINICT: Rwanda passes new law protecting personal data', 'https://minict.gov.rw/news-detail/rwanda-passes-new-law-protecting-personal-data'],
+      ['AllAfrica: Why 2026 is the year of accountability for data controllers and processors (26 January 2026)', 'https://allafrica.com/stories/202601260513.html'],
+      ['PwC Rwanda: Why data protection in Rwanda goes beyond registration (June 2026)', 'https://www.pwc.com/rw/en/assets/pdf/data-protection-in-rwand.pdf'],
+      ['DLA Piper: Data protection laws in Rwanda', 'https://www.dlapiperdataprotection.com/?c=RW&t=law'],
+    ],
+    related: ['website-development', 'web-application-development', 'business-digitalization'],
+  },
+  {
     slug: 'rwanda-young-coders-prizes-2026',
     title: 'Rwanda’s young coders in 2026: the competitions and prizes to know',
     desc: 'A roundup of the 2026 hackathons and tech competitions in Rwanda, from Rwanda Coding Academy’s wins to Rwf90 million in seed funding for young innovators.',
