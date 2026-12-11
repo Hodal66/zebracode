@@ -1,7 +1,7 @@
 // Single source of truth for company facts. Only verified details live here.
 export const SITE = {
   name: 'ZEBRACODE',
-  url: 'https://zebracode.vercel.app',
+  url: 'https://zebracode.app',
   email: 'Zebracode25@gmail.com',
   phone: '+250 782 439 775',
   waNumber: '250782439775',
