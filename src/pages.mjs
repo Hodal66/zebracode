@@ -323,24 +323,24 @@ export function startPage() {
 }
 
 // ============================================================ LEGAL (drafts: needs review by a qualified lawyer)
-const legal = (title, path, intro, sections) => {
+const legal = (title, path, intro, sections, updated) => {
   const c = [['/', 'Home'], [path, title]];
   return page({
     title, path, desc: `${title} for the ZEBRACODE website. ${intro}`.slice(0, 165), schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'Legal', title, lead: intro })}
-<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: ${new Date().toISOString().slice(0, 10)}. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.</p>${sections.map(([h2, ps]) => `<h2>${h2}</h2>${ps.map((p) => (p.startsWith('<') ? p : `<p>${p}</p>`)).join('')}`).join('')}</div></section>`,
+<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: ${updated}. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.</p>${sections.map(([h2, ps]) => `<h2>${h2}</h2>${ps.map((p) => (p.startsWith('<') ? p : `<p>${p}</p>`)).join('')}`).join('')}</div></section>`,
   });
 };
 export const privacyPage = () => legal('Privacy Policy', '/privacy/', 'How ZEBRACODE collects, uses and protects personal information on this website.', [
   ['Who we are', [`ZEBRACODE is a technology and digital solutions company based at ${SITE.address}. Contact: <a href="mailto:${SITE.email}">${SITE.email}</a>.`]],
   ['Information we collect', ['When you use a form on this site we collect what you type: your name, email address, phone or WhatsApp number, company, the service or course you are interested in, your message, and optional budget and timeline.', 'To protect the forms from abuse we also keep a one-way hashed version of your IP address (not the address itself) and your browser type.', 'If you message us on WhatsApp or email, that communication happens on those services under their own policies.']],
   ['How we use it', ['To reply to your request, prepare quotes, provide services or course information, and keep a record of enquiries. We do not sell your personal information.']],
-  ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses Google Fonts and a video player from Cloudinary, which may receive your IP address when those resources load.']],
+  ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.']],
   ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.']],
   ['Your rights', [`You may ask to see, correct or delete the personal information we hold about you by emailing <a href="mailto:${SITE.email}">${SITE.email}</a>. We handle personal data in line with applicable Rwandan data protection law.`]],
   ['Cookies', ['This site does not use advertising or tracking cookies. Third-party content such as the video player may set its own technical cookies.']],
   ['Changes', ['We may update this policy and will change the date above when we do.']],
-]);
+], '2026-12-11');
 export const termsPage = () => legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', [
   ['Using this website', ['You may use this website for lawful purposes. Content, branding and design belong to ZEBRACODE unless stated otherwise. Do not copy or misuse it.']],
   ['Quotes and services', ['Information on this website is general. Prices, timelines and deliverables for services are confirmed in a written quote or agreement. Automatic estimates on this site are not quotes.']],
@@ -351,7 +351,7 @@ export const termsPage = () => legal('Terms of Service', '/terms/', 'The terms t
   ['Liability', ['We take care to keep this website accurate, but provide it as-is. To the extent permitted by law, ZEBRACODE is not liable for losses arising from using the website. Nothing limits liability that cannot lawfully be limited.']],
   ['Governing law', ['These terms are governed by the laws of the Republic of Rwanda.']],
   ['Contact', [`Questions: <a href="mailto:${SITE.email}">${SITE.email}</a>.`]],
-]);
+], '2026-12-06');
 
 export function notFound() {
   return page({ title: 'Page not found', path: '/404.html', desc: 'The page you are looking for does not exist on the ZEBRACODE website. Use the links to get back to our services, work or contact page.', noindex: true,

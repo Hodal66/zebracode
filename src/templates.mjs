@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { SITE, wa, waService } from './site.mjs';
 import { SERVICES } from './data/services.mjs';
 import { COURSES } from './data/courses.mjs';
@@ -67,7 +68,12 @@ function footer() {
 }
 
 /** Full HTML document. `schema` is an array of JSON-LD objects. */
-export function page({ title, desc, path, body, schema = [], ogImage = '/assets/og.png', noindex = false, extraJs = '' }) {
+const ogFor = (p) => {
+  const slug = String(p || '/').replace(/^\/|\/$/g, '').replace(/\//g, '-');
+  return slug && fs.existsSync(new URL(`../assets/og/${slug}.jpg`, import.meta.url)) ? `/assets/og/${slug}.jpg` : '/assets/og.png';
+};
+
+export function page({ title, desc, path, body, schema = [], ogImage = ogFor(path), noindex = false, extraJs = '' }) {
   const url = SITE.url + path;
   const fullTitle = path === '/' ? title : `${title} | ZEBRACODE`;
   return `<!DOCTYPE html>
@@ -80,8 +86,7 @@ export function page({ title, desc, path, body, schema = [], ogImage = '/assets/
 <meta property="og:type" content="website"><meta property="og:site_name" content="ZEBRACODE"><meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE.url}${ogImage}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(fullTitle)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE.url}${ogImage}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f141c'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-weight='700' font-size='34' text-anchor='middle' fill='%232f6fed'%3EZ%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script>document.documentElement.classList.add('js')</script>
 ${schema.map(jsonLd).join('\n')}

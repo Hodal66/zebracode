@@ -1,3 +1,5 @@
+@font-face{font-family:"Space Grotesk";font-style:normal;font-display:swap;font-weight:300 700;src:url(/assets/fonts/space-grotesk.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/assets/fonts/manrope.woff2) format("woff2")}
 /* ZEBRACODE design system. Tokens first; components below. */
 :root{
   --navy:#0f141c; --navy-2:#161d29; --deep:#0a0d13; --blue:#2f6fed; --blue-d:#1d4fc4; --blue-soft:#eaf0fe; --brand:#1952b4;

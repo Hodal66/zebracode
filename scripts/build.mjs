@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 // Static site generator: node scripts/build.mjs
 // Reads src/ (data + templates) and writes plain HTML pages into the repo root, which Vercel serves as-is.
 import fs from 'node:fs';
@@ -32,9 +33,18 @@ for (const [url, html] of pages) {
 fs.writeFileSync(path.join(ROOT, '404.html'), withSymbol(P.notFound()));
 
 const today = new Date().toISOString().slice(0, 10);
+// lastmod: only moves when a page's HTML actually changes (content hash kept in scripts/lastmod.json).
+const LM_FILE = path.join(ROOT, 'scripts/lastmod.json');
+const prevLm = fs.existsSync(LM_FILE) ? JSON.parse(fs.readFileSync(LM_FILE, 'utf8')) : {};
+const lastmod = {};
+for (const [u, html] of pages) {
+  const hash = crypto.createHash('sha256').update(withSymbol(html)).digest('hex').slice(0, 16);
+  lastmod[u] = prevLm[u] && prevLm[u].hash === hash ? prevLm[u] : { hash, date: today };
+}
+fs.writeFileSync(LM_FILE, JSON.stringify(lastmod, null, 2) + '\n');
 const prio = (u) => (u === '/' ? '1.0' : u.split('/').filter(Boolean).length === 1 ? '0.8' : '0.6');
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([u]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod><priority>${prio(u)}</priority></url>`).join('\n')}\n</urlset>\n`);
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([u]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${lastmod[u].date}</lastmod><priority>${prio(u)}</priority></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 // llms.txt: a plain-language summary for AI assistants and answer engines (https://llmstxt.org), built from the same data as the pages.
 const team = SITE.team.map((t) => `${t.name} (${t.role})`).join(', ');
