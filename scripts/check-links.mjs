@@ -44,6 +44,23 @@ for (const [page, src] of Object.entries(html)) {
   for (const m of src.matchAll(/<button\b([^>]*)>/g)) { if (!/\btype=/.test(m[1])) problems.push(`${page}: <button> without type → ${m[1].slice(0, 60)}`); }
 }
 
+// primary domain: every absolute self-reference must use zebracode.app (never the old *.vercel.app address)
+const PRIMARY = 'https://zebracode.app';
+for (const [p, s] of Object.entries(html)) {
+  if (/zebracode\.vercel\.app/.test(s)) problems.push(`${p}: mentions zebracode.vercel.app (use ${PRIMARY})`);
+  const canon = (s.match(/rel="canonical" href="([^"]*)"/) || [])[1];
+  if (canon && !canon.startsWith(PRIMARY + '/')) problems.push(`${p}: canonical not on ${PRIMARY} → ${canon}`);
+  const og = (s.match(/property="og:url" content="([^"]*)"/) || [])[1];
+  if (og && !og.startsWith(PRIMARY + '/')) problems.push(`${p}: og:url not on ${PRIMARY} → ${og}`);
+}
+const robots = fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8');
+if (!robots.includes(`Sitemap: ${PRIMARY}/sitemap.xml`)) problems.push(`robots.txt: Sitemap line must be "Sitemap: ${PRIMARY}/sitemap.xml"`);
+if (!/Disallow: \/admin\//.test(robots) || !/Disallow: \/api\//.test(robots)) problems.push('robots.txt: must block /admin/ and /api/');
+const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+if (locs.length !== pages.length) problems.push(`sitemap.xml: ${locs.length} URLs but ${pages.length} pages`);
+for (const l of locs) if (!l.startsWith(PRIMARY + '/')) problems.push(`sitemap.xml: URL not on ${PRIMARY} → ${l}`);
+
 // unique titles/descriptions
 const seen = {}; for (const [p, s] of Object.entries(html)) { const t = (s.match(/<title>([^<]*)/) || [])[1]; (seen[t] ||= []).push(p); }
 for (const [t, ps] of Object.entries(seen)) if (ps.length > 1) problems.push(`duplicate <title> "${t}" on ${ps.join(', ')}`);
