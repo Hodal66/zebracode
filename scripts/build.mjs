@@ -53,6 +53,7 @@ fs.writeFileSync(path.join(ROOT, 'llms.txt'), `# ${SITE.name}
 > ${SITE.name} is a technology and digital solutions company based in ${SITE.address}. It designs and builds websites, mobile and web applications and software, runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform. It works with clients in Rwanda and worldwide.
 
 - Website: ${SITE.url}/
+- Languages: English (${SITE.url}/), French (${SITE.url}/fr/), Kiswahili (${SITE.url}/sw/), Kinyarwanda (${SITE.url}/rw/)
 - Email: ${SITE.email}
 - Phone and WhatsApp: ${SITE.phone}
 - Address: ${SITE.address}
@@ -83,4 +84,6 @@ ${POSTS.map((p) => `- [${p.title}](${SITE.url}/insights/${p.slug}/): ${p.desc}`)
 - [Start a project](${SITE.url}/start-a-project/): Request a quote
 `);
 fs.writeFileSync(path.join(ROOT, 'scripts/pages.json'), JSON.stringify(pages.map(([u]) => u)));
-console.log(`built ${pages.length} pages + 404 + sitemap + robots + llms.txt`);
+const { runI18n } = await import('./i18n.mjs');
+const allUrls = runI18n({ pages, today });
+console.log(`built ${pages.length} pages x 4 languages (${allUrls.length}) + 404 + sitemap + robots + llms.txt`);
