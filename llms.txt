@@ -43,6 +43,7 @@
 
 ## Insights
 
+- [Your website and Rwanda’s data protection law: a practical guide for 2026](https://zebracode.app/insights/website-data-protection-rwanda/): If your website has a contact form, newsletter or online shop, it collects personal data. What Rwanda’s data protection law means for your website in 2026.
 - [Rwanda’s young coders in 2026: the competitions and prizes to know](https://zebracode.app/insights/rwanda-young-coders-prizes-2026/): A roundup of the 2026 hackathons and tech competitions in Rwanda, from Rwanda Coding Academy’s wins to Rwf90 million in seed funding for young innovators.
 - [How to choose a website developer in Rwanda: 8 questions to ask](https://zebracode.app/insights/choosing-a-website-developer-in-rwanda/): Eight questions to ask any web developer or agency in Rwanda before you pay a deposit, so you get a website that works for your business.
 - [What every small business website needs to bring in customers](https://zebracode.app/insights/what-a-small-business-website-needs/): The pages and features a small business website needs to turn visitors into customers: clear services, easy contact, trust signals and Google visibility.
