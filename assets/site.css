@@ -342,3 +342,4 @@ path.line{pathLength:1}
 .ppt-lines{display:grid;gap:1.6cqw}.ppt-lines i{height:1.4cqw;background:rgba(255,255,255,.35);border-radius:1cqw}.ppt-lines i.s{width:60%}
 .stamp{position:absolute;right:-3cqw;bottom:-2.4cqw;width:12cqw;height:12cqw;border-radius:50%;border:.7cqw dashed #3ddc84;color:#3ddc84;display:grid;place-items:center;background:rgba(10,13,19,.85);transform:rotate(-14deg);animation:pulseN 3s ease-in-out infinite}
 .stamp .ic{width:6cqw;height:6cqw}
+.prose ul{margin:8px 0 16px 1.2em;max-width:70ch}.prose li{margin:6px 0}

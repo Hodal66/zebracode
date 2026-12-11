@@ -57,7 +57,7 @@ function footer() {
         </ul></div>
       <div><h2>Services</h2>${list(SERVICES.slice(0, 6).map((s) => [`/services/${s.slug}/`, s.name]).concat([['/services/', `All ${SERVICES.length} services →`]]))}</div>
       <div><h2>More services</h2>${list(SERVICES.slice(6).map((s) => [`/services/${s.slug}/`, s.name]))}</div>
-      <div><h2>Company</h2>${list([['/about/', 'About'], ['/work/', 'Our work'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'], ['/start-a-project/', 'Start a project']])}
+      <div><h2>Company</h2>${list([['/about/', 'About'], ['/work/', 'Our work'], ['/insights/', 'Insights'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'], ['/start-a-project/', 'Start a project']])}
         <h2 class="sp">Learn &amp; products</h2>${list([['/academy/', 'ZEBRACODE Academy'], ['/academy/courses/', 'All courses'], ['/swiftmarket/', 'SwiftMarket']])}</div>
     </div>
     <div class="foot-bottom"><span>© <span id="yr">${new Date().getFullYear()}</span> ZEBRACODE. All rights reserved.</span>
