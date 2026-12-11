@@ -1,6 +1,19 @@
 /* ZEBRACODE site behaviour: small, dependency-free. */
 (function () {
   'use strict';
+
+  // ---- a missing /fr/, /sw/ or /rw/ address gets the 404 page in that language
+  var nfLang = location.pathname.match(/^\/(fr|sw|rw)\//);
+  if (nfLang && document.querySelector('.notfound') && document.documentElement.lang === 'en') {
+    fetch('/' + nfLang[1] + '/404.html').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (h) {
+      var d = new DOMParser().parseFromString(h, 'text/html');
+      document.documentElement.lang = nfLang[1]; document.title = d.title; document.body.innerHTML = d.body.innerHTML;
+      var dict = document.createElement('script'); dict.src = '/assets/i18n/' + nfLang[1] + '.js';
+      dict.onload = function () { var again = document.createElement('script'); again.src = '/assets/site.js'; document.body.appendChild(again); };
+      document.head.appendChild(dict);
+    }).catch(function () {});
+    return;
+  }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -40,7 +53,7 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  window.addEventListener('resize', function () { if (window.innerWidth > 1100 && mm.classList.contains('open')) closeMenu(); });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1300 && mm.classList.contains('open')) closeMenu(); });
 
   // ---- reveal on scroll
   var items = $$('[data-reveal]');

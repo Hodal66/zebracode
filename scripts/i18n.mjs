@@ -69,6 +69,9 @@ function walk(html, cb) {
   return out.join('');
 }
 
+// Ready-made WhatsApp messages live in the link itself (wa.me/...?text=...), so they are translated too.
+const waText = (href) => { const m = decode(href).match(/^https:\/\/wa\.me\/[^?]*\?text=(.*)$/); if (!m) return null; try { return norm(decodeURIComponent(m[1])); } catch { return null; } };
+const waSwap = (href, fn) => { const t = waText(href); if (t === null) return href; const base = decode(href).split('?')[0]; return escAttr(`${base}?text=${encodeURIComponent(fn(t))}`); };
 function attrsOf(tag) { const a = {}; tag.replace(/\s([\w:-]+)="([^"]*)"/g, (m, k, v) => { a[k] = v; return m; }); return a; }
 
 function collect(html, set) {
@@ -77,6 +80,7 @@ function collect(html, set) {
     tag(t, name) {
       const a = attrsOf(t);
       for (const k of TEXT_ATTRS) if (a[k]) { const n = norm(decode(a[k])); if (translatable(n)) set.add(n); }
+      if (a.href) { const w = waText(a.href); if (w && translatable(w)) set.add(w); }
       if (name === 'meta' && (META_KEYS.test(a.name || '') || META_KEYS.test(a.property || '')) && a.content) { const n = norm(decode(a.content)); if (translatable(n)) set.add(n); }
       return t;
     },
@@ -102,7 +106,7 @@ function translatePage(html, lang, dict, missing, urlPath) {
     },
     tag(t, name) {
       let tag = t;
-      tag = tag.replace(/\s(href)="([^"]*)"/g, (m, k, v) => ` ${k}="${prefix(lang, v)}"`);
+      tag = tag.replace(/\s(href)="([^"]*)"/g, (m, k, v) => ` ${k}="${waText(v) !== null ? waSwap(v, tr) : prefix(lang, v)}"`);
       for (const k of TEXT_ATTRS) tag = tag.replace(new RegExp(`\\s${k}="([^"]*)"`), (m, v) => ` ${k}="${escAttr(tr(decode(v)))}"`);
       if (name === 'meta') {
         const a = attrsOf(tag);
@@ -162,6 +166,8 @@ export function runI18n({ pages, today, withSymbol }) {
   // catalog of every translatable English string (pages + JS + extras)
   const set = new Set(EXTRA);
   for (const u of urls) collect(english[u], set);
+  const notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
+  collect(notFoundHtml, set);
   const jsStrings = new Set();
   for (const f of ['site.js', 'wizard.js']) {
     const src = fs.readFileSync(path.join(ROOT, 'assets', f), 'utf8');
@@ -203,6 +209,8 @@ export function runI18n({ pages, today, withSymbol }) {
       allUrls.push(outUrl);
     }
     if (L.code !== 'en') {
+      // translated 404, swapped in by site.js when a /fr/, /sw/ or /rw/ address does not exist
+      fs.writeFileSync(path.join(ROOT, L.code, '404.html'), translatePage(notFoundHtml, L.code, dict, missing, '/404.html'));
       const js = {}; for (const s of jsStrings) { if (dict[s]) js[s] = dict[s]; else missing.add(s); }
       for (const s of EXTRA) if (!dict[s]) missing.add(s);
       fs.mkdirSync(path.join(ROOT, 'assets', 'i18n'), { recursive: true });
