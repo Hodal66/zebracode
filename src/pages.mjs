@@ -382,7 +382,7 @@ export function postPage(p) {
     title: p.title, path: `/insights/${p.slug}/`, desc: p.desc,
     schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, dateModified: p.date, mainEntityOfPage: `${SITE.url}/insights/${p.slug}/`, image: `${SITE.url}/assets/og.png`, author: { '@id': `${SITE.url}/#organization` }, publisher: { '@id': `${SITE.url}/#organization` }, inLanguage: 'en' }],
     body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: esc(p.title), lead: `${esc(p.intro)}` })}
-<section class="sec"><div class="wrap narrow prose"><p class="small">Published ${fmtDate(p.date)} · ${p.readMins} min read · ZEBRACODE team</p>${body}</div></section>
+<section class="sec"><div class="wrap narrow prose"><p class="small">Published ${fmtDate(p.date)} · ${p.readMins} min read · ZEBRACODE team</p>${body}${p.sources ? `<h2>Sources</h2><ul>${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>
 ${rel.length ? sec(`${head('Related services', 'How we can help')}<div class="svc-grid three">${rel.map(serviceCard).join('')}</div>`, 'sec-soft') : ''}
 ${ctaBand({ title: 'Ready to start your project?', text: 'Tell us about your business and we will reply within one business day.', primary: ['/start-a-project/', 'Start a Project'], waMsg: GENERAL_WA })}`,
   });
