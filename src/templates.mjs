@@ -160,7 +160,14 @@ export const contactAside = (waMsg) => `<aside class="contact-aside"><h3>Prefer 
   <p class="note">${icon('clock')} We usually reply ${SITE.reply}.</p></aside>`;
 
 export const orgSchema = () => ({
-  '@context': 'https://schema.org', '@type': 'Organization', name: 'ZEBRACODE', url: SITE.url, email: SITE.email, telephone: SITE.phone,
+  '@context': 'https://schema.org', '@type': ['Organization', 'ProfessionalService'], '@id': `${SITE.url}/#organization`,
+  name: 'ZEBRACODE', url: SITE.url, email: SITE.email, telephone: SITE.phone, image: `${SITE.url}/assets/og.png`,
   address: { '@type': 'PostalAddress', streetAddress: 'Giporoso, KK18', addressLocality: 'Kicukiro, Kigali', addressCountry: 'RW' },
+  hasMap: SITE.mapsUrl, areaServed: [{ '@type': 'Country', name: 'Rwanda' }, 'Worldwide'],
   description: 'Technology and digital solutions company in Kigali, Rwanda.',
+});
+
+export const websiteSchema = () => ({
+  '@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE.url}/#website`, name: 'ZEBRACODE', url: `${SITE.url}/`,
+  publisher: { '@id': `${SITE.url}/#organization` }, inLanguage: 'en',
 });
