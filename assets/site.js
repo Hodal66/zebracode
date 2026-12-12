@@ -110,6 +110,38 @@
   // UI text for non-English pages comes from /assets/i18n/<lang>.js (window.ZC_I18N); English is the fallback.
   var T = window.zcT = function (s, vars) { var d = window.ZC_I18N, out = (d && d[s]) || s; if (vars) Object.keys(vars).forEach(function (k) { out = out.split('{' + k + '}').join(vars[k]); }); return out; };
   var CONTACT = { email: 'Zebracode25@gmail.com' };
+
+  // ---- Microsoft Clarity analytics: loaded only after the visitor clicks Accept
+  (function () {
+    var KEY = 'zc-analytics-consent', choice = null, lang = document.documentElement.lang || 'en';
+    try { choice = localStorage.getItem(KEY); } catch (e) {}
+    function save(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
+    function load() {
+      if (window.clarity) return;
+      window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+      var s = document.createElement('script'); s.async = true; s.src = 'https://www.clarity.ms/tag/zrof81wuks?ref=bwt';
+      document.head.appendChild(s);
+      window.clarity('consent');
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-consent-reset]')) { save(null); location.reload(); }
+    });
+    if (choice === 'yes') { load(); return; }
+    if (choice === 'no') return;
+    var privacy = (lang === 'en' ? '' : '/' + lang) + '/privacy/';
+    var b = document.createElement('div');
+    b.className = 'consent'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', T('Cookie choice'));
+    b.innerHTML = '<p>' + T('We use Microsoft Clarity to see how visitors use this site so we can improve it. It sets cookies and records visits, with text you type hidden.') +
+      ' <a href="' + privacy + '">' + T('Privacy Policy') + '</a></p><div class="consent-btns">' +
+      '<button type="button" class="btn btn-solid btn-sm" data-c="yes">' + T('Accept') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-c="no">' + T('Decline') + '</button></div>';
+    b.addEventListener('click', function (e) {
+      var c = e.target.closest && e.target.closest('[data-c]'); if (!c) return;
+      save(c.getAttribute('data-c')); if (c.getAttribute('data-c') === 'yes') load();
+      b.remove(); document.body.classList.remove('has-consent');
+    });
+    document.body.appendChild(b); document.body.classList.add('has-consent');
+  })();
   function postInquiry(payload) {
     return fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok === true, status: r.status, data: j }; }); });

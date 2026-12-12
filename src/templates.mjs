@@ -64,7 +64,7 @@ function footer() {
         <h2 class="sp">In Rwanda</h2>${list(LOCAL.map((l) => [`/${l.slug}/`, l.title]))}</div>
     </div>
     <div class="foot-bottom"><span>© <span id="yr">${new Date().getFullYear()}</span> ZEBRACODE. All rights reserved.</span>
-      <span class="legal"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></span></div>
+      <span class="legal"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a><button type="button" class="linklike" data-consent-reset>Cookie settings</button></span></div>
   </div></footer>
   <aside aria-label="WhatsApp"><a class="wa-float" href="${wa('Hello ZEBRACODE, I would like to know more about your services.')}" target="_blank" rel="noopener" aria-label="Chat with ZEBRACODE on WhatsApp (opens in a new tab)">${waIcon}<span>WhatsApp</span></a></aside>`;
 }
@@ -138,7 +138,7 @@ export const COURSE_OPTIONS = COURSES.map((c) => c.name);
  * The selected option is pre-filled from `selected` or from ?service= in the URL.
  */
 export function inquiryForm({ id, source, options, selected = '', selectLabel = 'Service required', msgLabel = 'Project description', msgPlaceholder = 'Tell us what you need…', optional = true, submit = 'Send request', page: pageName = '', note = '' }) {
-  return `<form class="form" id="${id}" data-inquiry data-source="${source}" data-page="${esc(pageName)}" novalidate>
+  return `<form class="form" id="${id}" data-clarity-mask="true" data-inquiry data-source="${source}" data-page="${esc(pageName)}" novalidate>
     <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="row2">
       <div class="field"><label for="${id}-name">Full name</label><input id="${id}-name" name="name" type="text" autocomplete="name" required aria-describedby="${id}-name-e"><span class="err" id="${id}-name-e" role="alert"></span></div>
