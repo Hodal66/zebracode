@@ -365,3 +365,9 @@ path.line{pathLength:1}
 .phero,.sec-dark,.stats,.callout,.cta-band,.contact-aside,.hi,.site-footer,.mobile-menu,.proj-img{--blue-t:#4f86f5}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .callout p{color:#c9ced4}.callout p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.consent{position:fixed;left:16px;bottom:16px;z-index:60;max-width:420px;background:#0f141c;color:#e7e9ee;border:1px solid #2a3140;border-radius:12px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.35);font-size:.9rem}
+.consent p{color:#c9ced4;margin:0 0 12px}.consent p a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.consent-btns{display:flex;gap:10px;flex-wrap:wrap}.consent .btn-ghost{color:#fff;border-color:#4a5262}
+@media (max-width:640px){.consent{left:12px;right:12px;bottom:84px;max-width:none}}
+.linklike{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:none}.linklike:hover{text-decoration:underline}
+.legal .linklike{font-size:.82rem}

@@ -320,7 +320,7 @@ export function startPage() {
 <section class="sec"><div class="wrap"><div class="req-grid light"><div>${head('Quick request', 'Send a project request')}${inquiryForm({ id: 'spForm', source: 'service', options: SERVICE_OPTIONS, selected: 'New project (not sure which service)', page: '/start-a-project/', submit: 'Send project request' })}</div>${contactAside('Hello ZEBRACODE, I would like to start a project.')}</div></div></section>
 <section class="sec sec-soft" id="estimate"><div class="wrap">${head('Optional', 'Want a starting estimate first?', 'Answer four quick questions. The result is an automatic estimate, not a quote. We confirm your final price after reviewing the details.')}
 <div class="quote-panel"><div class="qtop"><strong id="stepLabel" aria-live="polite">Step 1 of 4</strong><div class="qsteps"><span class="active" data-s="1"></span><span data-s="2"></span><span data-s="3"></span><span data-s="4"></span></div></div>
-<div class="qbody" id="quoteBody"></div><div class="qbottom"><button class="btn btn-ghost btn-sm" id="backBtn" type="button" style="visibility:hidden">Back</button><button class="btn btn-solid btn-sm" id="nextBtn" type="button">Continue</button></div></div></div></section>`,
+<div class="qbody" id="quoteBody" data-clarity-mask="true"></div><div class="qbottom"><button class="btn btn-ghost btn-sm" id="backBtn" type="button" style="visibility:hidden">Back</button><button class="btn btn-solid btn-sm" id="nextBtn" type="button">Continue</button></div></div></div></section>`,
   });
 }
 
@@ -337,12 +337,12 @@ export const privacyPage = () => legal('Privacy Policy', '/privacy/', 'How ZEBRA
   ['Who we are', [`ZEBRACODE is a technology and digital solutions company based at ${SITE.address}. Contact: <a href="mailto:${SITE.email}">${SITE.email}</a>.`]],
   ['Information we collect', ['When you use a form on this site we collect what you type: your name, email address, phone or WhatsApp number, company, the service or course you are interested in, your message, and optional budget and timeline.', 'To protect the forms from abuse we also keep a one-way hashed version of your IP address (not the address itself) and your browser type.', 'If you message us on WhatsApp or email, that communication happens on those services under their own policies.']],
   ['How we use it', ['To reply to your request, prepare quotes, provide services or course information, and keep a record of enquiries. We do not sell your personal information.']],
-  ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.']],
+  ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.', 'If you accept analytics, Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings. Microsoft processes this data under its own privacy statement.']],
   ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.']],
   ['Your rights', [`You may ask to see, correct or delete the personal information we hold about you by emailing <a href="mailto:${SITE.email}">${SITE.email}</a>. We handle personal data in line with applicable Rwandan data protection law.`]],
-  ['Cookies', ['This site does not use advertising or tracking cookies. Third-party content such as the video player may set its own technical cookies.']],
+  ['Cookies', ['We use analytics cookies from Microsoft Clarity only if you click Accept on the cookie banner. If you decline, Clarity does not load. You can change your choice at any time with the Cookie settings link at the bottom of every page.', 'We do not use advertising cookies. Third-party content such as the video player may set its own technical cookies.']],
   ['Changes', ['We may update this policy and will change the date above when we do.']],
-], '2026-12-11');
+], '2026-12-12');
 export const termsPage = () => legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', [
   ['Using this website', ['You may use this website for lawful purposes. Content, branding and design belong to ZEBRACODE unless stated otherwise. Do not copy or misuse it.']],
   ['Quotes and services', ['Information on this website is general. Prices, timelines and deliverables for services are confirmed in a written quote or agreement. Automatic estimates on this site are not quotes.']],
