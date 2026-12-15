@@ -39,6 +39,7 @@ for (const [page, src] of Object.entries(html)) {
   // structure
   const h1 = (src.match(/<h1\b/g) || []).length; if (h1 !== 1) problems.push(`${page}: ${h1} <h1> elements`);
   if (!/<title>[^<]{10,}/.test(src)) problems.push(`${page}: weak/missing <title>`);
+  const tl = [...((src.match(/<title>([^<]*)/) || [])[1] || '').replace(/&(#\d+|#x[0-9a-f]+|\w+);/gi, '&')].length; if (tl > 70) problems.push(`${page}: <title> is ${tl} characters (max 70)`);
   const d = (src.match(/<meta name="description" content="([^"]*)"/) || [])[1]; const maxD = /^\/(fr|sw|rw)\//.test(page) ? 220 : 175; // translations run longer than English
   if (!d || d.length < 50 || d.length > maxD) problems.push(`${page}: meta description length ${d ? d.length : 0}`);
   if (!/rel="canonical"/.test(src)) problems.push(`${page}: no canonical`);
