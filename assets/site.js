@@ -122,6 +122,13 @@
       var s = document.createElement('script'); s.async = true; s.src = 'https://www.clarity.ms/tag/zrof81wuks?ref=bwt';
       document.head.appendChild(s);
       window.clarity('consent');
+      // Google Tag Manager (GTM-5QLBZZ59), also only after Accept
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-5QLBZZ59';
+      document.head.appendChild(g);
     }
     document.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('[data-consent-reset]')) { save(null); location.reload(); }
