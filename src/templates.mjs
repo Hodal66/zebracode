@@ -174,6 +174,10 @@ export const orgSchema = () => ({
   address: { '@type': 'PostalAddress', streetAddress: 'Giporoso, KK18', addressLocality: 'Kicukiro, Kigali', addressCountry: 'RW' },
   hasMap: SITE.mapsUrl, areaServed: [{ '@type': 'Country', name: 'Rwanda' }, 'Worldwide'],
   description: 'Technology and digital solutions company in Kigali, Rwanda.',
+  founder: SITE.team.map((m) => ({
+    '@type': 'Person', name: m.name, jobTitle: m.role,
+    ...(m.url ? { '@id': `${m.url}#person`, url: m.url, sameAs: m.sameAs ?? [] } : {}),
+  })),
 });
 
 export const websiteSchema = () => ({
