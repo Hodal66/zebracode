@@ -1,5 +1,9 @@
 // Pages for the searches people in Rwanda actually type ("website developer Kigali", ...).
 // Each one is a real guide to that need, written for Rwandan businesses, not a copy of a service page.
+import { LAUNCHED } from '../site.mjs';
+
+const SM = LAUNCHED.swiftmarket; // SwiftMarket text below only shows once it launches
+
 export const LOCAL = [
   {
     slug: 'website-developer-kigali', icon: 'globe', visual: 'browser', service: 'website-development',
@@ -29,11 +33,13 @@ export const LOCAL = [
     ],
   },
   {
-    slug: 'ecommerce-website-rwanda', icon: 'cart', visual: 'browser', service: 'website-development', alt: 'swiftmarket',
+    slug: 'ecommerce-website-rwanda', icon: 'cart', visual: 'browser', service: 'website-development', alt: SM ? 'swiftmarket' : null,
     title: 'E-commerce Website in Rwanda',
-    h1: 'E-commerce website in Rwanda: two ways to start selling online',
-    desc: 'Sell online in Rwanda with ZEBRACODE: start with SwiftMarket, our ready online store, or get a custom e-commerce website built for your business in Kigali.',
-    lead: 'Whether you sell clothes, electronics, cosmetics or food, there are two ways to sell online with us: open a ready store on SwiftMarket today, or have a custom e-commerce website built around how your business works.',
+    h1: SM ? 'E-commerce website in Rwanda: two ways to start selling online' : 'E-commerce website in Rwanda: start selling online',
+    desc: SM ? 'Sell online in Rwanda with ZEBRACODE: start with SwiftMarket, our ready online store, or get a custom e-commerce website built for your business in Kigali.'
+      : 'Sell online in Rwanda with ZEBRACODE: get an e-commerce website built for your business in Kigali, with a mobile checkout, order management and WhatsApp.',
+    lead: SM ? 'Whether you sell clothes, electronics, cosmetics or food, there are two ways to sell online with us: open a ready store on SwiftMarket today, or have a custom e-commerce website built around how your business works.'
+      : 'Whether you sell clothes, electronics, cosmetics or food, we build an e-commerce website around how your business works.',
     gets: [
       'Product pages with photos and prices',
       'A cart and checkout that work well on phones',
@@ -43,14 +49,16 @@ export const LOCAL = [
       'Setup for Google Search so shoppers can find your products',
     ],
     local: [
-      { t: 'Start small with SwiftMarket', d: 'SwiftMarket is our ready online store. You can start on the Free plan with up to 10 products and move to Basic or Pro as your shop grows.' },
-      { t: 'Or go custom', d: 'If you need your own design, special features or links to your stock system, we build a custom e-commerce website for you.' },
+      ...(SM ? [{ t: 'Start small with SwiftMarket', d: 'SwiftMarket is our ready online store. You can start on the Free plan with up to 10 products and move to Basic or Pro as your shop grows.' }] : []),
+      { t: SM ? 'Or go custom' : 'Your design, your features', d: 'If you need your own design, special features or links to your stock system, we build a custom e-commerce website for you.' },
       { t: 'Delivery planned with you', d: 'In a custom store, we set up the delivery zones, fees and pickup options you need for Kigali and other provinces.' },
       { t: 'Payments we discuss with you', d: 'We agree with you which payment options your store will offer, including cash on delivery, and explain what each one needs.' },
     ],
     faqs: [
-      { q: 'Should I choose SwiftMarket or a custom website?', a: 'SwiftMarket is the fastest and cheapest way to start, with plans from Free. A custom website suits businesses that need their own design or special features. We can help you choose.' },
-      { q: 'How much does SwiftMarket cost?', a: 'SwiftMarket has a Free plan, Basic at $19 per month and Pro at $49 per month, with a discount for annual billing. See the SwiftMarket page for what each plan includes.' },
+      ...(SM ? [
+        { q: 'Should I choose SwiftMarket or a custom website?', a: 'SwiftMarket is the fastest and cheapest way to start, with plans from Free. A custom website suits businesses that need their own design or special features. We can help you choose.' },
+        { q: 'How much does SwiftMarket cost?', a: 'SwiftMarket has a Free plan, Basic at $19 per month and Pro at $49 per month, with a discount for annual billing. See the SwiftMarket page for what each plan includes.' },
+      ] : []),
       { q: 'Can customers pay online?', a: 'Payment options depend on your store and the providers available to your business. We agree with you which options to offer, including cash on delivery.' },
       { q: 'Can I add my own products and prices?', a: 'Yes. You add and edit your products, photos and prices yourself from a simple dashboard.' },
     ],

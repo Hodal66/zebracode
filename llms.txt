@@ -1,6 +1,6 @@
 # ZEBRACODE
 
-> ZEBRACODE is a technology and digital solutions company based in Kigali, Kicukiro, Giporoso, KK18, Rwanda. It designs and builds websites, mobile and web applications and software, runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform. It works with clients in Rwanda and worldwide.
+> ZEBRACODE is a technology and digital solutions company based in Kigali, Kicukiro, Giporoso, KK18, Rwanda. It designs and builds websites, mobile and web applications and software and runs ZEBRACODE Academy technology courses. It works with clients in Rwanda and worldwide.
 
 - Website: https://zebracode.app/
 - Languages: English (https://zebracode.app/), French (https://zebracode.app/fr/), Kiswahili (https://zebracode.app/sw/), Kinyarwanda (https://zebracode.app/rw/)
@@ -28,7 +28,6 @@
 
 ## Work
 
-- [SwiftMarket](https://zebracode.app/work/swiftmarket/): A hosted platform for launching and running an online store without starting from zero.
 - [Hotel booking website](https://zebracode.app/work/hotel-booking-concept/): A design demonstration of a booking-focused hotel website with a simple search and clear room options. (concept design, not client work)
 - [Delivery tracking app](https://zebracode.app/work/delivery-tracking-concept/): A design demonstration of live delivery tracking: route map, courier details and a clear arrival time. (concept design, not client work)
 - [Payments dashboard](https://zebracode.app/work/payments-dashboard-concept/): A design demonstration of a merchant payments dashboard built for clarity at a glance. (concept design, not client work)
@@ -53,13 +52,13 @@
 ## Guides for Rwanda
 
 - [Website Developer in Kigali](https://zebracode.app/website-developer-kigali/): ZEBRACODE is a website developer in Kigali, Kicukiro. Fast, mobile-first business websites in English, French or Kinyarwanda, with a clear written quote.
-- [E-commerce Website in Rwanda](https://zebracode.app/ecommerce-website-rwanda/): Sell online in Rwanda with ZEBRACODE: start with SwiftMarket, our ready online store, or get a custom e-commerce website built for your business in Kigali.
+- [E-commerce Website in Rwanda](https://zebracode.app/ecommerce-website-rwanda/): Sell online in Rwanda with ZEBRACODE: get an e-commerce website built for your business in Kigali, with a mobile checkout, order management and WhatsApp.
 - [Mobile App Developer in Rwanda](https://zebracode.app/mobile-app-developer-rwanda/): ZEBRACODE builds Android and iOS apps in Kigali, Rwanda: planned with real users, designed for everyday phones and published to Google Play and the App Store.
 - [Business Software in Rwanda](https://zebracode.app/business-software-rwanda/): ZEBRACODE builds business software in Kigali, Rwanda: booking, stock, sales and reporting systems that replace paper records and scattered spreadsheets.
 
 ## Company
 
 - [About](https://zebracode.app/about/): Who ZEBRACODE is, mission and team
-- [Pricing](https://zebracode.app/pricing/): SwiftMarket plans
+- [Pricing](https://zebracode.app/pricing/): How quotes work
 - [Contact](https://zebracode.app/contact/): Ways to reach the team
 - [Start a project](https://zebracode.app/start-a-project/): Request a quote
