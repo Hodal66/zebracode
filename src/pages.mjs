@@ -1,4 +1,4 @@
-import { SITE, wa, waService } from './site.mjs';
+import { SITE, LAUNCHED, wa, waService } from './site.mjs';
 import { SERVICES, serviceBySlug } from './data/services.mjs';
 import { PROJECTS, CATEGORIES, KINDS, projectBySlug } from './data/projects.mjs';
 import { COURSES } from './data/courses.mjs';
@@ -7,6 +7,7 @@ import { LOCAL } from './data/local.mjs';
 import { icon, waIcon, visual } from './ui.mjs';
 import { page, esc, crumbs, crumbSchema, head, serviceCard, courseCard, projectCard, steps, faq, faqSchema, websiteSchema, ctaBand, inquiryForm, contactAside, orgSchema, SERVICE_OPTIONS, COURSE_OPTIONS, KIND_LABEL } from './templates.mjs';
 
+const SM = LAUNCHED.swiftmarket; // false: every SwiftMarket section, link and mention is left out
 const NUM = { 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen' };
 const GENERAL_WA = 'Hello ZEBRACODE, I would like to know more about your services.';
 const phero = ({ tag, title, lead, actions = '', vis = '', crumb = '' }) => `<section class="phero"><div class="hero-grain" aria-hidden="true"></div><div class="wrap phero-grid"><div class="phero-copy">${crumb}${tag ? `<p class="eyebrow"><span class="stripe"></span>${esc(tag)}</p>` : ''}<h1>${title}</h1><p class="lede">${lead}</p>${actions ? `<div class="hero-ctas">${actions}</div>` : ''}</div>${vis ? `<div class="phero-vis">${vis}</div>` : ''}</div></section>`;
@@ -20,8 +21,10 @@ const GENERAL_FAQS = [
   { q: 'How long does development take?', a: 'Simple sites can ship in one to two weeks; larger applications typically take one to two months or more, depending on features. We confirm a timeline once we know the scope.' },
   { q: 'Do you offer website maintenance?', a: 'Yes. Ongoing support and maintenance plans are available after launch.' },
   { q: 'Do you work with international clients?', a: 'Yes. We work with clients in Rwanda and internationally, remotely by default.' },
-  { q: 'How does SwiftMarket work?', a: 'SwiftMarket is a hosted store platform: sign up, set up your store, and start managing products and orders without separate hosting.' },
-  { q: 'Do you offer free trials?', a: 'SwiftMarket has a Free plan, and paid plans include a trial period before you are billed.' },
+  ...(SM ? [
+    { q: 'How does SwiftMarket work?', a: 'SwiftMarket is a hosted store platform: sign up, set up your store, and start managing products and orders without separate hosting.' },
+    { q: 'Do you offer free trials?', a: 'SwiftMarket has a Free plan, and paid plans include a trial period before you are billed.' },
+  ] : []),
 ];
 
 const PROCESS6 = [
@@ -53,7 +56,7 @@ export function home() {
       <div class="video-card"><span class="vc-badge"><i></i>ZEBRACODE · Logo animation</span>
         <iframe src="${SITE.videoSrc}" title="ZEBRACODE logo animation" width="640" height="360" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" frameborder="0"></iframe></div>
       <div class="chip-float a"><small>Based in</small><b>Kigali, Rwanda</b></div>
-      <div class="chip-float b"><small>Flagship product</small><b>SwiftMarket</b></div>
+      ${SM ? '<div class="chip-float b"><small>Flagship product</small><b>SwiftMarket</b></div>' : ''}
     </div>
   </div>
 </section>
@@ -80,15 +83,15 @@ ${sec(`${head('Why ZEBRACODE', 'A partner that cares how it works, not just how 
 
 ${sec(`${head('How we work', 'Six steps from idea to launch and beyond')}${steps(PROCESS6)}`)}
 
-${sec(`${head('Selected work', 'Products and design concepts', 'Our own product and design demonstrations. Each is labelled so you always know what you are looking at.')}
+${sec(`${SM ? head('Selected work', 'Products and design concepts', 'Our own product and design demonstrations. Each is labelled so you always know what you are looking at.') : head('Selected work', 'Design concepts', 'Design demonstrations for websites, apps and dashboards. Each is labelled so you always know what you are looking at.')}
 <div class="proj-grid">${PROJECTS.map(projectCard).join('')}</div>
 <p class="center-cta">${btn('/work/', 'See all work', 'btn-ghost')}</p>`, 'sec-soft')}
 
 ${sec(`<div class="split"><div>${head('Learn with us', 'ZEBRACODE Academy', 'Practical courses in web and mobile development, UI/UX, programming, digital marketing and AI for business.')}<div class="hero-ctas">${btn('/academy/', 'Explore the Academy')}${btn('/academy/courses/', 'See all courses', 'btn-ghost')}</div></div>
 <div class="mini-list">${COURSES.map((c) => `<a href="/academy/courses/${c.slug}/">${icon(c.icon)}<span>${c.name}</span>${icon('arrow', 'go')}</a>`).join('')}</div></div>`)}
 
-${sec(`${head('Product', 'SwiftMarket: launch your online store without starting from zero', 'Our flagship platform for store management, products, orders, payments and analytics. Start on the Free plan.', false)}
-<div class="hero-ctas">${btn('/swiftmarket/', 'Explore SwiftMarket')}${btn('/pricing/#swiftmarket-plans', 'See plans', 'btn-ghost')}</div>`, 'sec-dark')}
+${SM ? sec(`${head('Product', 'SwiftMarket: launch your online store without starting from zero', 'Our flagship platform for store management, products, orders, payments and analytics. Start on the Free plan.', false)}
+<div class="hero-ctas">${btn('/swiftmarket/', 'Explore SwiftMarket')}${btn('/pricing/#swiftmarket-plans', 'See plans', 'btn-ghost')}</div>`, 'sec-dark') : ''}
 
 ${sec(`${head('Testimonials', 'What clients say', '', true)}${testimonials}`)}
 
@@ -146,7 +149,8 @@ export function workIndex() {
   const c = [['/', 'Home'], ['/work/', 'Work']];
   return page({
     title: 'Our Work', path: '/work/',
-    desc: 'ZEBRACODE projects: our SwiftMarket product and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.',
+    desc: SM ? 'ZEBRACODE projects: our SwiftMarket product and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
+      : 'ZEBRACODE projects: design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.',
     schema: [crumbSchema(c)],
     body: `${phero({ crumb: crumbs(c), tag: 'Portfolio', title: 'Our work', lead: 'Our own products and design concepts. We label every item honestly, and add real client projects here as they are approved for publishing.', actions: btn('/start-a-project/', 'Start a Project') })}
 ${sec(`<h2 class="sr-only">All projects</h2><div class="filter" role="group" aria-label="Filter projects">${CATEGORIES.map((k, i) => `<button type="button" class="chipbtn${i === 0 ? ' on' : ''}" data-filter="${k.id}" aria-pressed="${i === 0}">${k.label}</button>`).join('')}</div>
@@ -262,19 +266,20 @@ ${ctaBand({ title: 'Ready to open your store?', text: 'Tell us you want to get s
 const PRICING_FAQS = [
   { q: 'Why don’t you list prices for services?', a: 'Every project is different. Cost depends on scope, features, design complexity and timeline, so we confirm a quote after reviewing your requirements.' },
   { q: 'How do I get a quote?', a: 'Describe your project through the request form or WhatsApp. We reply with questions or a confirmed quote.' },
-  { q: 'What do SwiftMarket plans cost?', a: 'Free is $0, Basic is $19 per month and Pro is $49 per month. Annual billing saves 15%.' },
+  ...(SM ? [{ q: 'What do SwiftMarket plans cost?', a: 'Free is $0, Basic is $19 per month and Pro is $49 per month. Annual billing saves 15%.' }] : []),
   { q: 'Is the estimate in the Start a Project wizard a quote?', a: 'No. It is an automatic estimate based on your answers. The final price is confirmed after our team reviews your requirements.' },
 ];
 export function pricingPage() {
   const c = [['/', 'Home'], ['/pricing/', 'Pricing']];
   return page({
-    title: 'Pricing', path: '/pricing/', desc: 'ZEBRACODE service pricing depends on your requirements: request a quote. SwiftMarket plans: Free, Basic $19/month and Pro $49/month, with annual billing.',
+    title: 'Pricing', path: '/pricing/', desc: SM ? 'ZEBRACODE service pricing depends on your requirements: request a quote. SwiftMarket plans: Free, Basic $19/month and Pro $49/month, with annual billing.'
+      : 'ZEBRACODE service pricing depends on your requirements. Request a quote and we confirm a clear price and timeline after reviewing your project.',
     schema: [crumbSchema(c), faqSchema(PRICING_FAQS)],
-    body: `${phero({ crumb: crumbs(c), tag: 'Pricing', title: 'Clear pricing, honest quotes', lead: 'Services are priced to your project. Our SwiftMarket product has fixed plans.', actions: btn('/start-a-project/', 'Request a Quote') + waBtn('Hello ZEBRACODE, I would like a quotation for my project.', 'Ask on WhatsApp') })}
+    body: `${phero({ crumb: crumbs(c), tag: 'Pricing', title: 'Clear pricing, honest quotes', lead: SM ? 'Services are priced to your project. Our SwiftMarket product has fixed plans.' : 'Services are priced to your project.', actions: btn('/start-a-project/', 'Request a Quote') + waBtn('Hello ZEBRACODE, I would like a quotation for my project.', 'Ask on WhatsApp') })}
 ${sec(`${head('Services', 'How quotes work', 'We do not guess a price from a headline. We listen, then quote.')}${steps([{ t: 'Tell us what you need', d: 'Use the request form or WhatsApp.' }, { t: 'We review', d: 'We read your requirements and ask any questions.' }, { t: 'You get a quote', d: 'A confirmed price and timeline, in writing.' }])}
 <div class="svc-grid three tight">${SERVICES.slice(0, 6).map((s) => `<a class="svc-card" href="/services/${s.slug}/#request"><span class="svc-ic">${icon(s.icon)}</span><h3>${s.name}</h3><span class="more">Request a quote ${icon('arrow')}</span></a>`).join('')}</div>
 <p class="center-cta">${btn('/services/', 'All services')}</p>`)}
-${sec(`<div id="swiftmarket-plans" class="anchor"></div>${head('Product', 'SwiftMarket plans', 'Free, Basic and Pro. Switch anytime.')}${plansHtml()}`, 'sec-soft')}
+${SM ? sec(`<div id="swiftmarket-plans" class="anchor"></div>${head('Product', 'SwiftMarket plans', 'Free, Basic and Pro. Switch anytime.')}${plansHtml()}`, 'sec-soft') : ''}
 ${sec(`${head('FAQ', 'Pricing questions', '', true)}${faq(PRICING_FAQS)}`, 'narrow')}
 ${ctaBand({ title: 'Ready for a quote?', text: 'Tell us about your project and we will come back with a clear price.', primary: ['/start-a-project/', 'Request a Quote'], waMsg: 'Hello ZEBRACODE, I would like a quotation for my project.' })}`,
   });
@@ -295,7 +300,7 @@ ${sec(`${head('Core values', 'What guides our work')}<div class="why-grid">${[
       ['pen', 'Creativity with purpose', 'Ideas that make the product better, not just different.'], ['shield', 'Reliability', 'We say what we will do, and do it.'], ['users', 'People first', 'We build for the people who will use the product.'],
       ['chat', 'Honest communication', 'Clear updates, realistic promises, no jargon walls.'], ['cap', 'Always learning', 'We teach what we know and keep improving.'], ['heart', 'Care', 'We treat your project as if it were our own.'],
     ].map(([ic, t2, d]) => `<div class="why" data-reveal><span class="svc-ic">${icon(ic)}</span><h3>${t2}</h3><p>${d}</p></div>`).join('')}</div>`)}
-${sec(`${head('What makes us different', 'One team, from idea to training')}${li(['Design, development, training and support under one roof', 'Honest scoping and quotes confirmed after we understand your needs', 'A product of our own (SwiftMarket) that we build and maintain', 'Training through ZEBRACODE Academy so your team can keep going', 'Clear, regular communication'])}`, 'sec-soft')}
+${sec(`${head('What makes us different', 'One team, from idea to training')}${li(['Design, development, training and support under one roof', 'Honest scoping and quotes confirmed after we understand your needs', ...(SM ? ['A product of our own (SwiftMarket) that we build and maintain'] : []), 'Training through ZEBRACODE Academy so your team can keep going', 'Clear, regular communication'])}`, 'sec-soft')}
 ${sec(`${head('Capabilities', 'What we can do for you')}<div class="svc-grid">${SERVICES.map(serviceCard).join('')}</div>`)}
 ${sec(`${head('How we work', 'Our approach')}${steps(PROCESS6)}`, 'sec-soft')}
 ${sec(`${head('The team', 'Meet the people behind ZEBRACODE')}<div class="team">${SITE.team.map((m) => `<div class="member" data-reveal><span class="avatar">${m.initials}</span><h3>${m.url ? `<a href="${m.url}" target="_blank" rel="noopener me">${m.name} <span aria-hidden="true">↗</span></a>` : m.name}</h3><p>${m.role}</p></div>`).join('')}</div>`)}
@@ -348,7 +353,7 @@ export const termsPage = () => legal('Terms of Service', '/terms/', 'The terms t
   ['Quotes and services', ['Information on this website is general. Prices, timelines and deliverables for services are confirmed in a written quote or agreement. Automatic estimates on this site are not quotes.']],
   ['Study abroad, scholarship, visa and travel services', ['We assist with school and scholarship searches, applications, documents, visa guidance and flight bookings. We are not a government agency or an embassy. We do not guarantee admission, scholarships, visas or particular fares; decisions belong to schools, scholarship providers, immigration authorities and airlines, and their rules apply.']],
   ['Academy', ['Course dates, fees and formats are confirmed on registration and may change between intakes.']],
-  ['SwiftMarket', ['SwiftMarket plans, features and pricing are as shown on the SwiftMarket and Pricing pages and may change. Paid plan terms, including trial and billing, are confirmed when you sign up.']],
+  ...(SM ? [['SwiftMarket', ['SwiftMarket plans, features and pricing are as shown on the SwiftMarket and Pricing pages and may change. Paid plan terms, including trial and billing, are confirmed when you sign up.']]] : []),
   ['Intellectual property', ['Ownership of work we create for you is agreed in writing before work starts. We may refer to completed work in our portfolio only with your permission.']],
   ['Liability', ['We take care to keep this website accurate, but provide it as-is. To the extent permitted by law, ZEBRACODE is not liable for losses arising from using the website. Nothing limits liability that cannot lawfully be limited.']],
   ['Governing law', ['These terms are governed by the laws of the Republic of Rwanda.']],
