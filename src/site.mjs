@@ -16,6 +16,18 @@ export const SITE = {
     { name: 'Muhire Gilbert', role: 'Software Design Engineer', initials: 'MG', url: 'https://gilbertmuhire.zebracode.app/', sameAs: ['https://github.com/dev-gilbert', 'https://www.linkedin.com/in/gilbert-muhire'] },
     { name: 'Hakizimana Pascal', role: 'UI/UX Designer', initials: 'HP' },
   ],
+  // Official ZEBRACODE profiles (from the company's Platform Registration Tracker). Used in the footer and as schema.org sameAs.
+  social: [
+    ['Facebook', 'https://www.facebook.com/profile.php?id=61596414667793'],
+    ['Instagram', 'https://www.instagram.com/zebracode250/'],
+    ['TikTok', 'https://www.tiktok.com/@zebracode250'],
+    ['X', 'https://x.com/Zebracoderw'],
+    ['Threads', 'https://www.threads.com/@zebracode250'],
+    ['Pinterest', 'https://www.pinterest.com/zebracode25/'],
+    ['Behance', 'https://www.behance.net/zebracode6'],
+    ['Dribbble', 'https://dribbble.com/zebra-code'],
+    ['GitHub', 'https://github.com/Zebra-Code-250'],
+  ],
   // Real client feedback ONLY. Leave empty until a client has approved a quote. Each entry: { quote, name, role, company }
   testimonials: [],
 };

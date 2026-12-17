@@ -251,6 +251,7 @@ h1.display{font-size:clamp(2.5rem,5.2vw,4.4rem);max-width:13ch;margin-bottom:22p
 .site-footer a{display:block;font-size:.9rem;color:#8b929b;padding:4px 0;transition:color .2s}.site-footer a:hover{color:#fff}
 .foot-brand .logo-img{height:24px;margin-bottom:16px;color:#fff}.foot-brand p{font-size:.88rem;color:#8b929b;max-width:34ch}
 .foot-contact{list-style:none;display:grid;gap:4px;margin-top:18px}.foot-contact li{display:flex;gap:11px;align-items:flex-start}.foot-contact .ic{width:18px;height:18px;margin-top:6px;color:var(--blue)}.foot-contact a{overflow-wrap:anywhere}
+.foot-social{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:16px;font-size:.84rem}.foot-social a{display:inline;padding:0;font-size:inherit}.foot-social a:hover{color:#fff}
 .foot-bottom{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line-d);font-size:.82rem;color:#868c97}
 .legal{display:flex;gap:20px}.legal a{display:inline;padding:0;font-size:.82rem}
 .wa-float{position:fixed;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:8px;height:50px;padding:0 18px 0 14px;border-radius:30px;background:var(--wa);color:#0a2e14;font:700 .84rem var(--f-body);box-shadow:0 10px 28px rgba(0,0,0,.28);transition:transform .2s}

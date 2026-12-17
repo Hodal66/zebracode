@@ -1,10 +1,11 @@
 // Insights (blog). Practical, evergreen guides for business owners in Rwanda.
 // Only general advice here: no prices, statistics or client claims unless they are verified.
-// Each post: { slug, title, desc (50-175 chars), date (YYYY-MM-DD), readMins, intro, sections: [{ h, p: [..] , list?: [..] }], related: [service slugs] }
+// Each post: { slug, title, seoTitle (short <title>, max 58 chars), desc (50-175 chars), date (YYYY-MM-DD), readMins, intro, sections: [{ h, p: [..] , list?: [..] }], related: [service slugs] }
 export const POSTS = [
   {
     slug: 'website-data-protection-rwanda',
     title: 'Your website and Rwanda’s data protection law: a practical guide for 2026',
+    seoTitle: 'Rwanda data protection law: a website guide for 2026', // <title> tag: keep under 58 characters (70 with ' | ZEBRACODE')
     desc: 'If your website has a contact form, newsletter or online shop, it collects personal data. What Rwanda’s data protection law means for your website in 2026.',
     date: '2026-12-11', readMins: 6,
     intro: 'Almost every business website collects personal data: names and phone numbers from a contact form, emails for a newsletter, addresses for deliveries. In Rwanda that data is protected by law, and in 2026 the regulator has made clear that registering is only the first step. Here is what that means for your website, in plain language.',
@@ -49,6 +50,7 @@ export const POSTS = [
   {
     slug: 'rwanda-young-coders-prizes-2026',
     title: 'Rwanda’s young coders in 2026: the competitions and prizes to know',
+    seoTitle: 'Rwanda’s young coders in 2026: competitions and prizes', // <title> tag: keep under 58 characters (70 with ' | ZEBRACODE')
     desc: 'A roundup of the 2026 hackathons and tech competitions in Rwanda, from Rwanda Coding Academy’s wins to Rwf90 million in seed funding for young innovators.',
     date: '2026-12-11', readMins: 5,
     intro: '2026 has been a busy year for young Rwandan builders. Students and graduates have taken home prizes for AI tools, satellite early-warning systems and data projects, and some have carried Rwanda’s name to continental stages. Here is a roundup of the competitions that made the news.',
@@ -87,6 +89,7 @@ export const POSTS = [
   {
     slug: 'choosing-a-website-developer-in-rwanda',
     title: 'How to choose a website developer in Rwanda: 8 questions to ask',
+    seoTitle: 'Choosing a website developer in Rwanda: 8 questions', // <title> tag: keep under 58 characters (70 with ' | ZEBRACODE')
     desc: 'Eight questions to ask any web developer or agency in Rwanda before you pay a deposit, so you get a website that works for your business.',
     date: '2026-12-11', readMins: 6,
     intro: 'A website is a long-term tool for your business, so the team that builds it matters as much as the design. Before you agree on a price or pay a deposit, ask these eight questions. Good developers will be happy to answer them clearly.',
@@ -106,6 +109,7 @@ export const POSTS = [
   {
     slug: 'what-a-small-business-website-needs',
     title: 'What every small business website needs to bring in customers',
+    seoTitle: 'What a small business website needs to win customers', // <title> tag: keep under 58 characters (70 with ' | ZEBRACODE')
     desc: 'The pages and features a small business website needs to turn visitors into customers: clear services, easy contact, trust signals and Google visibility.',
     date: '2026-12-11', readMins: 5,
     intro: 'A small business website does not need to be large. It needs to answer a visitor’s questions quickly and make it easy for them to contact you. Here is what to include.',
@@ -123,6 +127,7 @@ export const POSTS = [
   {
     slug: 'website-or-social-media-page',
     title: 'Website or social media page: does your business need both?',
+    seoTitle: 'Website or social media page: do you need both?', // <title> tag: keep under 58 characters (70 with ' | ZEBRACODE')
     desc: 'Social media and a website do different jobs for a business. How they work together, and when it is time to add a website to your Instagram or TikTok.',
     date: '2026-12-11', readMins: 4,
     intro: 'Many businesses start on Instagram, TikTok, Facebook or WhatsApp, and that is a good start. But social media and a website do different jobs. Here is how they fit together.',

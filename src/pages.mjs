@@ -381,7 +381,7 @@ export function postPage(p) {
   const rel = p.related.map((s) => serviceBySlug[s]).filter(Boolean);
   const body = p.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}${s.list ? `<ul>${s.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>` : ''}`).join('');
   return page({
-    title: p.title, path: `/insights/${p.slug}/`, desc: p.desc,
+    title: p.seoTitle || p.title, path: `/insights/${p.slug}/`, desc: p.desc,
     schema: [crumbSchema(c), { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, dateModified: p.date, mainEntityOfPage: `${SITE.url}/insights/${p.slug}/`, image: `${SITE.url}/assets/og.png`, author: { '@id': `${SITE.url}/#organization` }, publisher: { '@id': `${SITE.url}/#organization` }, inLanguage: 'en' }],
     body: `${phero({ crumb: crumbs(c), tag: 'Insights', title: esc(p.title), lead: `${esc(p.intro)}` })}
 <section class="sec"><div class="wrap narrow prose"><p class="small">Published ${fmtDate(p.date)} · ${p.readMins} min read · ZEBRACODE team</p>${body}${p.sources ? `<h2>Sources</h2><ul>${p.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>` : ''}</div></section>
