@@ -56,8 +56,7 @@ function footer() {
           <li>${icon('call')}<a href="tel:+${SITE.waNumber}">${SITE.phone}</a></li>
           <li>${waIcon}<a href="${wa('Hello ZEBRACODE, I would like to know more about your services.')}" target="_blank" rel="noopener">WhatsApp us</a></li>
           <li>${icon('pin')}<a href="${SITE.mapsUrl}" target="_blank" rel="noopener">${SITE.address}</a></li>
-        </ul>
-        <p class="foot-social">${SITE.social.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('')}</p></div>
+        </ul></div>
       <div><h2>Services</h2>${list(SERVICES.slice(0, 6).map((s) => [`/services/${s.slug}/`, s.name]).concat([['/services/', `All ${SERVICES.length} services →`]]))}</div>
       <div><h2>More services</h2>${list(SERVICES.slice(6).map((s) => [`/services/${s.slug}/`, s.name]))}</div>
       <div><h2>Company</h2>${list([['/about/', 'About'], ['/work/', 'Our work'], ['/insights/', 'Insights'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'], ['/start-a-project/', 'Start a project']])}
@@ -171,12 +170,14 @@ export const contactAside = (waMsg) => `<aside class="contact-aside"><h3>Prefer 
 
 export const orgSchema = () => ({
   '@context': 'https://schema.org', '@type': ['Organization', 'ProfessionalService'], '@id': `${SITE.url}/#organization`,
-  name: 'ZEBRACODE', legalName: 'ZEBRACODE LTD', url: SITE.url, logo: `${SITE.url}/assets/og.png`, email: SITE.email, telephone: SITE.phone, image: `${SITE.url}/assets/og.png`,
+  name: 'ZEBRACODE', url: SITE.url, email: SITE.email, telephone: SITE.phone, image: `${SITE.url}/assets/og.png`,
   address: { '@type': 'PostalAddress', streetAddress: 'Giporoso, KK18', addressLocality: 'Kicukiro, Kigali', addressCountry: 'RW' },
   hasMap: SITE.mapsUrl, areaServed: [{ '@type': 'Country', name: 'Rwanda' }, 'Worldwide'],
   description: 'Technology and digital solutions company in Kigali, Rwanda.',
-  foundingDate: '2026', founder: { '@type': 'Person', name: 'Hodal Muheto' },
-  sameAs: SITE.social.map(([, url]) => url),
+  founder: SITE.team.map((m) => ({
+    '@type': 'Person', name: m.name, jobTitle: m.role,
+    ...(m.url ? { '@id': `${m.url}#person`, url: m.url, sameAs: m.sameAs ?? [] } : {}),
+  })),
 });
 
 export const websiteSchema = () => ({

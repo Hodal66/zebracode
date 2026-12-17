@@ -298,7 +298,7 @@ ${sec(`${head('Core values', 'What guides our work')}<div class="why-grid">${[
 ${sec(`${head('What makes us different', 'One team, from idea to training')}${li(['Design, development, training and support under one roof', 'Honest scoping and quotes confirmed after we understand your needs', 'A product of our own (SwiftMarket) that we build and maintain', 'Training through ZEBRACODE Academy so your team can keep going', 'Clear, regular communication'])}`, 'sec-soft')}
 ${sec(`${head('Capabilities', 'What we can do for you')}<div class="svc-grid">${SERVICES.map(serviceCard).join('')}</div>`)}
 ${sec(`${head('How we work', 'Our approach')}${steps(PROCESS6)}`, 'sec-soft')}
-${sec(`${head('The team', 'Meet the people behind ZEBRACODE')}<div class="team">${SITE.team.map((m) => `<div class="member" data-reveal><span class="avatar">${m.initials}</span><h3>${m.name}</h3><p>${m.role}</p></div>`).join('')}</div>`)}
+${sec(`${head('The team', 'Meet the people behind ZEBRACODE')}<div class="team">${SITE.team.map((m) => `<div class="member" data-reveal><span class="avatar">${m.initials}</span><h3>${m.url ? `<a href="${m.url}" target="_blank" rel="noopener me">${m.name} <span aria-hidden="true">↗</span></a>` : m.name}</h3><p>${m.role}</p></div>`).join('')}</div>`)}
 ${ctaBand({ title: 'Let’s work together', text: 'Tell us what you are planning. We would like to hear about it.', primary: ['/start-a-project/', 'Start a Project'], secondary: ['/contact/', 'Contact us'], waMsg: GENERAL_WA })}`,
   });
 }
