@@ -11,10 +11,10 @@ export const SITE = {
   reply: 'within one business day',
   videoSrc: 'https://player.cloudinary.com/embed/?cloud_name=drup6zubq&public_id=image-to-video%2Fi2v_71ffa3bcbd084a5d95999e121ebbd0da&player%5Bautoplay%5D=true&player%5Bmuted%5D=true&player%5Bloop%5D=true&player%5Bcontrols%5D=false',
   team: [
-    { name: 'Muheto Hodal', role: 'System Manager', initials: 'MH' },
+    { name: 'Muheto Hodal', role: 'System Manager', initials: 'MH', url: 'https://hodalmuheto.zebracode.app/' },
     // url / sameAs: personal site and profiles, linked from the team card and the founder schema.
     { name: 'Muhire Gilbert', role: 'Software Design Engineer', initials: 'MG', url: 'https://gilbertmuhire.zebracode.app/', sameAs: ['https://github.com/dev-gilbert', 'https://www.linkedin.com/in/gilbert-muhire'] },
-    { name: 'Hakizimana Pascal', role: 'UI/UX Designer', initials: 'HP' },
+    { name: 'Hakizimana Pascal', role: 'UI/UX Designer', initials: 'HP', url: 'https://pascalhakizimana.zebracode.app/' },
   ],
   // Official ZEBRACODE profiles (from the company's Platform Registration Tracker). Used in the footer and as schema.org sameAs.
   social: [
