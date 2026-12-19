@@ -1,6 +1,6 @@
 import { LOCAL } from './data/local.mjs';
 import fs from 'node:fs';
-import { SITE, wa, waService } from './site.mjs';
+import { SITE, LAUNCHED, wa, waService } from './site.mjs';
 import { SERVICES } from './data/services.mjs';
 import { COURSES } from './data/courses.mjs';
 import { icon, waIcon } from './ui.mjs';
@@ -16,7 +16,7 @@ export const NAV = [
   { href: '/services/', label: 'Services', menu: true },
   { href: '/work/', label: 'Work' },
   { href: '/academy/', label: 'Academy' },
-  { href: '/swiftmarket/', label: 'SwiftMarket' },
+  ...(LAUNCHED.swiftmarket ? [{ href: '/swiftmarket/', label: 'SwiftMarket' }] : []),
   { href: '/pricing/', label: 'Pricing' },
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },
@@ -60,7 +60,7 @@ function footer() {
       <div><h2>Services</h2>${list(SERVICES.slice(0, 6).map((s) => [`/services/${s.slug}/`, s.name]).concat([['/services/', `All ${SERVICES.length} services →`]]))}</div>
       <div><h2>More services</h2>${list(SERVICES.slice(6).map((s) => [`/services/${s.slug}/`, s.name]))}</div>
       <div><h2>Company</h2>${list([['/about/', 'About'], ['/work/', 'Our work'], ['/insights/', 'Insights'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'], ['/start-a-project/', 'Start a project']])}
-        <h2 class="sp">Learn &amp; products</h2>${list([['/academy/', 'ZEBRACODE Academy'], ['/academy/courses/', 'All courses'], ['/swiftmarket/', 'SwiftMarket']])}
+        <h2 class="sp">Learn &amp; products</h2>${list([['/academy/', 'ZEBRACODE Academy'], ['/academy/courses/', 'All courses']].concat(LAUNCHED.swiftmarket ? [['/swiftmarket/', 'SwiftMarket']] : []))}
         <h2 class="sp">In Rwanda</h2>${list(LOCAL.map((l) => [`/${l.slug}/`, l.title]))}</div>
     </div>
     <div class="foot-bottom"><span>© <span id="yr">${new Date().getFullYear()}</span> ZEBRACODE. All rights reserved.</span>
@@ -131,7 +131,7 @@ export const ctaBand = ({ title, text, primary, secondary, waMsg }) => `<section
 
 const BUDGETS = ['Not sure yet', 'Under $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000 or more'];
 const TIMELINES = ['As soon as possible', 'Within 1 month', '1 – 3 months', 'Flexible'];
-export const SERVICE_OPTIONS = [...SERVICES.map((s) => s.name), 'SwiftMarket', 'New project (not sure which service)', 'Something else'];
+export const SERVICE_OPTIONS = [...SERVICES.map((s) => s.name), ...(LAUNCHED.swiftmarket ? ['SwiftMarket'] : []), 'New project (not sure which service)', 'Something else'];
 export const COURSE_OPTIONS = COURSES.map((c) => c.name);
 
 /**

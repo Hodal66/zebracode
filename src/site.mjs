@@ -32,5 +32,12 @@ export const SITE = {
   testimonials: [],
 };
 
+// Products that are switched off until they launch. While a flag is false the product's pages are not
+// built and every link, card, plan, FAQ and mention of it is left out of the site. Set it to true and
+// rebuild (node scripts/build.mjs) to put everything back.
+export const LAUNCHED = {
+  swiftmarket: false,
+};
+
 export const wa = (msg) => `https://wa.me/${SITE.waNumber}?text=${encodeURIComponent(msg)}`;
 export const waService = (name) => wa(`Hello ZEBRACODE, I am interested in your ${name} service. I would like to know more about your services and pricing.`);

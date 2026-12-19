@@ -12,6 +12,46 @@
       ],
       "destination": "https://zebracode.app/:path*",
       "permanent": true
+    },
+    {
+      "source": "/swiftmarket",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/swiftmarket/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/swiftmarket/",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/work/swiftmarket/",
+      "destination": "/work/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/work/swiftmarket/",
+      "destination": "/:lang/work/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/swiftmarket",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/work/swiftmarket",
+      "destination": "/work/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/work/swiftmarket",
+      "destination": "/:lang/work/",
+      "permanent": false
     }
   ],
   "headers": [

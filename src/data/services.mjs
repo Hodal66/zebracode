@@ -1,5 +1,9 @@
 // The ZEBRACODE services (one page each). Content is intentionally specific to each service.
 // No prices, guarantees or client claims are invented here; timelines are stated as "depends on scope".
+import { LAUNCHED } from '../site.mjs';
+
+const SM = LAUNCHED.swiftmarket; // SwiftMarket text below only shows once it launches
+
 export const SERVICES = [
   {
     slug: 'website-development', name: 'Website Development', icon: 'globe', visual: 'browser',
@@ -428,7 +432,8 @@ export const SERVICES = [
     lead: 'Not every business needs a custom build. Our ready-made products let you launch faster with software that already exists.',
     meaning: [
       'Ready-made products are software solutions we have built and maintain ourselves, available for you to use without starting from zero.',
-      'Our flagship product is SwiftMarket, a platform for running an online store. Tell us what you need and we will say honestly whether an existing product fits.',
+      SM ? 'Our flagship product is SwiftMarket, a platform for running an online store. Tell us what you need and we will say honestly whether an existing product fits.'
+        : 'Tell us what you need and we will say honestly whether an existing product fits, or whether a custom build is the better choice.',
     ],
     problems: [
       { t: 'You need to launch soon', d: 'Starting from scratch takes time you may not have.' },
@@ -437,8 +442,10 @@ export const SERVICES = [
       { t: 'No technical team', d: 'A hosted product means you do not have to manage servers.' },
     ],
     offers: [
-      { t: 'SwiftMarket', d: 'Online store platform: store management, products, orders, payments and analytics.' },
-      { t: 'Plans from free to pro', d: 'Choose a plan and switch as your needs change.' },
+      ...(SM ? [
+        { t: 'SwiftMarket', d: 'Online store platform: store management, products, orders, payments and analytics.' },
+        { t: 'Plans from free to pro', d: 'Choose a plan and switch as your needs change.' },
+      ] : []),
       { t: 'Setup guidance', d: 'Help getting started with the product.' },
       { t: 'Customisation', d: 'Discuss changes that fit your business.' },
       { t: 'Ongoing updates', d: 'We maintain what we build.' },
@@ -454,8 +461,12 @@ export const SERVICES = [
     ],
     examples: ['swiftmarket'],
     faqs: [
-      { q: 'What products do you offer?', a: 'SwiftMarket is our current flagship product. Ask us about others in the request form.' },
-      { q: 'Is there a free option?', a: 'Yes. SwiftMarket has a Free plan, and paid plans include a trial period.' },
+      ...(SM ? [
+        { q: 'What products do you offer?', a: 'SwiftMarket is our current flagship product. Ask us about others in the request form.' },
+        { q: 'Is there a free option?', a: 'Yes. SwiftMarket has a Free plan, and paid plans include a trial period.' },
+      ] : [
+        { q: 'What products do you offer?', a: 'Tell us what you need in the request form and we will tell you what is available.' },
+      ]),
       { q: 'Can a product be customised?', a: 'Discuss your needs with us and we will tell you what is practical.' },
       { q: 'What if no product fits?', a: 'We can build something custom. See Software Development.' },
     ],

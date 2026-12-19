@@ -1,6 +1,9 @@
 // Portfolio. `kind` states honestly what each item is:
 //   product = real ZEBRACODE product, concept = design/demonstration (NOT client work), client = delivered client project.
 // Add a `client` entry only for real, approved work. Technologies appear only where verified.
+// `hidden: true` keeps an entry off the site everywhere (cards, work pages, service examples, llms.txt).
+import { LAUNCHED } from '../site.mjs';
+
 export const KINDS = {
   product: { label: 'Internal product', note: 'Built and maintained by ZEBRACODE.' },
   concept: { label: 'Concept design', note: 'A ZEBRACODE demonstration, not a delivered client project.' },
@@ -16,7 +19,7 @@ export const CATEGORIES = [
   { id: 'products', label: 'Digital products' },
 ];
 
-export const PROJECTS = [
+const ALL_PROJECTS = [
   {
     slug: 'swiftmarket', name: 'SwiftMarket', kind: 'product', cats: ['products', 'webapps'], category: 'Digital product · E-commerce',
     visual: 'swiftmarket-dashboard', alt: 'Illustrative preview of the SwiftMarket merchant dashboard with revenue chart and recent orders',
@@ -30,6 +33,7 @@ export const PROJECTS = [
     outcomes: null,
     link: { href: '/swiftmarket/', label: 'Explore SwiftMarket' },
     serviceSlugs: ['ready-made-products', 'web-application-development'],
+    hidden: !LAUNCHED.swiftmarket,
   },
   {
     slug: 'hotel-booking-concept', name: 'Hotel booking website', kind: 'concept', cats: ['websites', 'uiux'], category: 'Concept · Website · Hospitality',
@@ -69,4 +73,5 @@ export const PROJECTS = [
   },
 ];
 
+export const PROJECTS = ALL_PROJECTS.filter((p) => !p.hidden);
 export const projectBySlug = Object.fromEntries(PROJECTS.map((p) => [p.slug, p]));

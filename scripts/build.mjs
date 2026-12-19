@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE } from '../src/site.mjs';
+import { SITE, LAUNCHED } from '../src/site.mjs';
 import { SERVICES } from '../src/data/services.mjs';
 import { PROJECTS } from '../src/data/projects.mjs';
 import { COURSES } from '../src/data/courses.mjs';
@@ -22,7 +22,7 @@ const pages = [
   ['/academy/', P.academyHome()], ['/academy/courses/', P.coursesIndex()], ...COURSES.map((c) => [`/academy/courses/${c.slug}/`, P.coursePage(c)]),
   ['/insights/', P.insightsIndex()], ...POSTS.map((p) => [`/insights/${p.slug}/`, P.postPage(p)]),
   ...LOCAL.map((l) => [`/${l.slug}/`, P.localPage(l)]),
-  ['/swiftmarket/', P.swiftmarketPage()], ['/pricing/', P.pricingPage()], ['/about/', P.aboutPage()],
+  ...(LAUNCHED.swiftmarket ? [['/swiftmarket/', P.swiftmarketPage()]] : []), ['/pricing/', P.pricingPage()], ['/about/', P.aboutPage()],
   ['/contact/', P.contactPage()], ['/start-a-project/', P.startPage()], ['/privacy/', P.privacyPage()], ['/terms/', P.termsPage()],
 ];
 
@@ -52,7 +52,7 @@ fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisall
 const team = SITE.team.map((t) => `${t.name} (${t.role})`).join(', ');
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), `# ${SITE.name}
 
-> ${SITE.name} is a technology and digital solutions company based in ${SITE.address}. It designs and builds websites, mobile and web applications and software, runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform. It works with clients in Rwanda and worldwide.
+> ${SITE.name} is a technology and digital solutions company based in ${SITE.address}. It designs and builds websites, mobile and web applications and software${LAUNCHED.swiftmarket ? ', runs ZEBRACODE Academy technology courses, and offers SwiftMarket, a hosted online store platform' : ' and runs ZEBRACODE Academy technology courses'}. It works with clients in Rwanda and worldwide.
 
 - Website: ${SITE.url}/
 - Languages: English (${SITE.url}/), French (${SITE.url}/fr/), Kiswahili (${SITE.url}/sw/), Kinyarwanda (${SITE.url}/rw/)
@@ -85,7 +85,7 @@ ${LOCAL.map((l) => `- [${l.title}](${SITE.url}/${l.slug}/): ${l.desc}`).join('\n
 ## Company
 
 - [About](${SITE.url}/about/): Who ZEBRACODE is, mission and team
-- [Pricing](${SITE.url}/pricing/): SwiftMarket plans
+- [Pricing](${SITE.url}/pricing/): ${LAUNCHED.swiftmarket ? 'SwiftMarket plans' : 'How quotes work'}
 - [Contact](${SITE.url}/contact/): Ways to reach the team
 - [Start a project](${SITE.url}/start-a-project/): Request a quote
 `);
