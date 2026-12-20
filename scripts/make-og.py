@@ -1,8 +1,8 @@
 """Generate a 1200x630 social sharing image for every page into assets/og/.
 
-Run after `node scripts/build.mjs` (it reads the built pages), then build again so pages pick up the images:
+Run after `python3 scripts/build.py` (it reads the built pages), then build again so pages pick up the images:
     pip install fonttools brotli cairocffi
-    python3 scripts/make-og.py && node scripts/build.mjs
+    python3 scripts/make-og.py && python3 scripts/build.py
 Only images whose title/description changed are redrawn.
 """
 import hashlib, html, json, math, os, re, tempfile

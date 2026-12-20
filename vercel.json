@@ -1,5 +1,10 @@
 {
-  "buildCommand": "node scripts/check-links.mjs && node scripts/test-api.mjs",
+  "buildCommand": "python3 scripts/check_links.py && python3 -m unittest discover -s tests -t .",
+  "functions": {
+    "api/**/*.py": {
+      "excludeFiles": "{assets/**,content/**,zebracode/**,scripts/**,tests/**,fr/**,sw/**,rw/**,admin/**,insights/**,node_modules/**}"
+    }
+  },
   "outputDirectory": ".",
   "redirects": [
     {

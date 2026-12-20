@@ -1,0 +1,180 @@
+"""Inquiry storage on Neon Postgres (DATABASE_URL, set by the Vercel <-> Neon integration).
+
+INQUIRY_STORE=memory is an explicit, test-only in-memory store; never set it in production.
+A fresh connection per call is the right model for serverless; ``prepare_threshold=None`` keeps
+it compatible with Neon's pooled (pgbouncer) endpoints.
+"""
+import os
+import threading
+from datetime import datetime, timezone
+
+STATUSES = ["new", "in_progress", "won", "lost", "spam"]
+
+_memory = []
+_mem_id = 0
+_lock = threading.Lock()
+_ready = False
+
+SCHEMA = [
+    """CREATE TABLE IF NOT EXISTS inquiries (
+        id            SERIAL PRIMARY KEY,
+        created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+        source        TEXT NOT NULL,
+        name          TEXT NOT NULL,
+        email         TEXT NOT NULL,
+        phone         TEXT NOT NULL DEFAULT '',
+        company       TEXT NOT NULL DEFAULT '',
+        country       TEXT NOT NULL DEFAULT '',
+        service       TEXT NOT NULL DEFAULT '',
+        message       TEXT NOT NULL DEFAULT '',
+        project_type  TEXT NOT NULL DEFAULT '',
+        complexity    TEXT NOT NULL DEFAULT '',
+        timeline      TEXT NOT NULL DEFAULT '',
+        estimate_low  INTEGER,
+        estimate_high INTEGER,
+        status        TEXT NOT NULL DEFAULT 'new',
+        notes         TEXT NOT NULL DEFAULT '',
+        ip_hash       TEXT NOT NULL DEFAULT '',
+        user_agent    TEXT NOT NULL DEFAULT ''
+    )""",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS budget TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS page TEXT NOT NULL DEFAULT ''",
+    "CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries (created_at DESC)",
+]
+
+
+def use_memory():
+    return os.environ.get("INQUIRY_STORE") == "memory"
+
+
+def configured():
+    return use_memory() or bool(os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL"))
+
+
+def reset_memory():
+    """Test helper."""
+    global _mem_id
+    with _lock:
+        _memory.clear()
+        _mem_id = 0
+
+
+def _connect():
+    import psycopg  # imported lazily so the memory store (and the page build) need no dependency
+    from psycopg.rows import dict_row
+
+    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not configured")
+    return psycopg.connect(url, prepare_threshold=None, row_factory=dict_row, connect_timeout=10)
+
+
+def _query(sql, params=(), fetch="all"):
+    """Run one statement on a fresh connection (commits on success, then closes)."""
+    with _connect() as conn:
+        cur = conn.execute(sql, params)
+        if fetch == "none" or cur.description is None:
+            return None
+        return cur.fetchall() if fetch == "all" else cur.fetchone()
+
+
+def init():
+    global _ready
+    if use_memory() or _ready:
+        return
+    with _connect() as conn:
+        for stmt in SCHEMA:
+            conn.execute(stmt)
+    _ready = True
+
+
+def ping():
+    """For /api/health: returns the Postgres server version string."""
+    init()
+    if use_memory():
+        return "memory"
+    return _query("SELECT version() AS v", fetch="one")["v"].split(" on ")[0]
+
+
+def recent_count_by_ip(ip_hash, minutes=10):
+    init()
+    if use_memory():
+        now = datetime.now(timezone.utc)
+        return sum(1 for r in _memory if r["ip_hash"] == ip_hash and (now - r["created_at"]).total_seconds() < minutes * 60)
+    row = _query("SELECT count(*)::int AS n FROM inquiries WHERE ip_hash = %s AND created_at > now() - make_interval(mins => %s)",
+                 (ip_hash, minutes), fetch="one")
+    return row["n"]
+
+
+COLS = ("source", "name", "email", "phone", "company", "country", "service", "message", "project_type",
+        "complexity", "timeline", "estimate_low", "estimate_high", "ip_hash", "user_agent", "budget", "page")
+
+
+def insert_inquiry(d):
+    global _mem_id
+    init()
+    values = {c: d.get(c) for c in COLS}
+    values["budget"] = values["budget"] or ""
+    values["page"] = values["page"] or ""
+    if use_memory():
+        with _lock:
+            _mem_id += 1
+            row = {"id": _mem_id, "created_at": datetime.now(timezone.utc), "status": "new", "notes": "", **values}
+            _memory.insert(0, row)
+        return dict(row)
+    sql = f"INSERT INTO inquiries ({','.join(COLS)}) VALUES ({','.join(['%s'] * len(COLS))}) RETURNING *"
+    return _query(sql, tuple(values[c] for c in COLS), fetch="one")
+
+
+def list_inquiries(status="", q="", limit=200):
+    init()
+    try:
+        limit = int(limit)
+    except (TypeError, ValueError):
+        limit = 200
+    limit = min(max(limit or 200, 1), 1000)
+    if use_memory():
+        needle = q.lower()
+        fields = ("name", "email", "company", "message", "service", "project_type")
+        out = [dict(r) for r in _memory
+               if (not status or r["status"] == status)
+               and (not needle or needle in " ".join(str(r.get(f) or "") for f in fields).lower())]
+        return out[:limit]
+    where, params = [], []
+    if status:
+        where.append("status = %s")
+        params.append(status)
+    if q:
+        like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        cols = ("name", "email", "company", "message", "service", "project_type", "page")
+        where.append("(" + " OR ".join(f"{c} ILIKE %s" for c in cols) + ")")
+        params.extend([like] * len(cols))
+    params.append(limit)
+    sql = f"SELECT * FROM inquiries {'WHERE ' + ' AND '.join(where) if where else ''} ORDER BY created_at DESC LIMIT %s"
+    return _query(sql, tuple(params))
+
+
+def status_counts():
+    init()
+    if use_memory():
+        out = {}
+        for r in _memory:
+            out[r["status"]] = out.get(r["status"], 0) + 1
+        return out
+    return {r["status"]: r["n"] for r in _query("SELECT status, count(*)::int AS n FROM inquiries GROUP BY status")}
+
+
+def update_inquiry(inquiry_id, status=None, notes=None):
+    init()
+    if use_memory():
+        with _lock:
+            row = next((r for r in _memory if r["id"] == inquiry_id), None)
+            if row is None:
+                return None
+            if status is not None:
+                row["status"] = status
+            if notes is not None:
+                row["notes"] = notes
+            return dict(row)
+    return _query("UPDATE inquiries SET status = COALESCE(%s, status), notes = COALESCE(%s, notes) WHERE id = %s RETURNING *",
+                  (status, notes, inquiry_id), fetch="one")
