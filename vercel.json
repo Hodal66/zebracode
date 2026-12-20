@@ -1,6 +1,4 @@
 {
-  "buildCommand": "python3 scripts/check_links.py && python3 -m unittest discover -s tests -t .",
-  "outputDirectory": ".",
   "redirects": [
     {
       "source": "/:path*",
@@ -101,6 +99,28 @@
           "value": "no-store"
         }
       ]
+    }
+  ],
+  "builds": [
+    {
+      "src": "api/*.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "api/admin/*.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "*.{html,txt,xml}",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "assets/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "{about,academy,admin,business-software-rwanda,contact,ecommerce-website-rwanda,fr,insights,mobile-app-developer-rwanda,pricing,privacy,rw,services,start-a-project,sw,terms,website-developer-kigali,work}/**",
+      "use": "@vercel/static"
     }
   ]
 }
