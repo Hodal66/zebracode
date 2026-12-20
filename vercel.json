@@ -1,6 +1,5 @@
 {
   "buildCommand": "python3 scripts/check_links.py && python3 -m unittest discover -s tests -t .",
-  "outputDirectory": ".",
   "redirects": [
     {
       "source": "/:path*",
