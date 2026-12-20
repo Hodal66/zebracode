@@ -160,5 +160,52 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(r.json_body()["database"], "ok")
 
 
+class HttpEntrypointTests(unittest.TestCase):
+    """Boot the real Vercel entry files on a local HTTP server and talk to them over a socket."""
+
+    def request(self, module, method, path, body=None, headers=None):
+        import http.client
+        import importlib
+        import threading
+        from http.server import HTTPServer
+        mod = importlib.import_module(module)
+        self.assertTrue(issubclass(mod.handler, __import__("http.server").server.BaseHTTPRequestHandler))
+        srv = HTTPServer(("127.0.0.1", 0), mod.handler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=5)
+            c.request(method, path, body=body, headers=headers or {})
+            r = c.getresponse()
+            return r.status, dict(r.getheaders()), r.read()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_health_over_http(self):
+        status, headers, body = self.request("api.health", "GET", "/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)["database"], "ok")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_inquiry_over_http(self):
+        db.reset_memory()
+        payload = json.dumps(VALID).encode()
+        status, _, body = self.request("api.inquiries", "POST", "/api/inquiries", payload,
+                                       {"Content-Type": "application/json"})
+        self.assertEqual((status, json.loads(body)["ok"]), (201, True))
+        status, headers, _ = self.request("api.inquiries", "GET", "/api/inquiries")
+        self.assertEqual((status, headers["Allow"]), (405, "POST"))
+
+    def test_entry_files_declare_literal_handler_class(self):
+        import glob
+        import re
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        files = glob.glob(os.path.join(root, "api", "*.py")) + glob.glob(os.path.join(root, "api", "admin", "*.py"))
+        self.assertEqual(len(files), 6)
+        for f in files:  # Vercel's entrypoint detection needs this exact shape
+            self.assertRegex(open(f).read(), r"(?m)^class handler\(BaseHTTPRequestHandler\):")
+
+
 if __name__ == "__main__":
     unittest.main()

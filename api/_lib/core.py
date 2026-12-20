@@ -5,7 +5,6 @@ Endpoints are plain functions ``fn(Request) -> Response``. ``make_handler`` adap
 functions directly, so no web framework is needed.
 """
 import json
-from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlsplit
 
 MAX_BODY = 64 * 1024
@@ -62,39 +61,33 @@ def text_response(status, text, content_type="text/plain; charset=utf-8", header
     return out
 
 
-def make_handler(fn):
-    """Build the ``handler`` class Vercel looks for from an endpoint function."""
+def serve(h, fn):
+    """Run endpoint ``fn`` for the BaseHTTPRequestHandler instance ``h`` and write the response."""
+    try:
+        length = min(int(h.headers.get("content-length") or 0), MAX_BODY + 1)
+    except ValueError:
+        length = 0
+    body = h.rfile.read(length) if length > 0 else b""
+    if len(body) > MAX_BODY:
+        resp = json_response(413, {"ok": False, "error": "Bad request"})
+    else:
+        req = Request(h.command, h.path, dict(h.headers.items()), body, h.client_address[0])
+        try:
+            resp = fn(req)
+        except Exception as exc:  # last-resort guard: never leak a traceback to the client
+            print("unhandled error:", type(exc).__name__, exc)
+            resp = json_response(500, {"ok": False, "error": "Server error"})
+    h.send_response(resp.status)
+    seen = False
+    for k, v in resp.headers:
+        h.send_header(k, v)
+        seen = seen or k.lower() == "content-length"
+    if not seen:
+        h.send_header("Content-Length", str(len(resp.body)))
+    h.end_headers()
+    if h.command != "HEAD":
+        h.wfile.write(resp.body)
 
-    class handler(BaseHTTPRequestHandler):  # noqa: N801 - name required by the runtime
-        def _run(self):
-            try:
-                length = min(int(self.headers.get("content-length") or 0), MAX_BODY + 1)
-            except ValueError:
-                length = 0
-            body = self.rfile.read(length) if length else b""
-            if len(body) > MAX_BODY:
-                resp = json_response(413, {"ok": False, "error": "Bad request"})
-            else:
-                req = Request(self.command, self.path, dict(self.headers.items()), body, self.client_address[0])
-                try:
-                    resp = fn(req)
-                except Exception as exc:  # last-resort guard: never leak a traceback to the client
-                    print("unhandled error:", type(exc).__name__, exc)
-                    resp = json_response(500, {"ok": False, "error": "Server error"})
-            self.send_response(resp.status)
-            seen = False
-            for k, v in resp.headers:
-                self.send_header(k, v)
-                seen = seen or k.lower() == "content-length"
-            if not seen:
-                self.send_header("Content-Length", str(len(resp.body)))
-            self.end_headers()
-            if self.command != "HEAD":
-                self.wfile.write(resp.body)
 
-        do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = do_HEAD = do_OPTIONS = _run
-
-        def log_message(self, *args):  # Vercel captures stdout; keep it quiet
-            pass
-
-    return handler
+def quiet(self, *args):  # Vercel captures stdout; keep request logging out of it
+    pass
