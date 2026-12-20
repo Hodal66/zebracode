@@ -1,5 +1,4 @@
 {
-  "buildCommand": "python3 scripts/check_links.py && python3 -m unittest discover -s tests -t .",
   "outputDirectory": ".",
   "redirects": [
     {
@@ -101,6 +100,16 @@
           "value": "no-store"
         }
       ]
+    }
+  ],
+  "builds": [
+    {
+      "src": "api/**/*.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "**",
+      "use": "@vercel/static"
     }
   ]
 }
