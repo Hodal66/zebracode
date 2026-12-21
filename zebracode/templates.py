@@ -130,7 +130,7 @@ def page(title, desc, path, body, schema=None, og_image=None, noindex=False, ext
         % (esc(full_title), esc(desc), url, SITE['url'], og_image),
         '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s%s">'
         % (esc(full_title), esc(desc), SITE['url'], og_image),
-        '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Crect width=\'64\' height=\'64\' rx=\'14\' fill=\'%230f141c\'/%3E%3Ctext x=\'32\' y=\'44\' font-family=\'Arial,sans-serif\' font-weight=\'700\' font-size=\'34\' text-anchor=\'middle\' fill=\'%232f6fed\'%3EZ%3C/text%3E%3C/svg%3E">',
+        '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">',
         '<link rel="preload" href="/assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>',
         '<link rel="stylesheet" href="/assets/site.css">',
         "<script>document.documentElement.classList.add('js')</script>",
@@ -276,6 +276,7 @@ def org_schema():
     return {
         '@context': 'https://schema.org', '@type': ['Organization', 'ProfessionalService'], '@id': SITE['url'] + '/#organization',
         'name': 'ZEBRACODE', 'url': SITE['url'], 'email': SITE['email'], 'telephone': SITE['phone'], 'image': SITE['url'] + '/assets/og.png',
+        'logo': {'@type': 'ImageObject', 'url': SITE['url'] + '/logo.png', 'width': 512, 'height': 512},
         'address': {'@type': 'PostalAddress', 'streetAddress': 'Giporoso, KK18', 'addressLocality': 'Kicukiro, Kigali', 'addressCountry': 'RW'},
         'hasMap': SITE['mapsUrl'], 'areaServed': [{'@type': 'Country', 'name': 'Rwanda'}, 'Worldwide'],
         'description': 'Technology and digital solutions company in Kigali, Rwanda.',
