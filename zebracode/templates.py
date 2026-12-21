@@ -124,6 +124,7 @@ def page(title, desc, path, body, schema=None, og_image=None, noindex=False, ext
         '<meta name="description" content="%s">' % esc(desc),
         '<link rel="canonical" href="%s">%s' % (url, robots),
         '<meta name="theme-color" content="#0f141c">',
+        '<meta name="google-site-verification" content="M_IM5uffjgMgrqXKoi0KQrX3ksAGNDHcESJNI9i-YGY">',
         '<meta name="msvalidate.01" content="ABB4547507CB781AEF939D0A51545947">',
         '<meta name="p:domain_verify" content="f1bb937709b64bc98868f5c9ec34e21a"/>',
         '<meta property="og:type" content="website"><meta property="og:site_name" content="ZEBRACODE"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s%s">'
