@@ -23,7 +23,7 @@ SITE = {
     ],
     # Official ZEBRACODE profiles (from the company's Platform Registration Tracker). Used in the footer and as schema.org sameAs.
     'social': [
-        ['Facebook', 'https://www.facebook.com/profile.php?id=61596414667793'],
+        ['Facebook', 'https://www.facebook.com/p/ZebraCode-61596465365457/'],
         ['Instagram', 'https://www.instagram.com/zebracode250/'],
         ['TikTok', 'https://www.tiktok.com/@zebracode250'],
         ['X', 'https://x.com/Zebracoderw'],
