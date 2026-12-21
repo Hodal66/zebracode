@@ -100,7 +100,7 @@ def footer():
         '  </div></footer>\n'
         '  <aside aria-label="WhatsApp"><a class="wa-float" href="%(wa)s" target="_blank" rel="noopener" aria-label="Chat with ZEBRACODE on WhatsApp (opens in a new tab)">%(waicon)s<span>WhatsApp</span></a></aside>'
     ) % {'logo': logo_svg(), 'i_mail': icon('mail'), 'email': SITE['email'], 'i_call': icon('call'), 'wanum': SITE['waNumber'], 'phone': SITE['phone'],
-         'waicon': WA_ICON, 'wa': wa(GENERAL_WA), 'i_pin': icon('pin'), 'maps': SITE['mapsUrl'], 'address': SITE['address'], 'social': '',
+         'waicon': WA_ICON, 'wa': wa(GENERAL_WA), 'i_pin': icon('pin'), 'maps': SITE['mapsUrl'], 'address': SITE['address'], 'social': '\n        <p class="foot-social">%s</p>' % ''.join('<a href="%s" target="_blank" rel="noopener me">%s</a>' % (u, n) for n, u in SITE['social']),
          'services_a': services_a, 'services_b': services_b, 'company': company, 'learn': learn, 'local': local, 'year': current_year()}
 
 
@@ -279,6 +279,7 @@ def org_schema():
         'address': {'@type': 'PostalAddress', 'streetAddress': 'Giporoso, KK18', 'addressLocality': 'Kicukiro, Kigali', 'addressCountry': 'RW'},
         'hasMap': SITE['mapsUrl'], 'areaServed': [{'@type': 'Country', 'name': 'Rwanda'}, 'Worldwide'],
         'description': 'Technology and digital solutions company in Kigali, Rwanda.',
+        'sameAs': [u for _, u in SITE['social']],
         'founder': founders,
     }
 
