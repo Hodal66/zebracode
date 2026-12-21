@@ -109,7 +109,7 @@
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   // UI text for non-English pages comes from /assets/i18n/<lang>.js (window.ZC_I18N); English is the fallback.
   var T = window.zcT = function (s, vars) { var d = window.ZC_I18N, out = (d && d[s]) || s; if (vars) Object.keys(vars).forEach(function (k) { out = out.split('{' + k + '}').join(vars[k]); }); return out; };
-  var CONTACT = { email: 'Zebracode25@gmail.com' };
+  var CONTACT = { email: 'info@zebracode.app' };
 
   // ---- Microsoft Clarity analytics: loaded only after the visitor clicks Accept
   (function () {

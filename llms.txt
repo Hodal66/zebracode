@@ -4,7 +4,7 @@
 
 - Website: https://zebracode.app/
 - Languages: English (https://zebracode.app/), French (https://zebracode.app/fr/), Kiswahili (https://zebracode.app/sw/), Kinyarwanda (https://zebracode.app/rw/)
-- Email: Zebracode25@gmail.com
+- Email: info@zebracode.app
 - Phone and WhatsApp: +250 782 439 775
 - Address: Kigali, Kicukiro, Giporoso, KK18, Rwanda
 - Team: Muheto Hodal (System Manager), Muhire Gilbert (Software Design Engineer), Hakizimana Pascal (UI/UX Designer)

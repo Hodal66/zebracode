@@ -6,7 +6,7 @@ from .util import enc
 SITE = {
     'name': 'ZEBRACODE',
     'url': 'https://zebracode.app',
-    'email': 'Zebracode25@gmail.com',
+    'email': 'info@zebracode.app',
     'phone': '+250 782 439 775',
     'waNumber': '250782439775',
     'address': 'Kigali, Kicukiro, Giporoso, KK18, Rwanda',
@@ -23,10 +23,11 @@ SITE = {
     ],
     # Official ZEBRACODE profiles (from the company's Platform Registration Tracker). Used in the footer and as schema.org sameAs.
     'social': [
-        ['Facebook', 'https://www.facebook.com/profile.php?id=61596414667793'],
+        ['Facebook', 'https://www.facebook.com/p/ZebraCode-61596465365457/'],
         ['Instagram', 'https://www.instagram.com/zebracode250/'],
         ['TikTok', 'https://www.tiktok.com/@zebracode250'],
         ['X', 'https://x.com/Zebracoderw'],
+        ['YouTube', 'https://www.youtube.com/channel/UC_UVQjKcG6pscfUXqegvxxQ'],
         ['Threads', 'https://www.threads.com/@zebracode250'],
         ['Pinterest', 'https://www.pinterest.com/zebracode25/'],
         ['Behance', 'https://www.behance.net/zebracode6'],
