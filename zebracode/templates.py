@@ -73,7 +73,7 @@ def newsletter_form():
         '      <div class="foot-news-main">\n'
         '        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>\n'
         '        <div class="foot-news-row"><input id="nl-email" name="email" type="email" autocomplete="email" required aria-label="Email address" placeholder="Email address" aria-describedby="nl-status nl-about"><button class="btn btn-solid" type="submit">Subscribe</button></div>\n'
-        '        <p class="foot-news-note">We use your address only for the newsletter. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
+        '        <p class="foot-news-note">We will send only the newsletter to this address. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
         '        <div class="status" id="nl-status" role="status" aria-live="polite"></div>\n'
         '      </div></form>'
     )
