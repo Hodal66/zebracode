@@ -1,4 +1,5 @@
 """Icons and illustrative visuals. Pure HTML/SVG strings (no dependencies, no network)."""
+from .util import esc
 
 _PATHS = {
     'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/>',
@@ -88,5 +89,29 @@ VISUALS = {
 }
 
 
+# Real screenshots for the top of a page: kind -> (file in assets/previews/, width, height, alt text, caption).
+# People, addresses and requests shown in the dashboard and booking screens are invented.
+SHOTS = {
+    'shot-vuga': ('vuga-tablet', 960, 720, 'Vuga Live Interpreter home page with English speech beside its French translation', 'Vuga, our live translation app for interpreters'),
+    'shot-swiftmarket': ('swiftmarket-home', 1076, 808, 'SwiftMarket home page with the headline Run your business. Sell everywhere. Grow faster.', 'SwiftMarket, our own commerce platform, in development'),
+    'shot-booking': ('site-booking', 1040, 780, 'Booking calendar with a day and a time selected', 'The calendar we built to book free calls on this website'),
+    'shot-inbox': ('dashboard-inbox', 1040, 780, 'Dashboard with request totals, a chart of the last 14 days and a list of requests', 'The dashboard we built to run our own business, with sample data'),
+    'shot-request': ('dashboard-request', 1040, 780, 'A customer request open in the dashboard, with its status, the person responsible and the message', 'One customer request in our own dashboard, with sample data'),
+    'shot-code': ('code-booking', 1040, 780, 'Python code in a code editor', 'Real code from this website: the rules for booking a call'),
+    'shot-phones': ('phones-vuga-booking', 1040, 780, 'Two phone screens: the Vuga home page and the booking calendar', 'Two web apps we built, at phone size: Vuga and our booking page'),
+    'shot-phones-form': ('phones-booking-vuga', 1040, 780, 'Two phone screens: the booking form and the Vuga home page', 'Two web apps we built, at phone size: our booking page and Vuga'),
+    'shot-web-development': ('course-web-development', 1040, 780, 'Browser developer tools showing the HTML and CSS of a page beside its phone view', 'Browser developer tools, open on a page of this website'),
+    'shot-mobile-app': ('course-mobile-app', 1040, 780, 'React Native code in a code editor, with the task list app it makes', 'A small React Native app: its code and its screen'),
+    'shot-ui-ux': ('course-ui-ux', 1040, 780, 'Wireframes of three booking screens joined by arrows', 'Wireframes for a booking page, drawn in Excalidraw'),
+    'shot-programming': ('course-programming', 1040, 780, 'A short Python program in a code editor, with its result below', 'A short Python program and its result'),
+    'shot-digital-marketing': ('course-digital-marketing', 1040, 780, 'Lighthouse report with a search engine score of 100 and a list of passed checks', 'A Lighthouse search check, run on a copy of this website'),
+    'shot-ai': ('course-ai', 760, 570, 'Vuga showing English sentences beside their French translation', 'AI at work: live translation in Vuga, our own app'),
+}
+
+
 def visual(kind):
+    if kind in SHOTS:
+        name, w, h, alt, caption = SHOTS[kind]
+        return ('<figure class="hero-shot"><img src="/assets/previews/%s.webp" alt="%s" width="%d" height="%d" decoding="async"><figcaption>%s</figcaption></figure>'
+                % (name, esc(alt), w, h, esc(caption)))
     return '<div class="visual" aria-hidden="true">' + VISUALS.get(kind, VISUALS['browser']) + '</div>'
