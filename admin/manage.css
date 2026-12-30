@@ -1,0 +1,22 @@
+  /* Shared by the Academy and Payment methods pages, on top of admin.css */
+  .page a:not(.btn),.drawer a:not(.btn){ color:var(--new); }
+  .block{ margin-bottom:18px; padding:22px 24px; max-width:860px; } .block h2{ font-size:1.1rem; margin-bottom:6px; } .block .sub{ max-width:68ch; margin-bottom:16px; }
+  .notice{ padding:14px 18px; margin-bottom:16px; border:1px solid var(--line-2); border-left:3px solid var(--prog); border-radius:10px; background:var(--panel); font-size:.9rem; }
+  .course-row{ grid-template-columns:minmax(0,2fr) 130px 130px 130px 122px; } .reg-row{ grid-template-columns:minmax(0,1.5fr) minmax(0,1.4fr) 120px 100px 130px; }
+  .row .cell{ overflow:hidden; text-overflow:ellipsis; } .row .strong{ color:var(--head); font-weight:600; }
+  .s-open,.s-paid,.s-live{ color:var(--won); background:color-mix(in srgb,var(--won) 15%,transparent); }
+  .s-reported,.s-review,.s-test{ color:var(--prog); background:color-mix(in srgb,var(--prog) 15%,transparent); }
+  .s-pending{ color:var(--new); background:color-mix(in srgb,var(--new) 15%,transparent); }
+  .s-failed,.s-cancelled{ color:var(--lost); background:color-mix(in srgb,var(--lost) 14%,transparent); }
+  .s-closed,.s-hidden,.s-unpaid,.s-refunded{ color:var(--soft); background:color-mix(in srgb,var(--soft) 14%,transparent); }
+  .two{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  .help{ font-size:.8rem; color:var(--soft); margin:6px 0 0; } .field-err{ display:block; font-size:.8rem; color:var(--lost); margin-top:5px; } .field-err:empty{ display:none; }
+  [aria-invalid="true"]{ border-color:var(--lost); }
+  .check{ display:flex; align-items:center; gap:10px; margin:16px 0 0; text-transform:none; letter-spacing:0; font-size:.92rem; font-weight:600; color:var(--text); cursor:pointer; } .check input{ width:18px; height:18px; accent-color:var(--blue); flex:0 0 auto; }
+  .copyline{ display:flex; gap:8px; align-items:center; margin-top:8px; } .copyline input{ font-size:.84rem; }
+  .form-foot{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:22px; } .form-foot .field-err{ margin:0; }
+  .method{ display:flex; gap:14px; align-items:center; padding:14px 0; border-top:1px solid var(--line); } .method:last-child{ margin-bottom:16px; border-bottom:1px solid var(--line); } .method > div{ flex:1; min-width:0; } .method b{ color:var(--head); } .method span.muted{ display:block; overflow-wrap:anywhere; }
+  .online-line{ display:flex; gap:10px; align-items:center; margin:6px 0 12px; flex-wrap:wrap; }
+  .notice + .toolbar{ margin-top:0; } #hint{ margin:14px 4px; }
+  @media (max-width:900px){ .course-row,.reg-row{ grid-template-columns:1fr auto; } .row .wide{ display:none; } }
+  @media (max-width:520px){ .two{ grid-template-columns:1fr; } }

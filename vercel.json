@@ -54,6 +54,32 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/api/payments/flutterwave",
+      "destination": "/api/academy?do=webhook"
+    },
+    {
+      "source": "/api/admin/payments",
+      "destination": "/api/admin/academy?do=payments"
+    },
+    {
+      "source": "/academy/courses/:slug",
+      "destination": "/api/academy?do=page&slug=:slug"
+    },
+    {
+      "source": "/academy/courses/:slug/",
+      "destination": "/api/academy?do=page&slug=:slug"
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/academy/courses/:slug",
+      "destination": "/api/academy?do=page&slug=:slug&lang=:lang"
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/academy/courses/:slug/",
+      "destination": "/api/academy?do=page&slug=:slug&lang=:lang"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
