@@ -23,7 +23,6 @@
 - [Flight Ticket Services](https://zebracode.app/services/flight-ticket-services/): Ticket search and booking assistance for personal and business travel.
 - [Study Abroad & Scholarship Assistance](https://zebracode.app/services/study-abroad-assistance/): We help students find schools and scholarships around the world, then apply with confidence.
 - [Visa Application Assistance](https://zebracode.app/services/visa-application-assistance/): Guidance through visa requirements, documents and application steps, so you apply carefully and completely.
-- [Ready-Made Products](https://zebracode.app/services/ready-made-products/): Software we've already built, ready to license and launch on quickly.
 - [Business Digitalization](https://zebracode.app/services/business-digitalization/): Moving paper-based operations onto tools that save time and reduce error.
 
 ## Work

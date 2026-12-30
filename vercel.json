@@ -52,6 +52,26 @@
       "source": "/:lang(fr|sw|rw)/work/swiftmarket",
       "destination": "/:lang/work/",
       "permanent": false
+    },
+    {
+      "source": "/services/ready-made-products",
+      "destination": "/services/",
+      "permanent": false
+    },
+    {
+      "source": "/services/ready-made-products/",
+      "destination": "/services/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/services/ready-made-products",
+      "destination": "/:lang/services/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/services/ready-made-products/",
+      "destination": "/:lang/services/",
+      "permanent": false
     }
   ],
   "headers": [

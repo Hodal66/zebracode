@@ -44,9 +44,10 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 ### Content
 
 - **Edit a service / course / project / article:** change its entry in `content/*.json`, rebuild, push. For an article's sharing image run `pip install fonttools brotli cairocffi pillow`, then `python3 scripts/make-og.py && python3 scripts/build.py`. Pages without an image fall back to `assets/og.png`.
-- **Add a real testimonial:** add `{quote, name, role, company}` to `testimonials` in `zebracode/site.py`. The empty state disappears automatically. Only add feedback a client has approved.
+- **Add a real testimonial:** add `{quote, name, role, company}` to `testimonials` in `zebracode/site.py`. The home page shows the testimonials section only when there is at least one. Only add feedback a client has approved.
 - **Add a real client project:** add an entry with `"kind": "client"` in `content/projects.json`.
 - **SwiftMarket:** hidden until launch. Flip `LAUNCHED['swiftmarket']` to `True` in `zebracode/site.py`; the `{"$swiftmarket": {"on": ..., "off": ...}}` values in `content/*.json` switch accordingly.
+- **Hide a service:** set `"hidden": true` on it in `content/services.json`, rebuild, delete its old folders and redirect its address in `vercel.json`. Ready-Made Products is hidden this way and comes back when SwiftMarket launches (then remove its redirects too).
 - **Change contact details:** `zebracode/site.py`, then rebuild.
 - **Security headers:** the Content-Security-Policy lives in `vercel.json`. If you add an outside service (analytics, chat widget, new video host), add its domain there. The inline script hash covers `document.documentElement.classList.add('js')` only; keep other scripts in files.
 - **Fonts** are self-hosted in `assets/fonts/` (SIL Open Font License, see the licence files there).

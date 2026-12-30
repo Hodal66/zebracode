@@ -27,7 +27,7 @@ def _load(name):
         return resolve(json.load(fh))
 
 
-SERVICES = _load('services.json')['services']
+SERVICES = [s for s in _load('services.json')['services'] if not s.get('hidden')]  # hidden services stay off the site everywhere
 COURSES = _load('courses.json')['courses']
 POSTS = _load('posts.json')['posts']
 LOCAL = _load('local.json')['local']
