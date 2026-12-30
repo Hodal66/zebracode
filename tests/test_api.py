@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -10,9 +11,10 @@ os.environ.setdefault("INQUIRY_STORE", "memory")
 os.environ["SESSION_SECRET"] = "test-secret-test-secret-test-secret"
 os.environ["ADMIN_EMAIL"] = "Admin@Example.com"
 os.environ["ADMIN_PASSWORD"] = "correct horse battery"
-os.environ.pop("RESEND_API_KEY", None)
+for _k in ("RESEND_API_KEY", "NOTIFY_FROM", "NOTIFY_EMAIL", "TICKET_TEAM"):
+    os.environ.pop(_k, None)
 
-from api._lib import admin, auth, db, inquiry  # noqa: E402
+from api._lib import admin, auth, db, inquiry, ticket_emails, tickets  # noqa: E402
 from api._lib.core import Request  # noqa: E402
 
 HOST = "zebracode.test"
@@ -151,6 +153,129 @@ class AdminTests(unittest.TestCase):
         payload, sig = token.split(".")
         self.assertNotIn("=", payload + sig)
         self.assertEqual(sig, auth._hmac(payload))
+
+
+class TicketEmailTests(unittest.TestCase):
+    """Emails are captured at the HTTP call to Resend, so nothing leaves the machine."""
+    ENV = {"RESEND_API_KEY": "re_test", "NOTIFY_FROM": "Zebra Code <no-reply@zebracode.app>",
+           "NOTIFY_EMAIL": "team@example.com",
+           "TICKET_TEAM": "Muhire Gilbert <one@example.com>, Muheto Hodal <two@example.com>"}
+
+    def setUp(self):
+        db.reset_memory()
+        self.sent, self.error = [], None
+
+        def urlopen(req, timeout=None):
+            if self.error:
+                raise self.error
+            self.sent.append(json.loads(req.data))
+            return mock.MagicMock()
+        for p in (mock.patch.dict(os.environ, self.ENV), mock.patch.object(ticket_emails.urllib.request, "urlopen", urlopen)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.cookie = {"cookie": auth.create_session_cookie().split(";")[0]}
+
+    def to(self, address):
+        return [m for m in self.sent if m["to"] == [address]]
+
+    def patch(self, **body):
+        r = post(admin.inquiries, {"id": 1, **body}, self.cookie, method="PATCH")
+        return r.status, r.json_body()
+
+    def test_submitting_sends_everything_automatically(self):
+        r = post(inquiry.handle, VALID)
+        self.assertEqual(r.json_body()["ticket"], "ZC00000001")
+        self.assertEqual(db.list_inquiries()[0]["assigned_to"], "Muhire Gilbert")
+        created, assigned = self.to("ada@example.com")  # in this order
+        self.assertEqual(created["subject"], "Ticket created #ZC00000001")
+        self.assertEqual((created["from"], created["reply_to"]), (self.ENV["NOTIFY_FROM"], "info@zebracode.app"))
+        self.assertIn("Dear Ada Lovelace,", created["text"])
+        self.assertIn(VALID["message"], created["text"])
+        self.assertEqual(assigned["subject"], "Your ticket #ZC00000001 has been assigned")
+        self.assertIn("Your ticket #ZC00000001 has now been assigned to Muhire Gilbert.", assigned["text"])
+        self.assertNotIn("one@example.com", json.dumps([created, assigned]))  # staff addresses stay private
+        (member,) = self.to("one@example.com")
+        self.assertEqual(member["subject"], "Ticket #ZC00000001 has been assigned to you")
+        self.assertEqual(member["reply_to"], "ada@example.com")
+        self.assertIn(VALID["message"], member["text"])
+        self.assertEqual(len(self.to("team@example.com")), 1)
+        self.assertEqual(len(self.sent), 4)
+
+    def test_team_takes_turns(self):
+        for i in range(3):
+            post(inquiry.handle, {**VALID, "email": f"c{i}@example.com"})
+        self.assertEqual([r["assigned_to"] for r in reversed(db.list_inquiries())],
+                         ["Muhire Gilbert", "Muheto Hodal", "Muhire Gilbert"])
+
+    def test_visitor_text_is_escaped(self):
+        post(inquiry.handle, {**VALID, "name": "Ada\n<b>L</b>", "message": "Hello <script>\nsecond line"})
+        for m in self.sent:
+            self.assertNotIn("<script>", m["html"])
+            self.assertNotIn("<b>L</b>", m["html"])
+            self.assertNotIn("\n", m["subject"])
+        self.assertIn("Dear Ada <b>L</b>,", self.to("ada@example.com")[0]["text"])
+
+    def test_reassign_emails_customer_and_new_member_once(self):
+        post(inquiry.handle, VALID)
+        self.sent.clear()
+        status, body = self.patch(assigned_to="Muheto Hodal", status="in_progress")
+        self.assertEqual((status, body["item"]["assigned_to"], body["item"]["status"]), (200, "Muheto Hodal", "in_progress"))
+        self.assertTrue(body["emails"]["customer"]["sent"] and body["emails"]["member"]["sent"])
+        self.assertEqual((len(self.to("ada@example.com")), len(self.to("two@example.com"))), (1, 1))
+        self.assertIsNone(self.patch(assigned_to="Muheto Hodal")[1]["emails"])  # unchanged
+        self.assertIsNone(self.patch(assigned_to="")[1]["emails"])  # unassigned
+        self.assertIsNone(self.patch(notes="x")[1]["emails"])
+        self.assertEqual(len(self.sent), 2)
+
+    def test_assign_rejects_unknown_and_skips_spam(self):
+        post(inquiry.handle, VALID)
+        self.sent.clear()
+        self.assertEqual(self.patch(assigned_to="Mallory")[0], 422)
+        self.assertEqual(self.patch(assigned_to=["x"])[0], 422)
+        self.assertIsNone(self.patch(assigned_to="Muheto Hodal", status="spam")[1]["emails"])
+        self.assertEqual(self.sent, [])
+
+    def test_customer_limit_per_address(self):
+        for i in range(5):
+            self.assertEqual(post(inquiry.handle, VALID, ip=f"3.3.3.{i}").status, 201)
+        self.assertEqual(len(self.to("ada@example.com")), 3 * 2)
+        self.assertEqual(len(self.to("team@example.com")), 5)  # the team still hears about every ticket
+
+    def test_email_failure_never_blocks(self):
+        self.error = OSError("down")
+        self.assertEqual(post(inquiry.handle, VALID).status, 201)
+        status, body = self.patch(assigned_to="Muheto Hodal")
+        self.assertEqual((status, body["item"]["assigned_to"]), (200, "Muheto Hodal"))
+        self.assertFalse(body["emails"]["customer"]["sent"])
+
+    def test_assign_failure_still_saves(self):
+        with mock.patch.object(db, "assign_inquiry", side_effect=RuntimeError("db")):
+            self.assertEqual(post(inquiry.handle, VALID).status, 201)
+        self.assertEqual([m["subject"] for m in self.to("ada@example.com")], ["Ticket created #ZC00000001"])
+
+    def test_unverified_sender_only_alerts_team(self):
+        os.environ["NOTIFY_FROM"] = ""
+        post(inquiry.handle, VALID)
+        self.assertEqual([m["to"] for m in self.sent], [["team@example.com"]])
+
+    def test_without_team_addresses_nobody_is_promised(self):
+        from zebracode.site import SITE
+        os.environ["TICKET_TEAM"] = ""
+        self.assertEqual(list(tickets.team()), [m["name"] for m in SITE["team"]])
+        post(inquiry.handle, VALID)
+        self.assertEqual(db.list_inquiries()[0]["assigned_to"], "")
+        self.assertEqual(len(self.to("ada@example.com")), 1)
+        self.assertIn("TICKET_TEAM", self.patch(assigned_to="Muheto Hodal")[1]["emails"]["member"]["reason"])
+
+    def test_search_by_ticket_and_export(self):
+        post(inquiry.handle, VALID)
+        post(inquiry.handle, {**VALID, "name": "Bob"})
+        for q in ("%23ZC00000002", "zc2"):
+            r = admin.inquiries(Request("GET", "/?q=" + q, {"host": HOST, **self.cookie})).json_body()
+            self.assertEqual([i["name"] for i in r["items"]], ["Bob"])
+        self.assertEqual(r["team"], ["Muhire Gilbert", "Muheto Hodal"])
+        csv = admin.export(Request("GET", "/", {"host": HOST, **self.cookie})).body.decode()
+        self.assertIn('"ZC00000002"', csv)
 
 
 class HealthTests(unittest.TestCase):

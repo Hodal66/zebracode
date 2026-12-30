@@ -38,6 +38,10 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual((upd["status"], upd["notes"]), ("won", "n"))
         self.assertIsNone(db.update_inquiry(99, status="won"))
         self.assertEqual(len(db.list_inquiries(status="won")), 1)
+        self.assertEqual(db.recent_count_by_address("a@b.co"), 1)
+        self.assertEqual([r["id"] for r in db.list_inquiries(q="#ZC00000002")], [2])
+        self.assertEqual(db.assign_inquiry(1, "Ada B")["assigned_to"], "Ada B")
+        self.assertIsNone(db.assign_inquiry(1, "Ada B"))  # unchanged
         self.assertTrue(db.ping().startswith("PostgreSQL"))
 
     def test_full_endpoint(self):

@@ -8,6 +8,8 @@ import os
 import threading
 from datetime import datetime, timezone
 
+from .tickets import parse_ticket
+
 STATUSES = ["new", "in_progress", "won", "lost", "spam"]
 
 _memory = []
@@ -39,6 +41,7 @@ SCHEMA = [
     )""",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS budget TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS page TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS assigned_to TEXT NOT NULL DEFAULT ''",
     "CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries (created_at DESC)",
 ]
 
@@ -106,6 +109,16 @@ def recent_count_by_ip(ip_hash, minutes=10):
     return row["n"]
 
 
+def recent_count_by_address(address, minutes=60):
+    init()
+    if use_memory():
+        now = datetime.now(timezone.utc)
+        return sum(1 for r in _memory if r["email"] == address and (now - r["created_at"]).total_seconds() < minutes * 60)
+    row = _query("SELECT count(*)::int AS n FROM inquiries WHERE email = %s AND created_at > now() - make_interval(mins => %s)",
+                 (address, minutes), fetch="one")
+    return row["n"]
+
+
 COLS = ("source", "name", "email", "phone", "company", "country", "service", "message", "project_type",
         "complexity", "timeline", "estimate_low", "estimate_high", "ip_hash", "user_agent", "budget", "page")
 
@@ -119,7 +132,8 @@ def insert_inquiry(d):
     if use_memory():
         with _lock:
             _mem_id += 1
-            row = {"id": _mem_id, "created_at": datetime.now(timezone.utc), "status": "new", "notes": "", **values}
+            row = {"id": _mem_id, "created_at": datetime.now(timezone.utc), "status": "new", "notes": "", "assigned_to": "",
+                   **values}
             _memory.insert(0, row)
         return dict(row)
     sql = f"INSERT INTO inquiries ({','.join(COLS)}) VALUES ({','.join(['%s'] * len(COLS))}) RETURNING *"
@@ -133,12 +147,13 @@ def list_inquiries(status="", q="", limit=200):
     except (TypeError, ValueError):
         limit = 200
     limit = min(max(limit or 200, 1), 1000)
+    ticket = parse_ticket(q)  # a ticket ID such as #ZC00000042 finds that ticket
     if use_memory():
         needle = q.lower()
         fields = ("name", "email", "company", "message", "service", "project_type")
         out = [dict(r) for r in _memory
                if (not status or r["status"] == status)
-               and (not needle or needle in " ".join(str(r.get(f) or "") for f in fields).lower())]
+               and (not needle or r["id"] == ticket or needle in " ".join(str(r.get(f) or "") for f in fields).lower())]
         return out[:limit]
     where, params = [], []
     if status:
@@ -147,8 +162,8 @@ def list_inquiries(status="", q="", limit=200):
     if q:
         like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         cols = ("name", "email", "company", "message", "service", "project_type", "page")
-        where.append("(" + " OR ".join(f"{c} ILIKE %s" for c in cols) + ")")
-        params.extend([like] * len(cols))
+        where.append("(id = %s OR " + " OR ".join(f"{c} ILIKE %s" for c in cols) + ")")
+        params.extend([ticket or 0] + [like] * len(cols))
     params.append(limit)
     sql = f"SELECT * FROM inquiries {'WHERE ' + ' AND '.join(where) if where else ''} ORDER BY created_at DESC LIMIT %s"
     return _query(sql, tuple(params))
@@ -178,3 +193,17 @@ def update_inquiry(inquiry_id, status=None, notes=None):
             return dict(row)
     return _query("UPDATE inquiries SET status = COALESCE(%s, status), notes = COALESCE(%s, notes) WHERE id = %s RETURNING *",
                   (status, notes, inquiry_id), fetch="one")
+
+
+def assign_inquiry(inquiry_id, name):
+    """Set who handles a ticket. Returns the row only if the assignee changed, so saving twice emails once."""
+    init()
+    if use_memory():
+        with _lock:
+            row = next((r for r in _memory if r["id"] == inquiry_id and r["assigned_to"] != name), None)
+            if row is None:
+                return None
+            row["assigned_to"] = name
+            return dict(row)
+    return _query("UPDATE inquiries SET assigned_to = %s WHERE id = %s AND assigned_to <> %s RETURNING *",
+                  (name, inquiry_id, name), fetch="one")

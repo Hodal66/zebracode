@@ -7,15 +7,18 @@ from datetime import date, datetime, timezone
 
 from . import auth, db
 from .core import json_response, text_response
+from .ticket_emails import ticket_reassigned
+from .tickets import team, ticket_id
 
 FORMULA_RE = re.compile(r"^[=+\-@\t\r]")
-EXPORT_COLS = ["id", "created_at", "status", "source", "name", "email", "phone", "company", "country", "service",
+EXPORT_COLS = ["ticket", "id", "created_at", "status", "assigned_to", "source", "name", "email", "phone", "company", "country", "service",
                "project_type", "complexity", "timeline", "budget", "page", "estimate_low", "estimate_high",
                "message", "notes"]
 
 
 def public(row):
-    return {k: v for k, v in row.items() if k != "ip_hash"}  # never expose the hashed IP
+    out = {k: v for k, v in row.items() if k != "ip_hash"}  # never expose the hashed IP
+    return {**out, "ticket": ticket_id(row["id"])}
 
 
 def _authed(req):
@@ -62,7 +65,8 @@ def inquiries(req):
             status = status if status in db.STATUSES else ""
             q = req.query.get("q", "")[:100]
             items = db.list_inquiries(status=status, q=q)
-            return json_response(200, {"ok": True, "items": [public(r) for r in items], "counts": db.status_counts()})
+            return json_response(200, {"ok": True, "items": [public(r) for r in items], "counts": db.status_counts(),
+                                       "team": list(team())})
         if req.method == "PATCH":
             if not auth.same_origin_json(req):
                 return json_response(400, {"ok": False, "error": "Bad request"})
@@ -81,12 +85,21 @@ def inquiries(req):
                 patch["status"] = body["status"]
             if body.get("notes") is not None:
                 patch["notes"] = str(body["notes"])[:5000]
-            if not inquiry_id or not patch:
+            assignee = body.get("assigned_to")
+            if assignee is not None and assignee not in ["", *team()]:
+                return json_response(422, {"ok": False, "error": "Unknown team member"})
+            if not inquiry_id or (not patch and assignee is None):
                 return json_response(422, {"ok": False, "error": "Nothing to update"})
             row = db.update_inquiry(inquiry_id, **patch)
             if not row:
                 return json_response(404, {"ok": False, "error": "Not found"})
-            return json_response(200, {"ok": True, "item": public(row)})
+            emails = None
+            changed = db.assign_inquiry(inquiry_id, assignee) if assignee is not None else None
+            if changed:
+                row = changed
+                if assignee and row["status"] != "spam":  # never write to a spammer
+                    emails = ticket_reassigned(row)
+            return json_response(200, {"ok": True, "item": public(row), "emails": emails})
         return json_response(405, {"ok": False}, [("Allow", "GET, PATCH")])
     except Exception as exc:  # noqa: BLE001
         print("admin inquiries failed:", type(exc).__name__, exc)
@@ -109,7 +122,7 @@ def export(req):
         return err
     try:
         rows = db.list_inquiries(limit=1000)
-        lines = [",".join(EXPORT_COLS)] + [",".join(_cell(r.get(c)) for c in EXPORT_COLS) for r in rows]
+        lines = [",".join(EXPORT_COLS)] + [",".join(_cell(r.get(c)) for c in EXPORT_COLS) for r in map(public, rows)]
         text = "\ufeff" + "\r\n".join(lines)
         name = f'attachment; filename="zebracode-inquiries-{date.today().isoformat()}.csv"'
         return text_response(200, text, "text/csv; charset=utf-8", [("Content-Disposition", name)])

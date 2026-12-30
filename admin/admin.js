@@ -4,7 +4,7 @@
   var SOURCE = {contact:'Contact form', quote:'Quote wizard', service:'Service request', academy:'Academy'};
   var PALETTE = ['#2f6fed','#7c5cff','#0ea5a4','#e0782b','#d4466a','#3b9d5f'];
   var PAGE = 40;
-  var state = {items:[], counts:{}, status:'', q:'', source:'', days:0, shown:PAGE, open:null, loaded:false};
+  var state = {items:[], counts:{}, team:[], status:'', q:'', source:'', days:0, shown:PAGE, open:null, loaded:false};
   var $ = function(id){ return document.getElementById(id); };
   function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; }
 
@@ -20,7 +20,7 @@
     if(opts.body){ init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(opts.body); }
     return fetch(path, init).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, data:j}; }); });
   }
-  function toast(t){ var n = $('toast'); n.textContent = t; n.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function(){ n.classList.remove('show'); }, 2200); }
+  function toast(t){ var n = $('toast'); n.textContent = t; n.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function(){ n.classList.remove('show'); }, Math.max(2200, t.length * 70)); }
   function ago(d){
     var s = Math.max(0, (Date.now() - new Date(d).getTime()) / 1000);
     if(s < 60) return 'Just now'; if(s < 3600) return Math.floor(s/60) + ' min ago'; if(s < 86400) return Math.floor(s/3600) + ' h ago';
@@ -42,7 +42,7 @@
       if(r.status === 401){ showLogin(); return; }
       showApp();
       if(!r.data.ok){ renderError(r.data.error || 'Could not load inquiries.'); return; }
-      state.items = r.data.items; state.counts = r.data.counts; state.loaded = true;
+      state.items = r.data.items; state.counts = r.data.counts; state.team = r.data.team || []; state.loaded = true;
       renderAll();
     }).catch(function(){ showApp(); renderError('Network error. Check your connection.'); });
   }
@@ -138,11 +138,11 @@
     var it = state.items.filter(function(x){ return x.id === id; })[0]; if(!it) return; state.open = id;
     var d = $('drawer'); d.textContent = '';
     var head = el('div','d-head'); head.appendChild(avatar(it.name));
-    var ht = el('div'); ht.appendChild(el('h2',null,it.name)); ht.appendChild(el('p','sub','#' + it.id + ' · ' + (SOURCE[it.source] || 'Inquiry') + ' · ' + ago(it.created_at))); head.appendChild(ht);
+    var ht = el('div'); ht.appendChild(el('h2',null,it.name)); ht.appendChild(el('p','sub','#' + it.ticket + ' · ' + (SOURCE[it.source] || 'Inquiry') + ' · ' + ago(it.created_at))); head.appendChild(ht);
     var cl = el('button','d-close','×'); cl.type = 'button'; cl.setAttribute('aria-label','Close'); cl.addEventListener('click', closeDrawer); head.appendChild(cl); d.appendChild(head);
     var body = el('div','d-body');
     var act = el('div','d-actions');
-    var reply = el('a','btn sm','Reply by email'); reply.href = 'mailto:' + it.email + '?subject=' + encodeURIComponent('Re: your ZEBRACODE inquiry'); act.appendChild(reply);
+    var reply = el('a','btn sm','Reply by email'); reply.href = 'mailto:' + it.email + '?subject=' + encodeURIComponent('Re: your ZEBRACODE inquiry #' + it.ticket); act.appendChild(reply);
     var digits = (it.phone || '').replace(/\D/g,'');
     if(digits.length >= 8){ var wa = el('a','btn ghost sm','WhatsApp'); wa.href = 'https://wa.me/' + digits; wa.target = '_blank'; wa.rel = 'noopener'; act.appendChild(wa); var tel = el('a','btn ghost sm','Call'); tel.href = 'tel:+' + digits; act.appendChild(tel); }
     var cp = el('button','btn ghost sm','Copy email'); cp.type = 'button'; cp.addEventListener('click', function(){ try{ navigator.clipboard.writeText(it.email).then(function(){ toast('Email copied'); }); }catch(e){ toast(it.email); } }); act.appendChild(cp);
@@ -151,6 +151,13 @@
     var pills = el('div','pills'), chosen = it.status;
     Object.keys(STATUS).forEach(function(k){ var p = el('button','pill' + (k === chosen ? ' on':''), STATUS[k]); p.type = 'button'; p.addEventListener('click', function(){ chosen = k; Array.prototype.forEach.call(pills.children, function(x){ x.classList.toggle('on', x === p); }); }); pills.appendChild(p); });
     body.appendChild(pills);
+    var al = el('label',null,'Assigned to'); al.htmlFor = 'assignTo'; body.appendChild(al);
+    var sel = el('select'); sel.id = 'assignTo';
+    var names = state.team.slice(), was = it.assigned_to || '';
+    if(was && names.indexOf(was) < 0) names.push(was);
+    [''].concat(names).forEach(function(n){ var o = el('option', null, n || 'Nobody yet'); o.value = n; sel.appendChild(o); });
+    sel.value = was; body.appendChild(sel);
+    body.appendChild(el('p','muted','Set automatically for new tickets. If you change it, the customer and the new person each get an email.'));
     var dl = el('dl','dl');
     [['Received', full(it.created_at)],['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],['Budget',it.budget],['Estimate', it.estimate_low ? '$' + it.estimate_low + ' – $' + it.estimate_high : ''],['Sent from',it.page]]
       .forEach(function(p){ if(!p[1]) return; dl.appendChild(el('dt',null,p[0])); dl.appendChild(el('dd',null,p[1])); });
@@ -161,15 +168,24 @@
     var save = el('button','btn','Save changes'); save.type = 'button'; save.style.marginTop = '18px';
     save.addEventListener('click', function(){
       save.disabled = true;
-      api('/api/admin/inquiries', {method:'PATCH', body:{id:id, status:chosen, notes:ta.value}}).then(function(r){
+      var patch = {id:id, status:chosen, notes:ta.value};
+      if(sel.value !== was) patch.assigned_to = sel.value;
+      api('/api/admin/inquiries', {method:'PATCH', body:patch}).then(function(r){
         save.disabled = false;
         if(r.status === 401){ showLogin(); return; }
         if(!r.data.ok){ toast(r.data.error || 'Could not save'); return; }
-        toast('Saved'); closeDrawer(); load();
+        toast(savedText(r.data.emails)); closeDrawer(); load();
       }).catch(function(){ save.disabled = false; toast('Network error'); });
     });
     body.appendChild(save); d.appendChild(body);
     d.classList.add('open'); d.setAttribute('aria-hidden','false'); $('scrim').classList.add('open'); cl.focus();
+  }
+  // Say exactly which emails went out, and why one did not.
+  function savedText(m){
+    if(!m) return 'Saved';
+    if(m.customer.sent && m.member.sent) return 'Saved. Customer and team member emailed.';
+    return 'Saved. ' + [['Customer', m.customer], ['Team member', m.member]].map(function(x){
+      return x[0] + (x[1].sent ? ' emailed.' : ' not emailed: ' + x[1].reason + '.'); }).join(' ');
   }
   function closeDrawer(){ $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); $('scrim').classList.remove('open'); state.open = null; }
   $('scrim').addEventListener('click', closeDrawer);

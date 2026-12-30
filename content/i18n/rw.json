@@ -1737,5 +1737,8 @@
  "yourbusiness.com": "yourbusiness.com",
  "~/project": "~/project",
  "· billed annually": "· yishyurwa buri mwaka",
- "YouTube": "YouTube"
+ "YouTube": "YouTube",
+ "Emails about your request, including a copy of your message, are sent through our email provider, Resend.": "Imeyili zijyanye n’ubusabe bwawe, harimo na kopi y’ubutumwa bwawe, zoherezwa binyuze ku utanga serivisi yacu ya imeyili, Resend.",
+ "Your ticket ID is {ticket}.": "Nimero ya tike yawe ni {ticket}.",
+ "Last updated: 2026-12-30. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.": "Byavuguruwe bwa nyuma: 2026-12-30. Iyi nyandiko ni umushinga wanditse mu rurimi rworoshye kandi igomba gusuzumwa n’umujyanama mu by’amategeko ubifitiye ububasha mbere yo kwishingikirizwaho."
 }
