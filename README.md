@@ -67,6 +67,8 @@ Run the Postgres integration test against any scratch database with `TEST_DATABA
 
 Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. `#ZC00000042`. As soon as the form is sent, the ticket is assigned to the next person in `TICKET_TEAM` and these emails go out: "Ticket created" (with a copy of the message) and "assigned" to the customer, the ticket to the assigned person, and the usual alert to `NOTIFY_EMAIL`. A customer address gets emails for at most 3 tickets per hour. Changing **Assigned to** in the dashboard emails the customer and the new person. Emails never block saving. Wording: `api/_lib/ticket_emails.py`; IDs, team and turns: `api/_lib/tickets.py`.
 
+**Telegram group alerts** (`api/_lib/telegram.py`): create a bot with [@BotFather](https://t.me/BotFather), add it to the team's group and send `/start` there. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the group's `"chat":{"id":...}` (a negative number). Set both variables in Vercel and redeploy. Only the ticket ID, assignee, customer name and service are sent.
+
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 
 | Name | Required | Purpose |
@@ -77,6 +79,7 @@ Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. 
 | `RESEND_API_KEY` | for emails | turns on all emails: team alert, "ticket created", "ticket assigned" |
 | `NOTIFY_FROM` | for ticket emails | sender on a domain verified in Resend, e.g. `Zebra Code <no-reply@zebracode.app>`. Without it only the team alert is attempted |
 | `TICKET_TEAM` | for automatic assignment | who takes tickets, in turn: `Name <address>, Name <address>`. Without it tickets are not assigned automatically. Never commit the addresses: this repository is public |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | no | posts each new or reassigned ticket in the team's Telegram group. The token is a password: never commit it |
 | `NOTIFY_EMAIL` | no | who gets the alert for every new inquiry |
 
 If the database is unreachable the forms fall back to opening the visitor's email app and say so; they never show a false success message.
