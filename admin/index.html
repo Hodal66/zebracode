@@ -49,7 +49,7 @@
 
     <div class="page">
       <div class="kpis" id="kpis" role="group" aria-label="Filter by status"></div>
-      <div class="insights">
+      <div class="insights" id="insights">
         <section class="panel"><h2>Last 14 days</h2><p class="sub" id="chartSub">New inquiries per day</p><div class="chart" id="chart" role="img" aria-label="Inquiries per day, last 14 days"></div></section>
         <section class="panel"><h2>Where they come from</h2><p class="sub">By request type</p><div class="src" id="sources"></div></section>
       </div>
@@ -66,6 +66,11 @@
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Inquiry details"></aside>
+<dialog class="confirm" id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Delete this message?</h2>
+  <p id="confirmText"></p>
+  <div class="confirm-btns"><button type="button" class="btn ghost" id="confirmNo">Cancel</button><button type="button" class="btn danger" id="confirmYes">Delete permanently</button></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="/admin/admin.js"></script>

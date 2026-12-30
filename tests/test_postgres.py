@@ -42,6 +42,15 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in db.list_inquiries(q="#ZC00000002")], [2])
         self.assertEqual(db.assign_inquiry(1, "Ada B")["assigned_to"], "Ada B")
         self.assertIsNone(db.assign_inquiry(1, "Ada B"))  # unchanged
+        first = db.archive_inquiry(1, True)["archived_at"]
+        self.assertEqual(db.archive_inquiry(1, True)["archived_at"], first)  # archiving twice keeps the date
+        self.assertIsNone(db.archive_inquiry(99, True))
+        self.assertEqual([[r["id"] for r in db.list_inquiries(archived=a)] for a in (False, True, None)], [[2], [1], [2, 1]])
+        self.assertEqual((db.status_counts(), db.archived_count()), ({"new": 1}, 1))
+        self.assertIsNone(db.archive_inquiry(1, False)["archived_at"])
+        self.assertTrue(db.delete_inquiry(1))
+        self.assertFalse(db.delete_inquiry(1))
+        self.assertEqual([r["id"] for r in db.list_inquiries(archived=None)], [2])
         self.assertTrue(db.ping().startswith("PostgreSQL"))
 
     def test_full_endpoint(self):

@@ -4,7 +4,7 @@
   var SOURCE = {contact:'Contact form', quote:'Quote wizard', service:'Service request', academy:'Academy'};
   var PALETTE = ['#2f6fed','#7c5cff','#0ea5a4','#e0782b','#d4466a','#3b9d5f'];
   var PAGE = 40;
-  var state = {items:[], counts:{}, team:[], status:'', q:'', source:'', days:0, shown:PAGE, open:null, loaded:false};
+  var state = {items:[], counts:{}, team:[], archived:0, inArchive:false, status:'', q:'', source:'', days:0, shown:PAGE, open:null, loaded:false};
   var $ = function(id){ return document.getElementById(id); };
   function el(tag, cls, text){ var n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n; }
 
@@ -38,11 +38,11 @@
   // ---------- data
   function load(){
     if(!state.loaded) renderSkeleton();
-    return api('/api/admin/inquiries?status=' + encodeURIComponent(state.status) + '&q=' + encodeURIComponent(state.q)).then(function(r){
+    return api('/api/admin/inquiries?status=' + encodeURIComponent(state.status) + '&q=' + encodeURIComponent(state.q) + (state.inArchive ? '&archived=1' : '')).then(function(r){
       if(r.status === 401){ showLogin(); return; }
       showApp();
       if(!r.data.ok){ renderError(r.data.error || 'Could not load inquiries.'); return; }
-      state.items = r.data.items; state.counts = r.data.counts; state.team = r.data.team || []; state.loaded = true;
+      state.items = r.data.items; state.counts = r.data.counts; state.team = r.data.team || []; state.archived = r.data.archived || 0; state.loaded = true;
       renderAll();
     }).catch(function(){ showApp(); renderError('Network error. Check your connection.'); });
   }
@@ -52,9 +52,11 @@
   }
 
   // ---------- rendering
-  function renderAll(){ renderKpis(); renderTabs(); renderChart(); renderSources(); renderTable(); }
+  function renderAll(){ $('insights').hidden = state.inArchive; renderKpis(); renderTabs(); renderChart(); renderSources(); renderTable(); }
   function total(){ var t = 0; Object.keys(state.counts).forEach(function(k){ t += state.counts[k]; }); return t; }
   function weekCount(){ var c = Date.now() - 7*86400000; return state.items.filter(function(i){ return new Date(i.created_at).getTime() >= c; }).length; }
+
+  function show(status, inArchive){ state.status = status; state.inArchive = !!inArchive; state.shown = PAGE; load(); }
 
   function renderKpis(){
     var box = $('kpis'); box.textContent = '';
@@ -63,13 +65,14 @@
       ['new','New', nNew, nNew ? 'Waiting for your reply' : 'All caught up'],
       ['in_progress','In progress', c.in_progress || 0, 'Being handled'],
       ['won','Won', c.won || 0, (c.won || c.lost) ? Math.round(100 * (c.won||0) / ((c.won||0) + (c.lost||0))) + '% of closed' : 'No closed inquiries yet'],
-      ['','All inquiries', total(), weekCount() + ' in the last 7 days']
+      ['','All inquiries', total(), state.inArchive ? 'Not counting archived' : weekCount() + ' in the last 7 days']
     ];
     cards.forEach(function(k){
-      var b = el('button','kpi' + (state.status === k[0] ? ' active' : '')); b.type = 'button'; b.setAttribute('aria-pressed', state.status === k[0] ? 'true':'false');
+      var on = !state.inArchive && state.status === k[0];
+      var b = el('button','kpi' + (on ? ' active' : '')); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true':'false');
       var lab = el('div','lab'); var d = el('span','dot'); d.style.background = k[0] ? COLOR[k[0]] : 'var(--blue)'; lab.appendChild(d); lab.appendChild(document.createTextNode(k[1]));
       b.appendChild(lab); b.appendChild(el('div','num',String(k[2]))); b.appendChild(el('div','hint',k[3]));
-      b.addEventListener('click', function(){ state.status = k[0]; state.shown = PAGE; load(); });
+      b.addEventListener('click', function(){ show(k[0]); });
       box.appendChild(b);
     });
     var nc = $('navCount'); nc.hidden = !nNew; nc.textContent = nNew;
@@ -78,9 +81,13 @@
   function renderTabs(){
     var t = $('tabs'); t.textContent = '';
     [['','All']].concat(Object.keys(STATUS).map(function(k){ return [k, STATUS[k]]; })).forEach(function(s){
-      var b = el('button','tab' + (state.status === s[0] ? ' on':''), s[1]); b.type = 'button'; b.setAttribute('aria-pressed', state.status === s[0] ? 'true':'false');
-      b.addEventListener('click', function(){ state.status = s[0]; state.shown = PAGE; load(); }); t.appendChild(b);
+      tab(s[1], !state.inArchive && state.status === s[0], function(){ show(s[0]); });
     });
+    tab('Archived' + (state.archived ? ' (' + state.archived + ')' : ''), state.inArchive, function(){ show('', true); });
+    function tab(text, on, go){
+      var b = el('button','tab' + (on ? ' on':''), text); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true':'false');
+      b.addEventListener('click', go); t.appendChild(b);
+    }
   }
   function renderChart(){
     var box = $('chart'); box.textContent = '';
@@ -114,10 +121,10 @@
     var items = filtered();
     if(!items.length){
       var any = state.q || state.status || state.source || state.days;
-      var e = el('div','empty'); e.appendChild(el('b',null, any ? 'No matches' : 'No inquiries yet'));
-      e.appendChild(document.createTextNode(any ? 'Try a different search or clear the filters.' : 'New requests from the website will appear here.')); t.appendChild(e); return;
+      var e = el('div','empty'); e.appendChild(el('b',null, any ? 'No matches' : state.inArchive ? 'Nothing archived' : 'No inquiries yet'));
+      e.appendChild(document.createTextNode(any ? 'Try a different search or clear the filters.' : state.inArchive ? 'Messages you archive will appear here.' : 'New requests from the website will appear here.')); t.appendChild(e); return;
     }
-    var h = el('div','row head'); ['Contact','Request','Budget','Received','Status'].forEach(function(x){ h.appendChild(el('span',null,x)); }); t.appendChild(h);
+    var h = el('div','row head'); ['Contact','Request','Budget','Received','Status'].forEach(function(x){ h.appendChild(el('span',null,x)); }); t.appendChild(line(h, el('div','row-acts')));
     items.slice(0, state.shown).forEach(function(it){
       var r = el('button','row' + (it.status === 'new' ? ' unread':'')); r.type = 'button';
       var who = el('div','who'); who.appendChild(avatar(it.name));
@@ -128,10 +135,56 @@
       var bud = el('span','muted budget', it.budget || (it.estimate_low ? '$' + it.estimate_low + '–' + it.estimate_high : '–'));
       var when = el('span','muted when', ago(it.created_at)); when.title = full(it.created_at);
       r.appendChild(who); r.appendChild(what); r.appendChild(bud); r.appendChild(when); r.appendChild(badge(it.status));
-      r.addEventListener('click', function(){ openDrawer(it.id); }); t.appendChild(r);
+      r.addEventListener('click', function(){ openDrawer(it.id); });
+      var acts = el('div','row-acts');
+      acts.appendChild(iconBtn(it.archived_at ? 'restore' : 'archive', (it.archived_at ? 'Move to inbox: ' : 'Archive: ') + it.name, function(e){ var b = e.currentTarget; b.disabled = true; setArchived(it, !it.archived_at).then(function(){ b.disabled = false; }); }));
+      acts.appendChild(iconBtn('trash', 'Delete: ' + it.name, function(){ askDelete(it); }));
+      t.appendChild(line(r, acts));
     });
     if(items.length > state.shown){ var m = el('div','more'); var bt = el('button','btn ghost sm','Show more (' + (items.length - state.shown) + ')'); bt.type = 'button'; bt.addEventListener('click', function(){ state.shown += PAGE; renderTable(); }); m.appendChild(bt); t.appendChild(m); }
   }
+
+  function line(row, acts){ var l = el('div','line'); l.appendChild(row); l.appendChild(acts); return l; }
+
+  // ---------- archive + delete
+  var ICON = {
+    archive: 'M4 5h16v4H4ZM6 9v10h12V9M10 13h4',
+    restore: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+    trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'
+  };
+  function icon(name){
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns,'svg'), p = document.createElementNS(ns,'path');
+    var a = {viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', 'stroke-width':'1.8', 'stroke-linecap':'round', 'stroke-linejoin':'round', 'aria-hidden':'true'};
+    Object.keys(a).forEach(function(k){ s.setAttribute(k, a[k]); }); p.setAttribute('d', ICON[name]); s.appendChild(p); return s;
+  }
+  function iconBtn(name, label, go){
+    var b = el('button','icon-btn' + (name === 'trash' ? ' del' : '')); b.type = 'button'; b.title = label.split(':')[0]; b.setAttribute('aria-label', label);
+    b.appendChild(icon(name)); b.addEventListener('click', go); return b;
+  }
+  // Send a change; resolves to the reply, or null after telling the user what went wrong.
+  function change(method, body){
+    return api('/api/admin/inquiries', {method:method, body:body}).then(function(r){
+      if(r.status === 401){ showLogin(); return null; }
+      if(!r.data.ok){ toast(r.data.error || 'Could not save'); return null; }
+      return r.data;
+    }).catch(function(){ toast('Network error'); return null; });
+  }
+  function setArchived(it, yes){
+    return change('PATCH', {id:it.id, archived:yes}).then(function(ok){ if(!ok) return; toast(yes ? 'Archived' : 'Moved to inbox'); return load(); });
+  }
+  var doomed = null;
+  function askDelete(it){
+    doomed = it; $('confirmText').textContent = 'The message from ' + it.name + ' (#' + it.ticket + ') will be removed for good. This cannot be undone. Archive it instead if you may need it later.';
+    $('confirm').showModal(); $('confirmNo').focus();
+  }
+  $('confirmNo').addEventListener('click', function(){ $('confirm').close(); });
+  $('confirmYes').addEventListener('click', function(){
+    var b = $('confirmYes'); b.disabled = true;
+    change('DELETE', {id:doomed.id}).then(function(ok){
+      b.disabled = false; $('confirm').close();
+      if(ok){ toast('Deleted'); closeDrawer(); load(); }
+    });
+  });
 
   // ---------- drawer
   function openDrawer(id){
@@ -166,18 +219,26 @@
     body.appendChild(el('label',null,'Internal notes'));
     var ta = el('textarea'); ta.rows = 5; ta.maxLength = 5000; ta.value = it.notes || ''; ta.placeholder = 'Only your team sees this…'; body.appendChild(ta);
     var save = el('button','btn','Save changes'); save.type = 'button'; save.style.marginTop = '18px';
-    save.addEventListener('click', function(){
-      save.disabled = true;
+    // Archiving from here also saves what was typed, so a note is never lost.
+    function submit(btn, archived){
+      btn.disabled = true;
       var patch = {id:id, status:chosen, notes:ta.value};
       if(sel.value !== was) patch.assigned_to = sel.value;
-      api('/api/admin/inquiries', {method:'PATCH', body:patch}).then(function(r){
-        save.disabled = false;
-        if(r.status === 401){ showLogin(); return; }
-        if(!r.data.ok){ toast(r.data.error || 'Could not save'); return; }
-        toast(savedText(r.data.emails)); closeDrawer(); load();
-      }).catch(function(){ save.disabled = false; toast('Network error'); });
-    });
-    body.appendChild(save); d.appendChild(body);
+      if(archived !== undefined) patch.archived = archived;
+      change('PATCH', patch).then(function(res){
+        btn.disabled = false; if(!res) return;
+        var moved = archived === undefined ? '' : archived ? 'Archived' : 'Moved to inbox';
+        toast(!moved ? savedText(res.emails) : res.emails ? moved + '. ' + savedText(res.emails) : moved); closeDrawer(); load();
+      });
+    }
+    save.addEventListener('click', function(){ submit(save); });
+    body.appendChild(save);
+    var end = el('div','d-end');
+    var ar = el('button','btn ghost sm'); ar.type = 'button'; ar.appendChild(icon(it.archived_at ? 'restore' : 'archive')); ar.appendChild(document.createTextNode(it.archived_at ? 'Move to inbox' : 'Archive'));
+    ar.addEventListener('click', function(){ submit(ar, !it.archived_at); }); end.appendChild(ar);
+    var del = el('button','btn ghost sm del'); del.type = 'button'; del.appendChild(icon('trash')); del.appendChild(document.createTextNode('Delete'));
+    del.addEventListener('click', function(){ askDelete(it); }); end.appendChild(del);
+    body.appendChild(end); d.appendChild(body);
     d.classList.add('open'); d.setAttribute('aria-hidden','false'); $('scrim').classList.add('open'); cl.focus();
   }
   // Say exactly which emails went out, and why one did not.
@@ -189,7 +250,7 @@
   }
   function closeDrawer(){ $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden','true'); $('scrim').classList.remove('open'); state.open = null; }
   $('scrim').addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeDrawer(); $('side').classList.remove('open'); } });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('confirm').open){ closeDrawer(); $('side').classList.remove('open'); } });
 
   // ---------- events
   $('loginForm').addEventListener('submit', function(e){
