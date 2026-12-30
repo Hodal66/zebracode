@@ -161,6 +161,8 @@
     wa.parentNode.insertBefore(a, wa); wa.parentNode.setAttribute('aria-label', 'ZEBRACODE');
   })();
   function postInquiry(payload) {
+    // The page of ours that led here, from the browser itself: no cookie, and never another website's address.
+    try { var ref = new URL(document.referrer); if (ref.origin === location.origin) payload.came_from = ref.pathname; } catch (e) {}
     return fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok === true, status: r.status, data: j }; }); });
   }

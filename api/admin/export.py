@@ -6,13 +6,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from http.server import BaseHTTPRequestHandler
 
 from api._lib.core import quiet, serve
-from api._lib.admin import export
+from api._lib.reports import handle
 
 
 # Vercel's Python runtime looks for a literal ``class handler(BaseHTTPRequestHandler)``.
 class handler(BaseHTTPRequestHandler):
     def _run(self):
-        serve(self, export)
+        serve(self, handle)
 
     do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = do_HEAD = do_OPTIONS = _run
     log_message = quiet

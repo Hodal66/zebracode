@@ -46,6 +46,7 @@ SCHEMA = [
     )""",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS budget TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS page TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS came_from TEXT NOT NULL DEFAULT ''",  # the page of ours that led to the form
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS assigned_to TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS call_at TIMESTAMPTZ",
@@ -140,7 +141,7 @@ def recent_count_by_address(address, minutes=60):
 
 
 COLS = ("source", "name", "email", "phone", "company", "country", "service", "message", "project_type",
-        "complexity", "timeline", "estimate_low", "estimate_high", "ip_hash", "user_agent", "budget", "page", "call_at")
+        "complexity", "timeline", "estimate_low", "estimate_high", "ip_hash", "user_agent", "budget", "page", "came_from", "call_at")
 
 
 def _memory_call_check(call_at, status, inquiry_id=None):
@@ -195,6 +196,7 @@ def insert_inquiry(d):
     values = {c: d.get(c) for c in COLS}
     values["budget"] = values["budget"] or ""
     values["page"] = values["page"] or ""
+    values["came_from"] = values["came_from"] or ""
     if use_memory():
         with _lock:
             _memory_call_check(values["call_at"], "new")

@@ -78,6 +78,15 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 
 Run the Postgres integration test against any scratch database with `TEST_DATABASE_URL=postgresql://... python3 -m unittest discover -s tests -t .`.
 
+## Reports
+
+`/admin/reports/` shows requests, enrolments and income for each of the last 12 months (Kigali time), and which pages bring in customers. It reads `/api/admin/export?view=reports`; the rules are in `api/_lib/reports.py`.
+
+- **Requests** are all form submissions and booked calls, without spam, deleted ones and course registrations. **Enrolments** are course registrations, without cancelled ones and test payments.
+- **Income** is course fees marked paid, in the month they were paid. A refund takes the fee out of that month again. Payments for projects and care plans are not recorded on the website, so they are not in it.
+- **Customers** are requests marked Won and students who paid. A request counts in the month it was sent, because the date it was won is not stored.
+- **Pages:** a form on a service, city or course page counts for that page. For the contact, project and booking pages it counts for the page of ours that led there (`came_from`, from the browser's own referrer: no cookies). Older requests have no such page and count for the form page itself.
+
 ## Tickets
 
 Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. `#ZC00000042`. As soon as the form is sent, the ticket is assigned to the next person in `TICKET_TEAM` and these emails go out: "Ticket created" (with a copy of the message) and "assigned" to the customer, the ticket to the assigned person, and the usual alert to `NOTIFY_EMAIL`. A customer address gets emails for at most 3 tickets per hour. Changing **Assigned to** in the dashboard emails the customer and the new person. Emails never block saving. Wording: `api/_lib/ticket_emails.py`; IDs, team and turns: `api/_lib/tickets.py`.
