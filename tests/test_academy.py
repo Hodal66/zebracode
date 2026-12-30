@@ -184,6 +184,61 @@ class CourseTests(Base):
             self.assertEqual(self.get(f"/api/academy?do=page&slug={slug}").status, 404)
 
 
+class PictureTests(Base):
+    JPG = "data:image/jpeg;base64,/9j/4AAQ"
+
+    def pic(self, slug=COURSE):
+        return next(c for c in self.catalog()["courses"] if c["slug"] == slug)["image"]
+
+    def test_picture(self):
+        self.price(image=self.JPG)
+        url = self.pic()
+        r = self.get(url)
+        self.assertEqual((r.status, r.get("content-type"), r.body[:3]), (200, "image/jpeg", b"\xff\xd8\xff"))
+        self.price()  # saving something else keeps it
+        self.assertEqual(self.pic(), url)
+        self.price(image=self.JPG)
+        self.assertNotEqual(self.pic(), url)
+        self.price(image="")
+        self.assertIsNone(self.pic())
+        self.assertEqual(self.get(url).status, 404)
+
+    def test_only_small_jpegs(self):
+        big = "data:image/jpeg;base64," + "/9j/" + "AAAA" * 170_000
+        for bad in ("data:image/svg+xml;base64,PHN2Zz4=", "data:image/jpeg;base64,PHN2Zz4=", "data:image/jpeg;base64,%%", 5, big):
+            r = self.admin({"slug": COURSE, "image": bad})
+            self.assertEqual((r.status, list(r.json_body()["errors"])), (422, ["image"]))
+        self.assertIsNone(self.pic())
+
+    def test_a_reused_name_does_not_show_the_old_picture(self):
+        slug = self.admin({**CUSTOM, "image": self.JPG}).json_body()["course"]["slug"]
+        self.assertTrue(self.pic(slug))
+        self.admin({"slug": slug}, "DELETE")
+        self.admin(CUSTOM)
+        self.assertIsNone(self.pic(slug))
+
+
+class StartOnlineTests(Base):
+    def pay(self, form):
+        self.price(format=form)
+        self.register()
+        row = self.last()
+        self.admin({"registration": row["id"], "status": "paid"}, "PATCH")
+        return self.get("/api/academy?do=payment&ref=" + row["tx_ref"]).json_body()["start"], self.mail[-1][2]
+
+    def test_only_online_courses_get_the_link(self):
+        with mock.patch.dict("os.environ", ACADEMY_URL="https://academy.zebracode.app/"):
+            start, text = self.pay("Online, at your own pace")
+            self.assertEqual(start, "https://academy.zebracode.app/signin")
+            self.assertIn(start, text)
+            start, text = self.pay("In person, Kigali")
+            self.assertEqual(start, "")
+            self.assertIn("practical details", text)
+
+    def test_goes_to_the_academy_unless_the_address_is_changed(self):
+        self.assertEqual(self.pay("Online, live classes")[0], "https://academy.zebracode.app/signin")
+
+
 class RegistrationTests(Base):
     def test_makes_a_ticket(self):
         self.price()

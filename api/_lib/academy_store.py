@@ -54,9 +54,14 @@ SCHEMA = [
     )""",
     "ALTER TABLE academy_registrations ADD COLUMN IF NOT EXISTS reported_at TIMESTAMPTZ",
     "CREATE INDEX IF NOT EXISTS academy_registrations_created_idx ON academy_registrations (created_at DESC)",
+    """CREATE TABLE IF NOT EXISTS academy_course_images (
+        slug       TEXT PRIMARY KEY,
+        data       BYTEA NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )""",
 ]
 
-_courses, _regs = {}, []
+_courses, _regs, _images = {}, [], {}
 _lock = threading.Lock()
 _ready = False
 
@@ -66,6 +71,7 @@ def reset_memory():
     with _lock:
         _courses.clear()
         _regs.clear()
+        _images.clear()
 
 
 def init():
@@ -110,6 +116,39 @@ def save_course(course, new=False):
     sql = (f"INSERT INTO academy_courses ({', '.join(COURSE_COLS)}) VALUES ({', '.join(['%s'] * len(COURSE_COLS))}) "
            f"ON CONFLICT (slug) DO {'NOTHING' if new else 'UPDATE SET ' + rest} RETURNING slug")
     return db._query(sql, tuple(row[c] for c in COURSE_COLS), fetch="one") is not None
+
+
+# ---------- course pictures (JPEG). A table of their own, so reading the courses never loads them.
+def image_versions():
+    """{slug: a number that changes with the picture}"""
+    init()
+    if db.use_memory():
+        return {k: v[1] for k, v in _images.items()}
+    return {r["slug"]: r["v"] for r in db._query("SELECT slug, (extract(epoch FROM updated_at) * 1000)::bigint AS v FROM academy_course_images")}
+
+
+def image(slug):
+    init()
+    if db.use_memory():
+        return _images.get(slug, (None,))[0]
+    row = db._query("SELECT data FROM academy_course_images WHERE slug = %s", (slug,), fetch="one")
+    return bytes(row["data"]) if row else None
+
+
+def save_image(slug, data):
+    """None removes it."""
+    init()
+    if db.use_memory():
+        with _lock:
+            if data:
+                _images[slug] = (data, _images.get(slug, (None, 0))[1] + 1)
+            else:
+                _images.pop(slug, None)
+    elif data:
+        db._query("INSERT INTO academy_course_images (slug, data) VALUES (%s, %s) ON CONFLICT (slug) DO UPDATE SET data = EXCLUDED.data, updated_at = now()",
+                  (slug, data), fetch="none")
+    else:
+        db._query("DELETE FROM academy_course_images WHERE slug = %s", (slug,), fetch="none")
 
 
 # ---------- registrations

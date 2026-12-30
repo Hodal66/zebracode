@@ -3,6 +3,7 @@
 Public, /api/academy:
   GET                      courses with fees and dates, and which ways to pay are on
   GET  ?do=page&slug=      the page of a course made in the dashboard (vercel.json sends its address here)
+  GET  ?do=image&slug=     the picture of a course
   GET  ?do=payment&ref=    where a customer's payment stands, and how to pay directly
   POST                     register for a course; answers with Flutterwave's payment page when paying online
   POST ?do=report          the customer says they paid directly; the team then confirms it in the dashboard
@@ -13,6 +14,8 @@ these rewrites keep the number of Vercel functions down, which the Hobby plan li
 
 An online payment only counts as paid after asking Flutterwave directly. What the browser or a webhook says is a hint.
 """
+import base64
+import os
 import re
 import secrets
 from datetime import date
@@ -21,7 +24,7 @@ from . import academy_store as store
 from . import db, flutterwave, payments, telegram
 from .admin import _authed
 from .auth import client_ip_hash, same_origin_json
-from .core import json_response, text_response
+from .core import Response, json_response, text_response
 from .course_choices import CHOICES
 from .inquiry import EMAIL_RE, auto_assign, clean
 from .messages import (BAD_REQUEST, COURSE_CLOSED, EMAIL_INVALID, EMAIL_REQUIRED, METHOD_NOT_ALLOWED, NAME_REQUIRED,
@@ -39,6 +42,8 @@ SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PAGE_RE = re.compile(r"^(?:/(fr|sw|rw))?/academy/courses/([^/]+)/?$")
 LANGS = ("fr", "sw", "rw")
 MAX_PRICE = 100_000_000
+MAX_IMAGE = 500_000
+JPEG = "data:image/jpeg;base64,"
 OUR_HOST = re.compile(r"^(www\.)?zebracode\.app$|^zebracode-[a-z0-9-]+\.vercel\.app$")
 DETAILS = ("price", "start_date", "duration", "schedule", "format", "status")
 BLANK = {"price": None, "start_date": None, "duration": "", "schedule": "", "format": "", "status": "open"}
@@ -51,12 +56,13 @@ def _site():
 
 def _every_course():
     """Website courses first, then the ones made in the dashboard. Deleted ones too."""
-    saved = store.courses()
+    saved, images = store.courses(), store.image_versions()
     out = []
     for c in _site():
         row = saved.pop(c["slug"], BLANK)
         out.append({**c, **{k: row[k] for k in DETAILS}, "custom": False})
-    return out + [{**c, "icon": "cap", "custom": True} for c in saved.values()]
+    out += [{**c, "icon": "cap", "custom": True} for c in saved.values()]
+    return [{**c, "image": f"/api/academy?do=image&slug={c['slug']}&v={images[c['slug']]}" if c["slug"] in images else None} for c in out]
 
 
 def all_courses():
@@ -85,8 +91,10 @@ def public(req):
         return course_page(req)
     if do == "payment":
         return payment(req)
+    if do == "image":
+        return image(req)
     try:
-        keys = ("slug", "name", "short", "level", "custom", *DETAILS)
+        keys = ("slug", "name", "short", "level", "custom", "image", *DETAILS)
         courses = _every_course()
         items = [{k: c[k] for k in keys} for c in courses if c["status"] not in GONE]
         gate = payments.gateway()
@@ -97,6 +105,25 @@ def public(req):
     except Exception as exc:  # noqa: BLE001 - the pages keep their standard text
         print("academy catalog failed:", type(exc).__name__, exc)
         return json_response(503, {"ok": False})
+
+
+def image(req):
+    slug = req.query.get("slug", "")
+    data = store.image(slug) if SLUG_RE.match(slug) else None
+    if not data:
+        return json_response(404, {"ok": False})
+    return Response(200, data, [("Content-Type", "image/jpeg"), ("X-Content-Type-Options", "nosniff"),
+                                ("Cache-Control", "public, max-age=31536000, immutable")])  # a new picture gets a new address
+
+
+def start_url(row):
+    """Where a student who paid starts an online course: the learning platform, which lets them in by itself.
+    Empty for courses taught in person, and for test payments."""
+    url = os.environ.get("ACADEMY_URL", "https://academy.zebracode.app").strip().rstrip("/")
+    if not url or row["status"] != "paid" or row["test"]:
+        return ""
+    course = find_course(row["course_slug"], deleted=True)
+    return url + "/signin" if course and course["format"].lower().startswith("online") else ""
 
 
 def course_page(req):
@@ -236,10 +263,13 @@ def announce_paid(row, by_hand=False):
     try:
         tid, paid = ticket_id(row["inquiry_id"]), _money(row["amount"])
         test = "TEST payment, no real money. " if row["test"] else ""
+        start = start_url(row)
+        what_next = (f"Your course is online, and you can start now:\n{start}\nIf this is your first course with us, choose \"Create an account\" there and "
+                     "use the email address this message was sent to." if start else "We will write to you with the practical details before the course starts.")
         _send("payment received", row["email"], f"Payment received for {_one_line(row['course_name'])} #{tid}", [
             f"Dear {_one_line(row['name'])},",
             f"{test}We received your payment of {paid} for the {_one_line(row['course_name'])} course. Your place is confirmed.",
-            "We will write to you with the practical details before the course starts.", SIGNATURE])
+            what_next, SIGNATURE])
         if not by_hand:
             _tell_team(row, f"{test}Course fee paid online",
                        [f"{_one_line(row['name'])} paid {paid} for {_one_line(row['course_name'])}.", f"Payment reference: {row['tx_ref']}"])
@@ -252,7 +282,7 @@ def _payment_view(row):
     keys = ("id", "kind", "name", "account_name", "account_number", "instructions")
     direct = payments.methods(visible_only=True) if row["status"] in OWING and row["amount"] else []
     return {"ok": True, "status": row["status"], "amount": row["amount"], "ticket": ticket_id(row["inquiry_id"]),
-            "direct": [{k: m[k] for k in keys} for m in direct]}
+            "direct": [{k: m[k] for k in keys} for m in direct], "start": start_url(row)}
 
 
 def payment(req):
@@ -354,6 +384,17 @@ def _details(b, errors):
     return out
 
 
+def _picture(value, errors):
+    """The dashboard sends a JPEG that it has already made smaller."""
+    try:
+        data = base64.b64decode(value[len(JPEG):], validate=True) if isinstance(value, str) and value.startswith(JPEG) else b""
+    except ValueError:
+        data = b""
+    if not data.startswith(b"\xff\xd8\xff") or len(data) > MAX_IMAGE:
+        errors["image"] = "This picture could not be used. Try another one."
+    return data
+
+
 def _first_sentence(text):
     first = re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0]
     return first if len(first) <= 200 else first[:199].rsplit(" ", 1)[0] + "…"
@@ -376,6 +417,7 @@ def _save_course(b):
     if slug and not old:
         return json_response(404, {"ok": False, "error": "This course no longer exists."})
     details = _details(b, errors)
+    picture = _picture(b["image"], errors) if b.get("image") else None
     if old and old["status"] == "hidden":
         details["status"] = "hidden"  # saving an archived course does not put it back on the website
     replace = bool(old)
@@ -402,6 +444,8 @@ def _save_course(b):
         return json_response(422, {"ok": False, "error": "Please fix the highlighted fields.", "errors": errors})
     if not store.save_course({"slug": slug, **text, **details}, new=not replace):
         return json_response(422, {"ok": False, "error": "There is already a course with this name."})
+    if picture or not old or "image" in b:  # an address that is used again must not show the picture of the deleted course
+        store.save_image(slug, picture)
     return json_response(200, {"ok": True, "course": find_course(slug)})
 
 

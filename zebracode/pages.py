@@ -4,7 +4,7 @@ import datetime
 
 from .data import CATEGORIES, COURSES, KINDS, LOCAL, POSTS, PROJECTS, SERVICES, project_by_slug, service_by_slug
 from .site import LAUNCHED, SITE, wa
-from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, course_form, crumb_schema, crumbs, cta_band,
+from .templates import (GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, course_form, crumb_schema, crumbs, cta_band,
                         faq, faq_schema, head, inquiry_form, org_schema, page, project_card, service_card, steps, website_schema)
 from .ui import WA_ICON, icon, visual
 from .util import enc, esc, trim_desc
@@ -263,20 +263,19 @@ def academy_home():
         ('spark', 'Beginner friendly paths', 'Several courses start from the basics.'),
         ('chat', 'Someone to ask', 'Questions are welcome before, during and after a course.'),
     ])
-    how = steps([{'t': 'Pick a course', 'd': 'Read the course page and see what you will learn.'}, {'t': 'Register interest', 'd': 'Send the short form or message us on WhatsApp.'},
-                 {'t': 'Confirm details', 'd': 'We reply with the schedule, format and fees.'}, {'t': 'Start learning', 'd': 'Join the course and build as you learn.'}])
+    how = steps([{'t': 'Pick a course', 'd': 'Read the course page and see what you will learn.'}, {'t': 'Register', 'd': 'Fill in the form here or on the course page. It is the same one.'},
+                 {'t': 'Pay the fee', 'd': 'Pay online or directly to our account. We confirm your place by email.'}, {'t': 'Start learning', 'd': 'Join the course and build as you learn.'}])
     body = (
         phero(crumb=crumbs(c), tag='ZEBRACODE Academy', title='Learn technology skills by building real things',
               lead='Practical courses for people building a career in tech and for teams that want to work smarter, taught by the team that builds websites and apps.',
-              actions=btn('#register', 'Register your interest') + btn('/academy/courses/', 'Browse courses', 'btn-ghost-light'), vis=visual('learn')) + '\n'
+              actions=btn('#register', 'Register for a course') + btn('/academy/courses/', 'Browse courses', 'btn-ghost-light'), vis=visual('learn')) + '\n'
         + sec(head('Why the Academy', 'Learning that leads to something you can show') + '<div class="why-grid">' + why + '</div>') + '\n'
         + sec(head('Courses', 'Choose your course') + '<div class="svc-grid" data-courses>' + ''.join(course_card(k) for k in COURSES) + '</div>', 'sec-soft') + '\n'
         + sec(head('How it works', 'From interest to first lesson') + how) + '\n'
         + sec(head('FAQ', 'Academy questions', '', True) + faq(COURSE_FAQS), 'sec-soft narrow') + '\n'
         + '<section class="sec sec-dark" id="register"><div class="wrap"><div class="req-grid"><div>'
-        + head('Register', 'Register your interest', 'Tell us which course you want and any questions. We reply %s.' % SITE['reply']) + '\n'
-        + inquiry_form('acForm', 'academy', COURSE_OPTIONS, select_label='Course', msg_label='Your message or questions', msg_placeholder='Tell us about your background and what you want to learn…',
-                       page_name='/academy/', submit='Register interest', optional=False)
+        + head('Register', 'Register for a course', 'Choose your course and send your details to reserve your place. Not sure yet? Ask us in the same form.') + '\n'
+        + course_form()
         + '</div>' + contact_aside('Hello ZEBRACODE, I am interested in ZEBRACODE Academy. Please send me course details.') + '</div></div></section>')
     return page('ZEBRACODE Academy: Technology Courses in Kigali', 'Practical technology courses from ZEBRACODE Academy: web development, mobile apps, UI/UX design, programming, digital marketing and AI for business.',
                 '/academy/', body, [crumb_schema(c), faq_schema(COURSE_FAQS)], extra_js=ACADEMY_JS)
@@ -286,9 +285,9 @@ def courses_index():
     c = [['/', 'Home'], ['/academy/', 'Academy'], ['/academy/courses/', 'Courses']]
     body = (
         phero(crumb=crumbs(c), tag='ZEBRACODE Academy', title='All courses', lead='Practical courses. Open one to see what you will learn, who it is for and how to register.',
-              actions=btn('/academy/#register', 'Register your interest')) + '\n'
+              actions=btn('/academy/#register', 'Register for a course')) + '\n'
         + sec('<h2 class="sr-only">All courses</h2><div class="svc-grid" data-courses>' + ''.join(course_card(k) for k in COURSES) + '</div>') + '\n'
-        + cta_band('Not sure which course to pick?', 'Tell us your goal and we will suggest a starting point.', ['/academy/#register', 'Ask us'], None,
+        + cta_band('Not sure which course to pick?', 'Tell us your goal and we will suggest a starting point.', ['/academy/?course=help#register', 'Ask us'], None,
                    'Hello ZEBRACODE, I am interested in ZEBRACODE Academy. Please help me choose a course.'))
     return page('Academy Courses', 'All ZEBRACODE Academy courses: Web Development, Mobile App Development, UI/UX Design, Programming, Digital Marketing and AI for Business.',
                 '/academy/courses/', body, [crumb_schema(c)], extra_js=ACADEMY_JS)

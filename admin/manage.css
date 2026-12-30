@@ -28,3 +28,4 @@
   .int-head{ display:flex; gap:14px; align-items:flex-start; } .int-head .sub{ margin:0 0 14px; } .int-ic{ display:grid; place-items:center; flex:0 0 auto; width:42px; height:42px; border-radius:11px; background:var(--blue-soft); color:var(--new); }
   .block .fld{ max-width:420px; } .steps{ margin:14px 0 0; padding-left:20px; font-size:.9rem; } .steps li{ margin-bottom:6px; }
   .rem-row{ padding:14px 0; border-top:1px solid var(--line); } .rem-row .check{ margin:0; } .rem-row .help{ margin-left:28px; max-width:64ch; } .rem-last{ padding-top:14px; border-top:1px solid var(--line); }
+.pic{display:block;width:100%;max-width:320px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:10px}.pic[hidden]{display:none}.pic ~ .btn{margin-top:8px}
