@@ -235,8 +235,8 @@ class StartOnlineTests(Base):
             self.assertEqual(start, "")
             self.assertIn("practical details", text)
 
-    def test_off_until_the_address_is_set(self):
-        self.assertEqual(self.pay("Online, live classes")[0], "")
+    def test_goes_to_the_academy_unless_the_address_is_changed(self):
+        self.assertEqual(self.pay("Online, live classes")[0], "https://academy.zebracode.app/signin")
 
 
 class RegistrationTests(Base):

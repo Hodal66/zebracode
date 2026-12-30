@@ -118,8 +118,8 @@ def image(req):
 
 def start_url(row):
     """Where a student who paid starts an online course: the learning platform, which lets them in by itself.
-    Empty until ACADEMY_URL is set, for courses taught in person, and for test payments."""
-    url = os.environ.get("ACADEMY_URL", "").strip().rstrip("/")
+    Empty for courses taught in person, and for test payments."""
+    url = os.environ.get("ACADEMY_URL", "https://academy.zebracode.app").strip().rstrip("/")
     if not url or row["status"] != "paid" or row["test"]:
         return ""
     course = find_course(row["course_slug"], deleted=True)

@@ -1,6 +1,7 @@
 // The notification bell on every dashboard page: new students, payments, requests, calls and subscribers.
 (function(){
   var $ = function(id){ return document.getElementById(id); }, KEY = 'zc_admin_seen', WEEK = 7*86400000;
+  var crossing = document.createElement('script'); crossing.src = '/assets/crossing.js'; document.head.appendChild(crossing); // the banner back to the academy
   var items = [], toConfirm = 0, bells = [], opener = null, title = document.title;
   var ICON = {
     payment:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>', paid:'<path d="m5 12 5 5 9-10"/>',

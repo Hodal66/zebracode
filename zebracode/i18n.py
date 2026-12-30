@@ -309,7 +309,7 @@ def decorate(html, lang, url_path, dic):
 # ---------- strings used by the browser scripts and the API (translated through the same dictionaries)
 def _js_strings():
     found = []
-    for fname in ('site.js', 'wizard.js', 'booking.js', 'care-plans.js', 'academy.js'):
+    for fname in ('site.js', 'crossing.js', 'wizard.js', 'booking.js', 'care-plans.js', 'academy.js'):
         src = read_text(os.path.join(ROOT, 'assets', fname))
         for m in re.finditer(r"\bT\(\s*'((?:[^'\\]|\\.)*)'", src):
             found.append(m.group(1).replace("\\'", "'"))

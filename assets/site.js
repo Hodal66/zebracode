@@ -111,6 +111,9 @@
   var T = window.zcT = function (s, vars) { var d = window.ZC_I18N, out = (d && d[s]) || s; if (vars) Object.keys(vars).forEach(function (k) { out = out.split('{' + k + '}').join(vars[k]); }); return out; };
   var CONTACT = { email: 'info@zebracode.app' };
 
+  // ---- the banner back to the academy, for people who came from there
+  var crossing = document.createElement('script'); crossing.src = '/assets/crossing.js'; document.head.appendChild(crossing);
+
   // ---- analytics (Microsoft Clarity, and Google Analytics through Tag Manager): loaded only after the visitor clicks Accept
   (function () {
     // -2: the first banner named only Clarity, so an old Accept is asked again. An old Decline still counts.
