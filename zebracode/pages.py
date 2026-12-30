@@ -448,34 +448,46 @@ def start_page():
                 extra_js='\n<script src="/assets/wizard.js" defer></script>')
 
 
-# ============================================================ LEGAL (drafts: needs review by a qualified lawyer)
-def _legal(title, path, intro, sections, updated):
+# ============================================================ LEGAL (the terms are still a draft: needs review by a qualified lawyer)
+def _legal(title, path, intro, sections, updated, draft=False):
     c = [['/', 'Home'], [path, title]]
     parts = []
     for h2, paras in sections:
         parts.append('<h2>%s</h2>%s' % (h2, ''.join(p if p.startswith('<') else '<p>%s</p>' % p for p in paras)))
     body = (phero(crumb=crumbs(c), tag='Legal', title=title, lead=intro) + '\n'
-            '<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: %s. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.</p>%s</div></section>'
-            % (updated, ''.join(parts)))
+            '<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: %s.%s</p>%s</div></section>'
+            % (updated, ' This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.' if draft else '', ''.join(parts)))
     return page(title, ('%s for the ZEBRACODE website. %s' % (title, intro))[:165], path, body, [crumb_schema(c)])
 
 
+# Keep this in step with what the site really does: api/_lib/inquiry.py (what is stored), notify.py, ticket_emails.py and telegram.py
+# (who receives it), assets/site.js (what loads after Accept) and the tags published in Google Tag Manager.
 def privacy_page():
     mail = '<a href="mailto:%s">%s</a>' % (SITE['email'], SITE['email'])
     return _legal('Privacy Policy', '/privacy/', 'How ZEBRACODE collects, uses and protects personal information on this website.', [
         ['Who we are', ['ZEBRACODE is a technology and digital solutions company based at %s. Contact: %s.' % (SITE['address'], mail)]],
         ['Information we collect', ['When you use a form on this site we collect what you type: your name, email address, phone or WhatsApp number, company, the service or course you are interested in, your message, and optional budget and timeline.',
+                                    'The project estimate form also sends us your country if you give it, the type, size and timeline of your project, and the estimate you were shown.',
                                     'To protect the forms from abuse we also keep a one-way hashed version of your IP address (not the address itself) and your browser type.',
                                     'If you message us on WhatsApp or email, that communication happens on those services under their own policies.']],
         ['How we use it', ['To reply to your request, prepare quotes, provide services or course information, and keep a record of enquiries. We do not sell your personal information.']],
         ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.',
                                                      'Emails about your request, including a copy of your message, are sent through our email provider, Resend.',
                                                      'Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.',
-                                                     'If you accept analytics, Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings. Microsoft processes this data under its own privacy statement.']],
+                                                     'If you pay for a course online, we keep a record of the course, the fee and the payment status. Your name, email address, phone number and the amount go to our payment provider, Flutterwave, which collects your card or mobile money details on its own page. We never see or store your card number.',
+                                                     'These providers may store or process data on servers outside Rwanda.']],
+        ['Analytics', ['If you accept analytics, we load Microsoft Clarity and Google Tag Manager. Google Tag Manager is a tool that loads other tools, and we use it to load Google Analytics.',
+                       'Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings.',
+                       'Google Analytics measures visits: the pages you view, how you reached us, scrolling, downloads, clicks on links to other sites, use of our forms, your type of device and your approximate location.',
+                       'Google’s tag may also detect an email address, phone number, name or postal address on our pages, including one you enter in a form. It turns these details into a hashed code before sending them, and Google can match that code with other data it holds.',
+                       '<p>Microsoft and Google handle this data under their own policies: <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">Microsoft Privacy Statement</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a></p>']],
         ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.']],
         ['Your rights', ['You may ask to see, correct or delete the personal information we hold about you by emailing %s. We handle personal data in line with applicable Rwandan data protection law.' % mail]],
-        ['Cookies', ['We use analytics cookies from Microsoft Clarity only if you click Accept on the cookie banner. If you decline, Clarity does not load. You can change your choice at any time with the Cookie settings link at the bottom of every page.',
-                     'We do not use advertising cookies. Third-party content such as the video player may set its own technical cookies.']],
+        ['Cookies', ['We use analytics cookies only if you click Accept on the cookie banner. If you decline, Microsoft Clarity, Google Tag Manager and Google Analytics do not load.',
+                     'Google Analytics sets _ga and a second cookie that starts with _ga_. They tell visitors apart and last up to two years.',
+                     'Microsoft Clarity sets _clck and _clsk to recognise your browser and link the pages of one visit. Microsoft may also set its own cookies, such as MUID, which it uses across its sites for purposes that include advertising.',
+                     'You can change your choice at any time with the Cookie settings link at the bottom of every page. Cookies that are already set stay until they expire or you clear them in your browser. Your browser also stores your choice so we do not ask again.',
+                     'We do not show adverts on this site. Third-party content such as the video player may set its own technical cookies.']],
         ['Changes', ['We may update this policy and will change the date above when we do.']],
     ], '2026-12-30')
 
@@ -496,7 +508,7 @@ def terms_page():
         ['Governing law', ['These terms are governed by the laws of the Republic of Rwanda.']],
         ['Contact', ['Questions: %s.' % mail]],
     ]
-    return _legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', sections, '2026-12-06')
+    return _legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', sections, '2026-12-06', draft=True)
 
 
 def not_found():
