@@ -132,6 +132,14 @@ def registrations(limit=500):
     return db._query("SELECT * FROM academy_registrations ORDER BY created_at DESC, id DESC LIMIT %s", (limit,))
 
 
+def registrations_for(slugs):
+    """Every registration for these courses, oldest first."""
+    init()
+    if db.use_memory():
+        return [dict(r) for r in reversed(_regs) if r["course_slug"] in slugs]
+    return db._query("SELECT * FROM academy_registrations WHERE course_slug = ANY(%s) ORDER BY id", (slugs,))
+
+
 def to_confirm():
     """Registrations whose payment waits for someone on the team, newest first."""
     init()

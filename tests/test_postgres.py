@@ -90,6 +90,35 @@ class PostgresTests(unittest.TestCase):
         integrations.remove("x")
         self.assertEqual(integrations.load("x"), (None, False))
 
+    def test_reminders(self):
+        from datetime import datetime, timedelta, timezone
+        from api._lib import academy_store, reminders
+        reminders._ready = academy_store._ready = False
+        self.db._query("DROP TABLE IF EXISTS reminders", fetch="none")
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        self.assertIsNone(reminders._checked())
+        self.assertTrue(reminders._claim("a", "calls", now))
+        self.assertFalse(reminders._claim("a", "calls", now))
+        for _ in range(reminders.MAX_TRIES - 1):
+            reminders._finish("a", "failed")
+            self.assertTrue(reminders._claim("a", "calls", now))
+        reminders._finish("a", "failed")
+        self.assertFalse(reminders._claim("a", "calls", now))
+        reminders._finish("a", "failed", refund=True)
+        self.assertTrue(reminders._claim("a", "calls", now))
+        reminders._finish("a", "sent")
+        day = now - timedelta(days=1)
+        self.assertEqual([reminders._sent_since(day, k) for k in (None, "calls", "courses")], [1, 1, 0])
+        self.assertEqual((reminders._checked(now), reminders._checked()), (now, now))
+        reminders._checked(now + timedelta(days=200))  # old records are forgotten
+        self.assertEqual(reminders._sent_since(day), 0)
+        academy_store.init()
+        self.db._query("TRUNCATE academy_registrations RESTART IDENTITY", fetch="none")
+        for i, slug in enumerate(("one", "two", "one")):
+            academy_store.add_registration({"tx_ref": f"R-{i}", "inquiry_id": 1, "course_slug": slug, "course_name": "x", "name": "Ada", "email": "a@b.co",
+                                            "phone": "", "amount": None, "status": "unpaid", "test": False, "lang": "en"})
+        self.assertEqual([r["id"] for r in academy_store.registrations_for(["one"])], [1, 3])
+
     def test_one_call_per_time(self):
         from datetime import datetime, timedelta, timezone
         db = self.db
