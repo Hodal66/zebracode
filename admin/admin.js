@@ -45,7 +45,7 @@
       showApp();
       if(!r.data.ok){ renderError(r.data.error || 'Could not load inquiries.'); return; }
       state.items = r.data.items; state.counts = r.data.counts; state.team = r.data.team || []; state.archived = r.data.archived || 0; state.loaded = true;
-      renderAll();
+      renderAll(); if(window.zcBell) window.zcBell();
     }).catch(function(){ showApp(); renderError('Network error. Check your connection.'); });
   }
   function filtered(){
@@ -205,6 +205,7 @@
     var digits = (it.phone || '').replace(/\D/g,'');
     if(digits.length >= 8){ var wa = el('a','btn ghost sm','WhatsApp'); wa.href = 'https://wa.me/' + digits; wa.target = '_blank'; wa.rel = 'noopener'; act.appendChild(wa); var tel = el('a','btn ghost sm','Call'); tel.href = 'tel:+' + digits; act.appendChild(tel); }
     var cp = el('button','btn ghost sm','Copy email'); cp.type = 'button'; cp.addEventListener('click', function(){ try{ navigator.clipboard.writeText(it.email).then(function(){ toast('Email copied'); }); }catch(e){ toast(it.email); } }); act.appendChild(cp);
+    if(it.source === 'academy'){ var en = el('a','btn sm','See enrolment and payment'); en.href = '/admin/academy/#' + it.ticket; act.insertBefore(en, act.firstChild); reply.className = 'btn ghost sm'; }
     body.appendChild(act);
     body.appendChild(el('label',null,'Status'));
     var pills = el('div','pills'), chosen = it.status;
@@ -272,10 +273,21 @@
   $('refreshBtn').addEventListener('click', function(){ load().then(function(){ toast('Updated'); }); });
   $('menuBtn').addEventListener('click', function(){ $('side').classList.toggle('open'); });
   $('navInbox').addEventListener('click', function(e){ e.preventDefault(); $('side').classList.remove('open'); location.hash = ''; window.scrollTo({top:0,behavior:'smooth'}); });
+  // The bell links to one ticket as #ZC00000012. It is looked up on its own, so filters and long lists don't hide it.
+  function openTicket(){
+    var t = location.hash.slice(1); if(!/^ZC\d+$/.test(t)) return;
+    history.replaceState(null, '', location.pathname);
+    api('/api/admin/inquiries?q=' + t).then(function(r){
+      var it = r.data.ok && r.data.items.filter(function(x){ return x.ticket === t; })[0];
+      if(!it){ if(r.status !== 401) toast('Ticket #' + t + ' is archived or deleted'); return; }
+      state.items = state.items.filter(function(x){ return x.id !== it.id; }).concat(it); openDrawer(it.id);
+    }).catch(function(){ toast('Network error'); });
+  }
+  window.addEventListener('hashchange', openTicket);
   $('fSource').addEventListener('change', function(e){ state.source = e.target.value; state.shown = PAGE; renderTable(); });
   $('fDate').addEventListener('change', function(e){ state.days = parseInt(e.target.value, 10) || 0; state.shown = PAGE; renderTable(); });
   var timer; $('search').addEventListener('input', function(e){ clearTimeout(timer); timer = setTimeout(function(){ state.q = e.target.value.trim(); state.shown = PAGE; load(); }, 250); });
   setInterval(function(){ if(!document.hidden && !state.open && !$('app').hidden) load(); }, 60000);
   window.zcAdmin = {api:api, el:el, toast:toast, ago:ago, full:full, avatar:avatar, iconBtn:iconBtn, line:line, ask:ask, showLogin:showLogin}; // for newsletter.js
-  load();
+  load().then(openTicket);
 })();

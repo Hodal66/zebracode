@@ -108,6 +108,15 @@ class AdminTests(unittest.TestCase):
     def test_bad_password(self):
         self.assertEqual(post(admin.login, {"email": "admin@example.com", "password": "nope"}).status, 401)
 
+    def test_bell_lists_new_tickets_and_calls(self):
+        base = {"email": "a@b.co", "status": "new", "message": "hi"}
+        for name, source, status in (("Ann", "contact", "new"), ("Bob", "call", "new"), ("Eve", "contact", "spam"), ("Stu", "academy", "new")):
+            row = db.insert_inquiry({**base, "name": name, "source": source})
+            db.update_inquiry(row["id"] if isinstance(row, dict) else row, status=status)
+        r = self.get(admin.inquiries, "/?view=notices", self.cookie())
+        self.assertEqual([n["title"] for n in r.json_body()["items"]][:2], ["Bob booked a free call", "New request from Ann"])
+        self.assertNotRegex(json.dumps(r.json_body()), "Eve|Stu")
+
     def test_list_hides_ip_hash(self):
         r = self.get(admin.inquiries, "/?status=new", self.cookie())
         body = r.json_body()

@@ -1,22 +1,51 @@
 (function () {
-  var Z = window.ZA, $ = Z.$, el = Z.el, URL_ = '/api/admin/academy', state = null, tab = location.hash === '#registrations' ? 'regs' : 'courses';
+  var Z = window.ZA, $ = Z.$, el = Z.el, URL_ = '/api/admin/academy', state = null, tab = 'courses', pay = '', course = '';
+  // Menu links and emails point here: #students, #to-confirm, #archive, or #ZC00000012 for one student's enrolment.
+  var HASH = { courses: '', archive: '#archive', regs: '#students' };
   var COURSE = { open: 'Open', closed: 'Closed', hidden: 'Archived' };
   var REG = { unpaid: 'Not paid', pending: 'Paying online', reported: 'To confirm', review: 'Check amount', paid: 'Paid', failed: 'Failed', refunded: 'Refunded', cancelled: 'Cancelled' };
   function money(n) { return n ? 'RWF ' + String(n).replace(/\B(?=(\d{3})+$)/g, ',') : ''; }
   function day(d) { return d ? new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
-  function toConfirm() { return state.registrations.filter(function (r) { return r.status === 'reported' || r.status === 'review'; }).length; }
+  var GROUP = { confirm: ['reported', 'review'], owing: ['unpaid', 'pending', 'failed'], paid: ['paid'] };
+  function inGroup(g) { return function (r) { return !g || GROUP[g].indexOf(r.status) >= 0; }; }
+  function count(g) { return state.registrations.filter(inGroup(g)).length; }
+  function studentsOf(c) { return state.registrations.filter(function (r) { return r.course_slug === c.slug && r.status !== 'cancelled'; }).length; }
+  function go(to, group, slug) { tab = to; pay = group || ''; course = slug || ''; history.replaceState(null, '', location.pathname + HASH[to]); render(); }
+  function route() {
+    var h = location.hash.slice(1), one = /^ZC\d+$/.test(h) && state.registrations.filter(function (r) { return r.ticket === h; })[0];
+    tab = h === 'archive' ? 'archive' : h === 'students' || h === 'registrations' || h === 'to-confirm' || /^ZC/.test(h) ? 'regs' : 'courses';
+    pay = h === 'to-confirm' ? 'confirm' : ''; course = ''; render(); $('side').classList.remove('open');
+    if (one) reg(one); else { Z.close(); if (/^ZC/.test(h)) Z.toast('There is no course enrolment for #' + h); }
+  }
+  window.addEventListener('hashchange', function () { if (state) load(true); });
 
-  function load() { return Z.api(URL_).then(function (r) { if (!r.ok) { $('table').textContent = ''; var e = el('div', 'empty'); e.appendChild(el('b', null, 'Something went wrong')); e.appendChild(document.createTextNode(r.error)); $('table').appendChild(e); return; } state = r; render(); }); }
+  function load(moved) { return Z.api(URL_).then(function (r) { if (!r.ok) { $('table').textContent = ''; var e = el('div', 'empty'); e.appendChild(el('b', null, 'Something went wrong')); e.appendChild(document.createTextNode(r.error)); $('table').appendChild(e); return; } var first = !state; state = r; if (first || moved) route(); else render(); if (window.zcBell) window.zcBell(); }); }
 
   function render() {
     var t = $('tabs'); t.textContent = '';
-    [['courses', 'Courses'], ['archive', 'Archived' + (archived().length ? ' (' + archived().length + ')' : '')], ['regs', 'Registrations' + (toConfirm() ? ' (' + toConfirm() + ' to confirm)' : '')]].forEach(function (x) {
-      var b = Z.button('tab' + (tab === x[0] ? ' on' : ''), x[1], function () { tab = x[0]; render(); }); b.setAttribute('aria-pressed', tab === x[0]); t.appendChild(b);
+    [['courses', 'Courses'], ['regs', 'Students' + (state.registrations.length ? ' (' + state.registrations.length + ')' : '')], ['archive', 'Archived courses' + (archived().length ? ' (' + archived().length + ')' : '')]].forEach(function (x) {
+      var b = Z.button('tab' + (tab === x[0] ? ' on' : ''), x[1], function () { go(x[0]); }); b.setAttribute('aria-pressed', tab === x[0]); t.appendChild(b);
     });
+    var st = tab === 'regs';
+    $('title').textContent = st ? 'Students' : 'Courses'; $('subtitle').textContent = st ? 'Who enrolled, in which course, and who paid' : 'What the Academy offers';
+    [['navStudents', st], ['navCourses', !st]].forEach(function (x) { $(x[0]).classList.toggle('on', x[1]); if (x[1]) $(x[0]).setAttribute('aria-current', 'page'); else $(x[0]).removeAttribute('aria-current'); });
+    $('addBtn').hidden = st; cards(st);
     var n = $('payNotice'); n.textContent = ''; n.hidden = (state.online && !state.test) || state.direct > 0;
     if (!n.hidden) { n.appendChild(document.createTextNode('Customers can register, but they have no way to pay yet. Set one up under ')); var a = el('a', null, 'Payment methods'); a.href = '/admin/payments/'; n.appendChild(a); n.appendChild(document.createTextNode('.')); }
     $('table').textContent = ''; if (tab === 'regs') regs(); else courses();
   }
+  function cards(on) {
+    var box = $('kpis'), by = $('byCourse'); box.textContent = by.textContent = ''; box.hidden = by.hidden = !on || !state.registrations.length; if (box.hidden) return;
+    var got = state.registrations.reduce(function (n, r) { return n + (r.status === 'paid' && !r.test ? r.amount || 0 : 0); }, 0);
+    [['', 'All students', 'Everyone who enrolled'], ['confirm', 'To confirm', count('confirm') ? 'They say they paid. Check it' : 'Nothing to check'], ['owing', 'Not paid yet', 'Enrolled, no payment so far'], ['paid', 'Paid', got ? money(got) + ' received' : 'No payments yet']].forEach(function (k) {
+      var b = Z.button('kpi' + (pay === k[0] ? ' active' : ''), null, function () { pay = k[0]; render(); }); b.setAttribute('aria-pressed', pay === k[0]);
+      b.appendChild(el('div', 'lab', k[1])); b.appendChild(el('div', 'num', String(count(k[0])))); b.appendChild(el('div', 'hint', k[2])); box.appendChild(b);
+    });
+    var names = {}; state.registrations.forEach(function (r) { names[r.course_slug] = names[r.course_slug] || r.course_name; }); if (course && !names[course]) course = '';
+    [['', 'All courses']].concat(Object.keys(names).map(function (k) { return [k, names[k]]; })).forEach(function (x) { var o = el('option', null, x[1]); o.value = x[0]; by.appendChild(o); });
+    by.value = course;
+  }
+  $('byCourse').addEventListener('change', function () { course = $('byCourse').value; render(); });
   function head(cls, names) { var h = el('div', 'row head ' + cls); names.forEach(function (x) { h.appendChild(el('span', null, x)); }); var l = el('div', 'line'); l.appendChild(h); $('table').appendChild(l); }
   function row(cls, cells, go) { var r = Z.button('row ' + cls, null, go); cells.forEach(function (c) { r.appendChild(c); }); var l = el('div', 'line'); l.appendChild(r); $('table').appendChild(l); }
   function empty(title, text) { var e = el('div', 'empty'); e.appendChild(el('b', null, title)); e.appendChild(document.createTextNode(text)); $('table').appendChild(e); }
@@ -27,17 +56,21 @@
     var old = tab === 'archive', list = old ? archived() : state.courses.filter(function (c) { return c.status !== 'hidden'; });
     $('hint').textContent = old ? 'Archived courses are not on the website. Open one to restore or delete it.' : 'Changes appear on the website within a minute.';
     if (!list.length) { empty(old ? 'Nothing archived' : 'No courses', old ? 'Courses you archive will appear here.' : 'Add a course, or restore one under Archived.'); return; }
-    head('course-row', ['Course', 'Fee', 'Starts', 'Duration', 'Status']);
+    head('course-row', ['Course', 'Fee', 'Starts', 'Duration', 'Students', 'Status']);
     list.forEach(function (c) {
-      row('course-row', [two(c.name, c.short), el('span', 'cell strong wide', money(c.price) || 'Not set'), el('span', 'cell muted wide', day(c.start_date) || 'Not set'), el('span', 'cell muted wide', c.duration || 'Not set'), el('span', 'badge s-' + c.status, COURSE[c.status])], function () { edit(c); });
+      row('course-row', [two(c.name, c.short), el('span', 'cell strong wide', money(c.price) || 'Not set'), el('span', 'cell muted wide', day(c.start_date) || 'Not set'), el('span', 'cell muted wide', c.duration || 'Not set'), el('span', 'cell strong wide', String(studentsOf(c))), el('span', 'badge s-' + c.status, COURSE[c.status])], function () { edit(c); });
     });
   }
   function regs() {
     $('hint').textContent = '';
-    if (!state.registrations.length) { empty('No registrations yet', 'People who register on a course page will appear here.'); return; }
-    head('reg-row', ['Person', 'Course', 'Fee', 'Date', 'Payment']);
-    state.registrations.forEach(function (r) {
-      row('reg-row', [two(r.name, r.email), el('span', 'cell wide', r.course_name), el('span', 'cell strong wide', money(r.amount) || 'No fee set'), el('span', 'cell muted wide', day(r.created_at)), el('span', 'badge s-' + r.status, REG[r.status] + (r.test ? ' (test)' : ''))], function () { reg(r); });
+    if (!state.registrations.length) { empty('No students yet', 'People who register on a course page will appear here.'); return; }
+    var list = state.registrations.filter(inGroup(pay)).filter(function (r) { return !course || r.course_slug === course; });
+    if (!list.length) { empty('No students here', 'Choose All students or another course to see more.'); return; }
+    $('hint').textContent = 'Open a student to see the details or confirm a payment.';
+    head('reg-row', ['Student', 'Course', 'Fee', 'Enrolled', 'Payment']);
+    list.forEach(function (r) {
+      var who = two(r.name, '#' + r.ticket + ' · ' + r.email); who.appendChild(el('span', 'narrow', r.course_name + ' · ' + (money(r.amount) || 'No fee set')));
+      row('reg-row', [who, el('span', 'cell wide', r.course_name), el('span', 'cell strong wide', money(r.amount) || 'No fee set'), el('span', 'cell muted wide', day(r.created_at)), el('span', 'badge s-' + r.status, REG[r.status] + (r.test ? ' (test)' : ''))], function () { reg(r); });
     });
   }
 
@@ -82,10 +115,11 @@
         var end = el('div', 'd-end'), off = c.status === 'hidden';
         var act = function (method, body, said) { Z.api(URL_, method, body).then(function (r) { if (!r.ok) return Z.toast(r.error); Z.close(); Z.toast(said); load(); }); };
         if (!off) { var v = el('a', 'btn ghost sm', 'View page'); v.href = '/academy/courses/' + c.slug + '/'; v.target = '_blank'; v.rel = 'noopener'; end.appendChild(v); }
+        var sn = studentsOf(c); if (sn) end.appendChild(Z.button('btn ghost sm', 'See students (' + sn + ')', function () { Z.close(); go('regs', '', c.slug); }));
         end.appendChild(Z.button('btn ghost sm', off ? 'Restore' : 'Archive', function () { act('PATCH', { course: c.slug, archived: !off }, off ? 'Restored. People can register again' : 'Archived'); }));
         end.appendChild(Z.button('btn ghost sm del', 'Delete', function () {
           var n = state.registrations.filter(function (r) { return r.course_slug === c.slug; }).length;
-          Z.ask('Delete ' + c.name + '?', 'It is removed from the website and from this list. This cannot be undone. ' + (n ? (n === 1 ? 'Its 1 registration stays' : 'Its ' + n + ' registrations stay') + ' under Registrations, with the payments. ' : '') + (off ? '' : 'Archive it instead if you may need it later.'), 'Delete', function () { act('DELETE', { slug: c.slug }, 'Deleted'); });
+          Z.ask('Delete ' + c.name + '?', 'It is removed from the website and from this list. This cannot be undone. ' + (n ? (n === 1 ? 'Its 1 student stays' : 'Its ' + n + ' students stay') + ' under Students, with the payments. ' : '') + (off ? '' : 'Archive it instead if you may need it later.'), 'Delete', function () { act('DELETE', { slug: c.slug }, 'Deleted'); });
         }));
         b.appendChild(end);
       }

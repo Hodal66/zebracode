@@ -226,9 +226,9 @@ def _tell_team(row, title, lines):
     member = team().get(ticket.get("assigned_to") or "")
     if member:
         _send("payment alert", member, f"{title}: ticket #{tid}",
-              [f"Hello {ticket['assigned_to']},", "\n".join(lines), f"Open the dashboard: {ADMIN_URL}academy/"], reply_to=row["email"])
+              [f"Hello {ticket['assigned_to']},", "\n".join(lines), f"Open the dashboard: {ADMIN_URL}academy/#{tid}"], reply_to=row["email"])
     telegram.send("\n".join([f"{title}: ticket #{tid}", f"Customer: {_one_line(row['name'])}",
-                             f"Course: {_one_line(row['course_name'])}", f"Amount: {_money(row['amount'])}", "", f"{ADMIN_URL}academy/"]))
+                             f"Course: {_one_line(row['course_name'])}", f"Amount: {_money(row['amount'])}", "", f"{ADMIN_URL}academy/#{tid}"]))
 
 
 def announce_paid(row, by_hand=False):

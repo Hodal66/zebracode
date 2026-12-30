@@ -171,6 +171,15 @@ def everyone():
     return db._query("SELECT * FROM subscribers ORDER BY created_at DESC, id DESC")
 
 
+def newest(limit=20):
+    """The latest confirmed subscribers."""
+    init()
+    if db.use_memory():
+        rows = [dict(r) for r in _memory if r["status"] == "confirmed"]
+        return sorted(rows, key=lambda r: r["confirmed_at"], reverse=True)[:limit]
+    return db._query("SELECT * FROM subscribers WHERE status = 'confirmed' ORDER BY confirmed_at DESC LIMIT %s", (limit,))
+
+
 def delete(subscriber_id):
     """Delete for good. Returns False if there is no such subscriber."""
     init()

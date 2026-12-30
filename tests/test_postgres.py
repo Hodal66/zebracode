@@ -75,6 +75,7 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual(subs.request("a@b.co", "en", "/", "h2")["status"], "pending")  # may come back
         self.assertIsNone(subs.confirm(token)["unsubscribed_at"])
         subs.request("old@b.co", "en", "/", "h3")
+        self.assertTrue(all(r["status"] == "confirmed" for r in subs.newest()))
         self.db._query("UPDATE subscribers SET requested_at = now() - interval '31 days'", fetch="none")
         self.assertEqual([r["email"] for r in subs.everyone()], ["a@b.co"])  # only the unconfirmed one is purged
         self.assertTrue(subs.delete(1))
@@ -131,6 +132,10 @@ class PostgresTests(unittest.TestCase):
         reg = store.add_registration({"tx_ref": "ZCA-1", "inquiry_id": 1, "course_slug": "apps", "course_name": "Apps", "name": "Ada",
                                       "email": "a@b.co", "phone": "", "amount": 90000, "status": "pending", "test": False, "lang": "en"})
         self.assertIsNone(store.set_status(reg["id"], "paid", only_from=("review",)))
+        self.assertEqual(store.to_confirm(), [])
+        store.set_status(reg["id"], "reported")
+        self.assertIsNotNone(store.to_confirm()[0]["reported_at"])
+        store.set_status(reg["id"], "pending")
         paid = store.set_status(reg["id"], "paid", "card", "7", only_from=("pending",))
         self.assertEqual((paid["status"], paid["method"], paid["flw_id"], bool(paid["paid_at"])), ("paid", "card", "7", True))
         self.assertIsNone(store.set_status(reg["id"], "paid"))

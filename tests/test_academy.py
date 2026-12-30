@@ -223,7 +223,8 @@ class DirectPaymentTests(Base):
         return self.get("/api/academy?do=payment&ref=" + ref).json_body()
 
     def test_report_and_confirm(self):
-        ref = self.register().json_body()["ref"]
+        said = self.register().json_body()
+        ref, ticket = said["ref"], said["ticket"]
         self.assertEqual([m[0] for m in self.mail], ["how to pay"])
         self.assertIn("123456", self.mail[0][2])
         shown = self.view(ref)
@@ -235,9 +236,18 @@ class DirectPaymentTests(Base):
         self.assertEqual(self.do("report", {"ref": "ZCA-x", "method": mid, "proof": "TX1"}).status, 404)
         self.assertEqual(self.do("report", {"ref": ref, "method": mid, "proof": "TX1"}).json_body()["status"], "reported")
         self.assertEqual((self.last()["report"], self.last()["method"], self.payment_alerts()), ("TX1", "MTN MoMo", 1))
+        self.assertIn("/admin/academy/#" + ticket, [x for x in self.alerts if "to confirm" in x][0])
+        bell = lambda: self.get("/api/admin/inquiries?view=notices", self.cookie, admin.inquiries).json_body()
+        waiting = lambda: bell()["to_confirm"]
+        self.assertEqual([(n["kind"], n["todo"], n["href"]) for n in bell()["items"]],
+                         [("payment", True, "/admin/academy/#" + ticket), ("student", False, "/admin/academy/#" + ticket)])
+        with mock.patch.object(academy_store, "to_confirm", side_effect=RuntimeError):  # one source never breaks the bell
+            self.assertEqual(bell(), {"ok": True, "items": [], "to_confirm": 0})
+        self.assertEqual(self.get("/api/admin/inquiries?view=notices", fn=admin.inquiries).status, 401)
         reg = self.last()["id"]
         for _ in range(2):  # pressing twice must not send a second receipt
             self.assertEqual(self.admin({"registration": reg, "status": "paid"}, "PATCH").json_body()["registration"]["status"], "paid")
+        self.assertEqual(waiting(), 0)
         self.assertEqual([m[0] for m in self.mail], ["how to pay", "payment received"])
         self.assertEqual(self.view(ref)["direct"], [])
         self.do("report", {"ref": ref, "method": mid, "proof": "again"})
