@@ -127,6 +127,40 @@ class AdminTests(unittest.TestCase):
         self.assertEqual(post(admin.inquiries, {"id": item["id"], "status": "won"},
                               {**c, "origin": "https://evil.example"}, method="PATCH").status, 400)
 
+    def test_archive_restore_delete(self):
+        cookie = self.cookie()
+
+        def call(method, body=None, query="", **headers):
+            r = admin.inquiries(Request(method, "/" + query, {**JSON_H, **cookie, **headers},
+                                        json.dumps(body).encode() if body is not None else b""))
+            return r.status, r.json_body()
+
+        def names(query=""):
+            return [i["name"] for i in call("GET", query=query)[1]["items"]]
+
+        db.reset_memory()
+        post(inquiry.handle, VALID)
+        post(inquiry.handle, {**VALID, "name": "Bob"})
+        status, body = call("PATCH", {"id": 1, "archived": True, "notes": "kept"})
+        self.assertEqual((status, body["item"]["notes"], bool(body["item"]["archived_at"])), (200, "kept", True))
+        self.assertEqual((names(), names("?archived=1")), (["Bob"], ["Ada Lovelace"]))
+        listing = call("GET")[1]
+        self.assertEqual((listing["counts"], listing["archived"]), ({"new": 1}, 1))
+        csv = admin.export(Request("GET", "/", {"host": HOST, **cookie})).body.decode()
+        self.assertIn("Ada Lovelace", csv)  # the export still holds everything
+        self.assertEqual(call("PATCH", {"id": 1, "archived": "no"})[0], 422)
+        self.assertEqual(call("PATCH", {"id": 9, "archived": True})[0], 404)
+        self.assertIsNone(call("PATCH", {"id": 1, "archived": False})[1]["item"]["archived_at"])
+        self.assertEqual(names(), ["Bob", "Ada Lovelace"])
+
+        self.assertEqual(post(admin.inquiries, {"id": 1}, method="DELETE").status, 401)
+        self.assertEqual(call("DELETE", {"id": 1}, origin="https://evil.example")[0], 400)
+        self.assertEqual(call("DELETE", {})[0], 404)
+        self.assertEqual(len(names()), 2)
+        self.assertEqual(call("DELETE", {"id": 1})[0], 200)
+        self.assertEqual(call("DELETE", {"id": 1})[0], 404)
+        self.assertEqual(names(), ["Bob"])
+
     def test_tampered_and_expired_cookie(self):
         c = self.cookie()
         value = c["cookie"]

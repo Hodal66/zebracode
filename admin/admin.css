@@ -80,8 +80,11 @@
   .tab{ border:0; background:none; border-radius:7px; padding:7px 14px; font-size:.82rem; font-weight:700; color:var(--soft); } .tab:hover{ color:var(--head); } .tab.on{ background:var(--blue); color:#fff; }
   .toolbar select{ width:auto; padding:8px 12px; font-size:.84rem; }
   .table{ background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
-  .row{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 110px 110px 122px; gap:16px; align-items:center; padding:14px 20px; border:0; border-top:1px solid var(--line); background:none; width:100%; text-align:left; cursor:pointer; transition:background .12s; }
-  .row:first-child{ border-top:0; }
+  .line{ display:flex; align-items:center; border-top:1px solid var(--line); } .line:first-child{ border-top:0; background:var(--panel-2); }
+  .row-acts{ display:flex; justify-content:flex-end; gap:4px; flex:0 0 84px; padding-right:14px; }
+  .icon-btn{ display:grid; place-items:center; width:34px; height:34px; border:0; border-radius:8px; background:none; color:var(--soft); } .icon-btn:hover{ background:var(--blue-soft); color:var(--head); } .icon-btn svg{ width:18px; height:18px; } .icon-btn[disabled]{ opacity:.5; }
+  .del:hover,.icon-btn.del:hover{ color:var(--lost); }
+  .row{ flex:1; min-width:0; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 110px 110px 122px; gap:16px; align-items:center; padding:14px 20px; border:0; background:none; width:100%; text-align:left; cursor:pointer; transition:background .12s; }
   button.row:hover,button.row:focus-visible{ background:var(--panel-2); }
   .row.head{ cursor:default; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); font-weight:700; background:var(--panel-2); padding-block:11px; }
   .who{ display:flex; align-items:center; gap:12px; min-width:0; }
@@ -109,6 +112,10 @@
   .d-close{ margin-left:auto; background:none; border:0; color:var(--soft); font-size:1.7rem; line-height:1; padding:4px 8px; border-radius:8px; } .d-close:hover{ background:var(--blue-soft); color:var(--head); }
   .d-body{ padding:6px 26px 30px; }
   .d-actions{ display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 4px; }
+  .d-end{ display:flex; gap:8px; flex-wrap:wrap; margin-top:22px; padding-top:18px; border-top:1px solid var(--line); } .btn.ghost.del{ color:var(--lost); } .btn.ghost.del:hover{ border-color:var(--lost); }
+  .btn.danger{ background:#c93a3a; border-color:#c93a3a; }
+  .confirm{ width:min(420px,calc(100% - 32px)); background:var(--panel); color:var(--text); border:1px solid var(--line-2); border-radius:14px; padding:24px; box-shadow:var(--shadow); } .confirm::backdrop{ background:rgba(0,0,0,.55); }
+  .confirm h2{ font-size:1.15rem; } .confirm p{ margin:10px 0 20px; color:var(--soft); overflow-wrap:anywhere; } .confirm-btns{ display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
   .pills{ display:flex; gap:6px; flex-wrap:wrap; }
   .pill{ border:1.5px solid var(--line-2); background:none; border-radius:20px; padding:6px 14px; font-size:.78rem; font-weight:700; color:var(--soft); transition:all .15s; } .pill:hover{ border-color:var(--blue); color:var(--head); } .pill.on{ background:var(--blue); border-color:var(--blue); color:#fff; }
   .dl{ display:grid; grid-template-columns:120px 1fr; gap:10px 14px; margin:8px 0 4px; font-size:.9rem; } .dl dt{ color:var(--soft); } .dl dd{ margin:0; overflow-wrap:anywhere; }

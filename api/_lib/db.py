@@ -42,6 +42,7 @@ SCHEMA = [
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS budget TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS page TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS assigned_to TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ",
     "CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries (created_at DESC)",
 ]
 
@@ -133,14 +134,15 @@ def insert_inquiry(d):
         with _lock:
             _mem_id += 1
             row = {"id": _mem_id, "created_at": datetime.now(timezone.utc), "status": "new", "notes": "", "assigned_to": "",
-                   **values}
+                   "archived_at": None, **values}
             _memory.insert(0, row)
         return dict(row)
     sql = f"INSERT INTO inquiries ({','.join(COLS)}) VALUES ({','.join(['%s'] * len(COLS))}) RETURNING *"
     return _query(sql, tuple(values[c] for c in COLS), fetch="one")
 
 
-def list_inquiries(status="", q="", limit=200):
+def list_inquiries(status="", q="", limit=200, archived=False):
+    """Newest first. archived=False is the inbox, True only the archive, None both."""
     init()
     try:
         limit = int(limit)
@@ -153,9 +155,12 @@ def list_inquiries(status="", q="", limit=200):
         fields = ("name", "email", "company", "message", "service", "project_type")
         out = [dict(r) for r in _memory
                if (not status or r["status"] == status)
+               and (archived is None or bool(r["archived_at"]) == archived)
                and (not needle or r["id"] == ticket or needle in " ".join(str(r.get(f) or "") for f in fields).lower())]
         return out[:limit]
     where, params = [], []
+    if archived is not None:
+        where.append("archived_at IS NOT NULL" if archived else "archived_at IS NULL")
     if status:
         where.append("status = %s")
         params.append(status)
@@ -170,13 +175,24 @@ def list_inquiries(status="", q="", limit=200):
 
 
 def status_counts():
+    """Per status, for the inbox only. See archived_count for the rest."""
     init()
     if use_memory():
         out = {}
         for r in _memory:
+            if r["archived_at"]:
+                continue
             out[r["status"]] = out.get(r["status"], 0) + 1
         return out
-    return {r["status"]: r["n"] for r in _query("SELECT status, count(*)::int AS n FROM inquiries GROUP BY status")}
+    return {r["status"]: r["n"] for r in _query("SELECT status, count(*)::int AS n FROM inquiries "
+                                                "WHERE archived_at IS NULL GROUP BY status")}
+
+
+def archived_count():
+    init()
+    if use_memory():
+        return sum(1 for r in _memory if r["archived_at"])
+    return _query("SELECT count(*)::int AS n FROM inquiries WHERE archived_at IS NOT NULL", fetch="one")["n"]
 
 
 def update_inquiry(inquiry_id, status=None, notes=None):
@@ -193,6 +209,32 @@ def update_inquiry(inquiry_id, status=None, notes=None):
             return dict(row)
     return _query("UPDATE inquiries SET status = COALESCE(%s, status), notes = COALESCE(%s, notes) WHERE id = %s RETURNING *",
                   (status, notes, inquiry_id), fetch="one")
+
+
+def archive_inquiry(inquiry_id, archived):
+    """Move to the archive, or back to the inbox. Returns the row, or None if there is no such inquiry."""
+    init()
+    if use_memory():
+        with _lock:
+            row = next((r for r in _memory if r["id"] == inquiry_id), None)
+            if row is None:
+                return None
+            row["archived_at"] = (row["archived_at"] or datetime.now(timezone.utc)) if archived else None
+            return dict(row)
+    value = "COALESCE(archived_at, now())" if archived else "NULL"
+    return _query(f"UPDATE inquiries SET archived_at = {value} WHERE id = %s RETURNING *", (inquiry_id,), fetch="one")
+
+
+def delete_inquiry(inquiry_id):
+    """Delete for good. Returns False if there is no such inquiry."""
+    init()
+    if use_memory():
+        with _lock:
+            row = next((r for r in _memory if r["id"] == inquiry_id), None)
+            if row is not None:
+                _memory.remove(row)
+            return row is not None
+    return _query("DELETE FROM inquiries WHERE id = %s RETURNING id", (inquiry_id,), fetch="one") is not None
 
 
 def assign_inquiry(inquiry_id, name):

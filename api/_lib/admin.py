@@ -1,4 +1,4 @@
-"""Admin endpoints: login, logout, list/update inquiries, CSV export."""
+"""Admin endpoints: login, logout, list/update/archive/delete inquiries, CSV export."""
 import csv
 import io
 import re
@@ -13,7 +13,7 @@ from .tickets import team, ticket_id
 FORMULA_RE = re.compile(r"^[=+\-@\t\r]")
 EXPORT_COLS = ["ticket", "id", "created_at", "status", "assigned_to", "source", "name", "email", "phone", "company", "country", "service",
                "project_type", "complexity", "timeline", "budget", "page", "estimate_low", "estimate_high",
-               "message", "notes"]
+               "message", "notes", "archived_at"]
 
 
 def public(row):
@@ -55,6 +55,20 @@ def logout(req):
     return json_response(200, {"ok": True}, [("Set-Cookie", auth.clear_session_cookie())])
 
 
+def _body_with_id(req):
+    """(body, inquiry id or 0) of a JSON write from our own pages, or (None, 0) if it is not one."""
+    if not auth.same_origin_json(req):
+        return None, 0
+    try:
+        body = req.json()
+    except ValueError:
+        body = {}
+    try:
+        return body, int(body.get("id"))
+    except (TypeError, ValueError):
+        return body, 0
+
+
 def inquiries(req):
     ok, err = _authed(req)
     if not ok:
@@ -64,20 +78,13 @@ def inquiries(req):
             status = req.query.get("status", "")
             status = status if status in db.STATUSES else ""
             q = req.query.get("q", "")[:100]
-            items = db.list_inquiries(status=status, q=q)
+            items = db.list_inquiries(status=status, q=q, archived=req.query.get("archived") == "1")
             return json_response(200, {"ok": True, "items": [public(r) for r in items], "counts": db.status_counts(),
-                                       "team": list(team())})
+                                       "archived": db.archived_count(), "team": list(team())})
         if req.method == "PATCH":
-            if not auth.same_origin_json(req):
+            body, inquiry_id = _body_with_id(req)
+            if body is None:
                 return json_response(400, {"ok": False, "error": "Bad request"})
-            try:
-                body = req.json()
-            except ValueError:
-                body = {}
-            try:
-                inquiry_id = int(body.get("id"))
-            except (TypeError, ValueError):
-                inquiry_id = 0
             patch = {}
             if body.get("status") is not None:
                 if body["status"] not in db.STATUSES:
@@ -88,11 +95,16 @@ def inquiries(req):
             assignee = body.get("assigned_to")
             if assignee is not None and assignee not in ["", *team()]:
                 return json_response(422, {"ok": False, "error": "Unknown team member"})
-            if not inquiry_id or (not patch and assignee is None):
+            archived = body.get("archived")
+            if archived is not None and not isinstance(archived, bool):
+                return json_response(422, {"ok": False, "error": "Invalid archived value"})
+            if not inquiry_id or (not patch and assignee is None and archived is None):
                 return json_response(422, {"ok": False, "error": "Nothing to update"})
             row = db.update_inquiry(inquiry_id, **patch)
             if not row:
                 return json_response(404, {"ok": False, "error": "Not found"})
+            if archived is not None:
+                row = db.archive_inquiry(inquiry_id, archived) or row
             emails = None
             changed = db.assign_inquiry(inquiry_id, assignee) if assignee is not None else None
             if changed:
@@ -100,7 +112,14 @@ def inquiries(req):
                 if assignee and row["status"] != "spam":  # never write to a spammer
                     emails = ticket_reassigned(row)
             return json_response(200, {"ok": True, "item": public(row), "emails": emails})
-        return json_response(405, {"ok": False}, [("Allow", "GET, PATCH")])
+        if req.method == "DELETE":
+            body, inquiry_id = _body_with_id(req)
+            if body is None:
+                return json_response(400, {"ok": False, "error": "Bad request"})
+            if not inquiry_id or not db.delete_inquiry(inquiry_id):
+                return json_response(404, {"ok": False, "error": "Not found"})
+            return json_response(200, {"ok": True})
+        return json_response(405, {"ok": False}, [("Allow", "GET, PATCH, DELETE")])
     except Exception as exc:  # noqa: BLE001
         print("admin inquiries failed:", type(exc).__name__, exc)
         return json_response(500, {"ok": False, "error": "Database error. Is Neon connected?"})
@@ -121,7 +140,7 @@ def export(req):
     if not ok:
         return err
     try:
-        rows = db.list_inquiries(limit=1000)
+        rows = db.list_inquiries(limit=1000, archived=None)
         lines = [",".join(EXPORT_COLS)] + [",".join(_cell(r.get(c)) for c in EXPORT_COLS) for r in map(public, rows)]
         text = "\ufeff" + "\r\n".join(lines)
         name = f'attachment; filename="zebracode-inquiries-{date.today().isoformat()}.csv"'
