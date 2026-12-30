@@ -229,7 +229,6 @@ def cta_band(title, text, primary, secondary=None, wa_msg=None):
 BUDGETS = ['Not sure yet', 'Under $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000 or more']
 TIMELINES = ['As soon as possible', 'Within 1 month', '1 – 3 months', 'Flexible']
 SERVICE_OPTIONS = [s['name'] for s in SERVICES] + (['SwiftMarket'] if LAUNCHED['swiftmarket'] else []) + ['New project (not sure which service)', 'Something else']
-COURSE_OPTIONS = [c['name'] for c in COURSES]
 
 
 def inquiry_form(id, source, options, selected='', select_label='Service required', msg_label='Project description',
@@ -269,17 +268,23 @@ def inquiry_form(id, source, options, selected='', select_label='Service require
          'msg_label': msg_label, 'ph': esc(msg_placeholder), 'extra': extra, 'submit': submit, 'note': note_html}
 
 
-def course_form(k):
-    """Registration for one course. Posts to /api/academy; academy.js shows the ways to pay once it knows the fee."""
+def course_form(k=None):
+    """Registration for one course, or for the one people choose when k is left out. Posts to /api/academy; academy.js shows the ways to pay once it knows the fee.
+    Someone who is not sure which course to choose sends a question instead, to /api/inquiries."""
+    choose = '' if k else (
+        '    <div class="field"><label for="cf-course">Course</label><select id="cf-course" name="course" required aria-describedby="cf-course-e cf-course-n"><option value="">Choose a course…</option>'
+        + ''.join('<option value="%s">%s</option>' % (esc(c['slug']), esc(c['name'])) for c in COURSES)
+        + '<option value="help">I am not sure yet, help me choose</option></select><span class="err" id="cf-course-e" role="alert"></span><p class="course-facts" id="cf-course-n" data-course-note role="status"></p></div>\n')
     return (
         '<form class="form" id="courseForm" data-clarity-mask="true" data-course-form="%(slug)s" novalidate>\n'
         '    <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>\n'
+        '%(choose)s'
         '    <div class="row2">\n'
         '      <div class="field"><label for="cf-name">Full name</label><input id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-e"><span class="err" id="cf-name-e" role="alert"></span></div>\n'
         '      <div class="field"><label for="cf-email">Email address</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="cf-email-e"><span class="err" id="cf-email-e" role="alert"></span></div>\n'
         '    </div>\n'
         '    <div class="field"><label for="cf-phone">Phone / WhatsApp <em>(optional)</em></label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+250 …"></div>\n'
-        '    <div class="field"><label for="cf-message">Your message or questions <em>(optional)</em></label><textarea id="cf-message" name="message" rows="4" maxlength="3000" placeholder="Tell us about your background and any questions…"></textarea></div>\n'
+        '    <div class="field"><label for="cf-message">Your message or questions <em>(optional)</em></label><textarea id="cf-message" name="message" rows="4" maxlength="3000" placeholder="Tell us about your background and any questions…" aria-describedby="cf-message-e"></textarea><span class="err" id="cf-message-e" role="alert"></span></div>\n'
         '    <fieldset class="pay-opts" data-pay hidden><legend>Payment</legend>\n'
         '      <label class="pay-opt"><input type="radio" name="pay" value="online" checked><span><b data-pay-label>Pay now</b><small>You pay on Flutterwave’s secure page. We never see your card or MoMo details.</small></span></label>\n'
         '      <label class="pay-opt"><input type="radio" name="pay" value="later"><span><b data-later-label>Pay later</b><small data-later-note>Register now and we will contact you about payment.</small></span></label>\n'
@@ -288,7 +293,7 @@ def course_form(k):
         '    <p class="form-note">We reply %(reply)s. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
         '    <div class="status" role="status" aria-live="polite"></div>\n'
         '  </form>'
-    ) % {'slug': esc(k['slug']), 'reply': SITE['reply']}
+    ) % {'slug': esc(k['slug']) if k else '', 'choose': choose, 'reply': SITE['reply']}
 
 
 def booking_form(id='callForm'):

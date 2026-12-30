@@ -38,13 +38,18 @@
     return card;
   }
 
-  var form = $('[data-course-form]');
+  var form = $('[data-course-form]'), pick = form && form.elements.course; // pick: the Academy page, where people choose the course in the form
   var q = new URLSearchParams(location.search);
+  function chosen() { return pick ? pick.value : form.getAttribute('data-course-form'); }
+  function asking() { return chosen() === 'help'; }
   function showCourse(c, ways, direct) {
     if (c.price) $('[data-cf=price]').textContent = money(c.price);
     if (upcoming(c.start_date)) $('[data-cf=start_date]').textContent = day(c.start_date);
     ['duration', 'schedule', 'format'].forEach(function (k) { if (c[k]) $('[data-cf=' + k + ']').textContent = T(c[k]); });
     if (c.status !== 'open') { closeForm(); return; }
+    showPay(c, ways, direct);
+  }
+  function showPay(c, ways, direct) {
     if (c.price && ways.length) {
       var v = { amount: money(c.price) };
       $('[data-pay-label]', form).textContent = ways.length === 2 ? T('Pay {amount} now with MoMo or card', v) : ways[0] === 'momo' ? T('Pay {amount} now with MoMo', v) : T('Pay {amount} now by card', v);
@@ -52,13 +57,24 @@
         $('[data-later-label]', form).textContent = T('Pay directly: {ways}', { ways: direct.join(', ') });
         $('[data-later-note]', form).textContent = T('Register, then pay to our account and tell us. We confirm it when it arrives.');
       }
-      $('[data-pay]', form).hidden = false; label();
-      $$('input[name=pay]', form).forEach(function (r) { r.addEventListener('change', label); });
+      $('[data-pay]', form).hidden = false;
     }
+    label();
+  }
+  function choose(by, ways, direct) {
+    var c = by[chosen()], shut = !!c && c.status !== 'open';
+    $('[data-pay]', form).hidden = true;
+    $('[data-course-note]', form).textContent = c ? facts(c) : '';
+    $('button[type=submit]', form).disabled = shut;
+    if (c && !shut) showPay(c, ways, direct); else label();
+    if (shut) say(T('Registration for this course is closed right now.'), 'bad');
   }
   function closeForm() { $$('input,textarea,button', form).forEach(function (x) { x.disabled = true; }); say(T('Registration for this course is closed right now.'), 'bad'); }
   function online() { return !$('[data-pay]', form).hidden && form.elements.pay.value === 'online'; }
-  function label() { $('button[type=submit]', form).textContent = online() ? T('Continue to payment') : T('Register'); }
+  function label() {
+    $('button[type=submit]', form).textContent = asking() ? T('Send question') : online() ? T('Continue to payment') : T('Register');
+    if (pick) $('label[for=cf-message] em', form).hidden = asking();
+  }
   function say(text, cls) { var s = $('.status', form); s.textContent = text; s.className = 'status' + (cls ? ' ' + cls : ''); }
 
   fetch('/api/academy').then(json).then(function (r) {
@@ -68,20 +84,26 @@
       var slug = card.getAttribute('data-course');
       if (by[slug]) { addFacts(card, by[slug]); addPicture(card, by[slug]); } else if (r.data.hidden.indexOf(slug) > -1) card.hidden = true;
     });
-    var grid = $('[data-courses]'), sel = $('#acForm-service');
+    var grid = $('[data-courses]');
     r.data.courses.forEach(function (c) {
       if (!c.custom) return;
       if (grid) { var card = newCard($('.svc-card', grid), c); $$('.course-facts', card).forEach(function (x) { x.remove(); }); card.hidden = false; addFacts(card, c); addPicture(card, c); grid.appendChild(card); }
-      if (sel) { var o = document.createElement('option'); o.value = o.textContent = c.name; sel.appendChild(o); }
+      if (pick) { var o = document.createElement('option'); o.value = c.slug; o.textContent = c.name; pick.insertBefore(o, pick.lastElementChild); }
     });
-    if (sel) r.data.hidden.forEach(function (slug) {
-      var h = $('.svc-card[data-course="' + slug + '"] h3'); if (!h) return;
-      $$('option', sel).forEach(function (o) { if (o.textContent === h.textContent) o.remove(); });
-    });
-    if (form) { var c = by[form.getAttribute('data-course-form')]; if (c) showCourse(c, r.data.pay, r.data.direct); else if (r.data.hidden.indexOf(form.getAttribute('data-course-form')) > -1 && !q.get('tx_ref')) location.replace(base + '/academy/courses/'); else closeForm(); }
+    if (pick) {
+      $$('option', pick).forEach(function (o) { if (r.data.hidden.indexOf(o.value) > -1) o.remove(); });
+      var pay = function () { choose(by, r.data.pay, r.data.direct); };
+      pick.addEventListener('change', pay); wanted(); pay();
+    } else if (form) { var c = by[form.getAttribute('data-course-form')]; if (c) showCourse(c, r.data.pay, r.data.direct); else if (r.data.hidden.indexOf(form.getAttribute('data-course-form')) > -1 && !q.get('tx_ref')) location.replace(base + '/academy/courses/'); else closeForm(); }
   }).catch(function () {});
 
   if (!form) return;
+  $$('input[name=pay]', form).forEach(function (r) { r.addEventListener('change', label); });
+  function wanted() { // ?course= in the address chooses one
+    if (!q.get('course') || pick.value) return;
+    pick.value = q.get('course'); if (pick.selectedIndex < 0) pick.value = '';
+  }
+  if (pick) { wanted(); label(); pick.addEventListener('change', function () { ['course', 'message'].forEach(function (k) { setErr(k, ''); }); say(''); label(); }); }
 
   // ---- where a payment stands. ?tx_ref= is in the address after Flutterwave, and in the "how to pay" email.
   // Our server is asked what really happened; the rest of the address is never trusted.
@@ -164,17 +186,21 @@
     var f = form.elements, name = f.name.value.trim(), email = f.email.value.trim(), btn = $('button[type=submit]', form);
     var nE = name ? '' : T('Please enter your full name.');
     var eE = !email ? T('Please enter your email address.') : (EMAIL_RE.test(email) ? '' : T('Please enter a valid email address.'));
-    setErr('name', nE); setErr('email', eE);
-    if (nE || eE) { say(T('Please fix the highlighted fields.'), 'bad'); (nE ? f.name : f.email).focus(); return; }
+    var help = asking(), cE = chosen() ? '' : T('Please choose a course.'), mE = help && f.message.value.trim().length < 10 ? T('Please add a few details (at least 10 characters).') : '';
+    if (pick) setErr('course', cE);
+    setErr('name', nE); setErr('email', eE); setErr('message', mE);
+    if (cE || nE || eE || mE) { say(T('Please fix the highlighted fields.'), 'bad'); (cE ? pick : nE ? f.name : eE ? f.email : f.message).focus(); return; }
     busy = true; btn.disabled = true; btn.textContent = T('Sending…'); say('');
     function done(text, cls) { busy = false; btn.disabled = false; label(); say(text, cls); }
-    fetch('/api/academy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-      course: form.getAttribute('data-course-form'), name: name, email: email, phone: f.phone.value.trim(), message: f.message.value.trim(),
+    fetch(help ? '/api/inquiries' : '/api/academy', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(help ? {
+      source: 'academy', name: name, email: email, phone: f.phone.value.trim(), message: f.message.value.trim(), service: '', page: location.pathname, website: f.website.value } : {
+      course: chosen(), name: name, email: email, phone: f.phone.value.trim(), message: f.message.value.trim(),
       pay: online() ? 'online' : 'later', lang: lang, website: f.website.value }) }).then(json).then(function (r) {
       var d = r.data;
       if (d.ok) {
         if (d.pay_url) { say(T('Taking you to the payment page…'), 'ok'); location.assign(d.pay_url); return; }
-        form.reset();
+        form.reset(); if (pick) pick.dispatchEvent(new Event('change'));
+        if (help) { done(T('Thank you, {name}. We received your request and will reply to {email} within one business day.', { name: name.split(' ')[0], email: email }) + (d.ticket ? ' ' + T('Your ticket ID is {ticket}.', { ticket: '#' + d.ticket }) : ''), 'ok'); return; }
         if (d.ref) { // pay directly: show the accounts, and keep them after a reload
           try { history.replaceState(null, '', location.pathname + '?tx_ref=' + d.ref); } catch (x) {}
           done(''); showPayment(d.ref, true); return;
