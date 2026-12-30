@@ -61,6 +61,7 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | `/api/inquiries` | POST | public contact / quote / academy forms (validation, honeypot, 5 per 10 min per IP) |
 | `/api/newsletter` | POST, GET | newsletter signup; also the confirm and unsubscribe links in emails |
 | `/api/calls` | GET | free times for the "Book a free call" calendar; the booking itself posts to `/api/inquiries` |
+| `/api/plans` | GET, PUT | published website care plans; `?all=1` and PUT are for the signed-in admin |
 | `/api/health` | GET | is the API up and the database reachable (no secrets) |
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
 | `/api/admin/inquiries` | GET, PATCH, DELETE | list/search (also by ticket ID; `archived=1` lists the archive), update status, notes and assignee, archive or restore, delete for good |
@@ -80,6 +81,10 @@ Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. 
 The footer of every page has a signup form. An address counts as subscribed only after its owner opens the confirmation email and presses the button (`pending` → `confirmed`). The email and those pages are in the visitor's language: `api/_lib/newsletter_text.py`. Confirmation emails need `RESEND_API_KEY` and `NOTIFY_FROM`; without them signup says it could not send. Limits: 3 confirmation emails per address and 40 in total per 24 hours (`MAX_PER_DAY` in `api/_lib/newsletter.py`), because Resend's free plan allows 100 emails a day and tickets need the rest.
 
 The list is in the dashboard at `/admin/#newsletter`. The site does not send the newsletter itself. **Export subscribers** gives a CSV for a mailing tool, with a personal unsubscribe link per person: include it in every newsletter, and export again before each one so people who left are not written to.
+
+## Website care plans
+
+The plans on `/care-plans/` are edited at `/admin/care-plans/`: name, price, currency, what is included, order, and whether each one shows on the website. Changes are live as soon as they are saved, with no rebuild. Until someone publishes a plan, the page invites visitors to ask for one. The starting drafts are in `api/_lib/care_plans.py` and are translated; text typed in the dashboard is shown as typed in every language. "Choose" opens the request form, which creates a normal ticket. No payment is taken.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 

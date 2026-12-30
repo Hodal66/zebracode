@@ -387,10 +387,47 @@ def pricing_page():
         + sec(head('Services', 'How quotes work', 'We do not guess a price from a headline. We listen, then quote.')
               + steps([{'t': 'Tell us what you need', 'd': 'Use the request form or WhatsApp.'}, {'t': 'We review', 'd': 'We read your requirements and ask any questions.'}, {'t': 'You get a quote', 'd': 'A confirmed price and timeline, in writing.'}])
               + '\n<div class="svc-grid three tight">' + cards + '</div>\n<p class="center-cta">' + btn('/services/', 'All services') + '</p>') + '\n'
+        + sec(head('After launch', 'Monthly website care', 'Hosting, updates, backups and support for your website, for one monthly price.')
+              + '<p>' + btn('/care-plans/', 'See care plans') + '</p>', '' if SM else 'sec-soft') + '\n'
         + sm + '\n'
         + sec(head('FAQ', 'Pricing questions', '', True) + faq(PRICING_FAQS), 'narrow') + '\n'
         + cta_band('Ready for a quote?', 'Tell us about your project and we will come back with a clear price.', ['/start-a-project/', 'Request a Quote'], None, 'Hello ZEBRACODE, I would like a quotation for my project.'))
     return page('Pricing', desc, '/pricing/', body, [crumb_schema(c), faq_schema(PRICING_FAQS)])
+
+
+# ============================================================ CARE PLANS
+CARE_FAQS = [
+    {'q': 'Can you look after a website you did not build?', 'a': 'Often, yes. Send us the address of your website and we check how it is built before we agree on a plan.'},
+    {'q': 'What if I need more than my plan covers?', 'a': 'Tell us what you need. Larger changes, such as new features, get their own quote before we start.'},
+    {'q': 'How do I start?', 'a': 'Send the form on this page. We reply with questions or a written confirmation of your plan and its monthly price. You do not pay anything on this page.'},
+]
+
+
+def care_plans_page():
+    """The plans themselves are edited in the dashboard and added by assets/care-plans.js."""
+    c = [['/', 'Home'], ['/care-plans/', 'Care Plans']]
+    wa_msg = 'Hello ZEBRACODE, I would like a monthly care plan for my website.'
+    covers = why_cards([('globe', 'Hosting', 'A home for your website, set up and watched by us.'), ('shield', 'Updates and security', 'Software kept up to date, so known problems get fixed.'),
+                        ('flow', 'Backups', 'Copies of your website, so it can be restored if something goes wrong.'), ('pen', 'Content changes', 'New prices, photos or text, without touching any code.'),
+                        ('chat', 'Support', 'People in Kigali who know your website and answer you.'), ('clock', 'Monitoring', 'We check that your website is online.')])
+    schema = [crumb_schema(c), faq_schema(CARE_FAQS),
+              {'@context': 'https://schema.org', '@type': 'Service', 'name': 'Website care plans', 'serviceType': 'Website maintenance', 'description': 'Monthly plans for website hosting, updates, backups and support.',
+               'provider': {'@id': SITE['url'] + '/#organization'}, 'areaServed': ['RW', 'Worldwide']}]
+    body = (
+        phero(crumb=crumbs(c), tag='Care plans', title='Monthly website care plans', lead='We look after your website every month, so you can look after your business.',
+              actions=btn('#plans', 'See the plans') + wa_btn(wa_msg, 'Ask on WhatsApp')) + '\n'
+        + '<section class="sec" id="plans"><div class="wrap">' + head('Plans', 'Choose your plan', 'Each plan has one monthly price.')
+        + '<div id="carePlans" data-loading aria-live="polite"><template>' + icon('check') + '</template><div class="quote-empty">' + icon('spark')
+        + '<div><h3>Tell us about your website</h3><p>We will suggest the right care plan and confirm its monthly price in writing.</p></div>' + btn('#request', 'Ask for a plan') + '</div></div></div></section>\n'
+        + sec(head('What care means', 'What a care plan can cover', 'How much of each you get depends on the plan.') + '<div class="why-grid">' + covers + '</div>', 'sec-soft') + '\n'
+        + sec(head('FAQ', 'Care plan questions', '', True) + faq(CARE_FAQS), 'narrow') + '\n'
+        + '<section class="sec sec-dark" id="request"><div class="wrap"><div class="req-grid"><div>'
+        + head('Get started', 'Ask for a care plan', 'Fill in the short form and we will reply %s.' % SITE['reply']) + '\n'
+        + inquiry_form('careForm', 'service', ['Website care plan'], 'Website care plan', select_label='Plan', msg_label='About your website',
+                       msg_placeholder='Your website address and what you need help with…', optional=False, page_name='/care-plans/', submit='Send request')
+        + '</div>' + contact_aside(wa_msg) + '</div></div></section>')
+    return page('Website Care Plans', 'Monthly website care plans from ZEBRACODE in Kigali: hosting, security updates, backups, content changes and support for your website.',
+                '/care-plans/', body, schema, extra_js='\n<script src="/assets/care-plans.js" defer></script>')
 
 
 # ============================================================ ABOUT / CONTACT / START
