@@ -98,6 +98,49 @@ class PostgresTests(unittest.TestCase):
         self.assertTrue(subs.delete(1))
         self.assertFalse(subs.delete(1))
 
+    def test_newsletter_sending(self):
+        from api._lib import newsletter_store as store, subscribers as subs
+        subs._ready = store._ready = False
+        store.init()
+        self.db._query("TRUNCATE subscribers, newsletters RESTART IDENTITY CASCADE", fetch="none")
+        people = [subs.confirm(subs.request(f"p{i}@b.co", "fr" if i == 0 else "en", "/", "h")["token"]) for i in range(5)]
+        subs.request("pending@b.co", "en", "/", "h")
+        one = store.save(0, "One", "Hi", "")
+        self.assertEqual(store.save(one["id"], "One!", "Hi", "")["subject"], "One!")
+        french = store.save(0, "Deux", "Salut", "fr")
+        self.assertEqual((store.waiting(one["id"]), store.waiting(french["id"])), (5, 1))
+        self.assertEqual(store.move(one["id"], ["draft"], "sending")["status"], "sending")
+        self.assertIsNone(store.move(one["id"], ["draft"], "sending"))
+        with self.assertRaises(Exception):  # one at a time
+            store.move(french["id"], ["draft"], "sending")
+        self.assertIsNone(store.save(one["id"], "x", "x", ""))
+        self.assertFalse(store.delete_draft(one["id"]))
+        self.assertTrue(store.take(one["id"]))
+        self.assertFalse(store.take(one["id"]))
+        late = subs.confirm(subs.request("late@b.co", "en", "/", "h")["token"])
+        first = store.next_people(one["id"], 2)
+        self.assertEqual([p["id"] for p in first], [1, 2])
+        self.assertEqual([p["id"] for p in store.next_people(one["id"], 2)], [1, 2])  # an unfinished part comes first
+        store.mark(one["id"], [1], "sent")
+        subs.unsubscribe(people[1]["token"])
+        self.assertEqual([p["id"] for p in store.next_people(one["id"], 9)], [3, 4, 5])
+        store.mark(one["id"], [3, 4], "sent")
+        store.mark(one["id"], [3], "sent")  # counted once
+        store.mark(one["id"], [5], "failed")
+        self.assertEqual(store.next_people(one["id"], 9), [])
+        self.assertNotIn(late["id"], [r["subscriber_id"] for r in self.db._query("SELECT subscriber_id FROM newsletter_sends")])
+        store.hold(one["id"])
+        store.release(one["id"], "why")
+        row = store.current()
+        self.assertEqual((row["sent"], row["failed"], row["problem"], store.on_hold(row), store.sent_today()), (3, 1, "why", True, 3))
+        self.assertIsNotNone(store.move(one["id"], ["sending"], "sent")["finished_at"])
+        self.assertIsNone(store.current())
+        self.assertEqual([r["id"] for r in store.everything()], [french["id"], one["id"]])
+        self.db._query("UPDATE newsletters SET finished_at = now() - interval '4 days'", fetch="none")
+        store.everything()
+        self.assertEqual(self.db._query("SELECT * FROM newsletter_sends"), [])
+        self.assertTrue(store.delete_draft(french["id"]))
+
     def test_integrations(self):
         from api._lib import integrations
         integrations._ready = False

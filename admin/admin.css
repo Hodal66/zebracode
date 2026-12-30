@@ -108,6 +108,14 @@
   .row.news{ grid-template-columns:minmax(0,2fr) 90px minmax(0,1.2fr) 130px 140px; cursor:default; }
   .news .who b{ white-space:normal; overflow-wrap:anywhere; }
   .s-confirmed{ color:var(--won); background:color-mix(in srgb,var(--won) 15%,transparent); } .s-pending{ color:var(--prog); background:color-mix(in srgb,var(--prog) 15%,transparent); } .s-unsubscribed{ color:var(--spam); background:color-mix(in srgb,var(--spam) 14%,transparent); }
+  .s-draft{ color:var(--spam); background:color-mix(in srgb,var(--spam) 14%,transparent); } .s-sending,.s-stopped{ color:var(--prog); background:color-mix(in srgb,var(--prog) 15%,transparent); } .s-sent{ color:var(--won); background:color-mix(in srgb,var(--won) 15%,transparent); }
+  .row.issue{ grid-template-columns:minmax(0,2fr) 130px minmax(0,1.2fr) 130px; } .issue b{ overflow-wrap:anywhere; }
+  .nl-edit{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; } .nl-edit label{ display:block; margin:16px 0 6px; font-weight:700; font-size:.88rem; } .nl-edit label:first-child{ margin-top:0; }
+  .nl-edit textarea{ min-height:340px; resize:vertical; line-height:1.6; } .nl-marks{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; } .nl-err{ color:var(--lost); font-size:.84rem; margin:6px 0 0; } .nl-err:empty{ display:none; }
+  .nl-acts{ display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; } .nl-test{ display:flex; gap:8px; } .nl-test input{ flex:1; min-width:0; }
+  .nl-frame{ width:100%; height:600px; border:1px solid var(--line-2); border-radius:10px; background:#fff; } .nl-top{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:18px; } .nl-top h2{ font-size:1.15rem; overflow-wrap:anywhere; }
+  .nl-info{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:18px; } .nl-info p{ margin:0; } .nl-info progress{ width:100%; height:10px; margin:10px 0; accent-color:var(--blue); }
+  @media (max-width:900px){ .nl-edit{ grid-template-columns:minmax(0,1fr); } .row.issue{ grid-template-columns:1fr auto; } .issue .to,.issue .when{ display:none; } .nl-frame{ height:460px; } }
   @media (max-width:900px){ .row.news{ grid-template-columns:1fr auto; } .news .lang,.news .from,.news .when{ display:none; } }
 
   /* drawer */
