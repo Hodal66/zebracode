@@ -1,31 +1,31 @@
 {
   "/": {
-    "hash": "33959f2e3cb9f7ea",
-    "date": "2026-12-21"
+    "hash": "e4f6b389c8e11113",
+    "date": "2026-12-30"
   },
   "/services/": {
     "hash": "d15de4e9d130237c",
     "date": "2026-12-21"
   },
   "/services/website-development/": {
-    "hash": "81faffc204815e50",
-    "date": "2026-12-21"
+    "hash": "d9b50ceb61c9a040",
+    "date": "2026-12-30"
   },
   "/services/mobile-app-development/": {
     "hash": "7431cd8f0edd9a22",
     "date": "2026-12-21"
   },
   "/services/web-application-development/": {
-    "hash": "988dc7e51e308563",
-    "date": "2026-12-21"
+    "hash": "0d2deb948bd75951",
+    "date": "2026-12-30"
   },
   "/services/ui-ux-design/": {
     "hash": "4e7e9d4212bfc633",
     "date": "2026-12-21"
   },
   "/services/software-development/": {
-    "hash": "9f4e13acdb1e9bd5",
-    "date": "2026-12-21"
+    "hash": "c75fef07de382093",
+    "date": "2026-12-30"
   },
   "/services/digital-marketing/": {
     "hash": "b1819a8372c0ebe5",
@@ -52,16 +52,24 @@
     "date": "2026-12-21"
   },
   "/services/ready-made-products/": {
-    "hash": "886615888f9f2847",
-    "date": "2026-12-21"
+    "hash": "8c7596fbfb60343b",
+    "date": "2026-12-30"
   },
   "/services/business-digitalization/": {
-    "hash": "f8a3ec50e5c87844",
-    "date": "2026-12-21"
+    "hash": "24ffe0f2d88033a2",
+    "date": "2026-12-30"
   },
   "/work/": {
-    "hash": "a073fe90d5cce3af",
-    "date": "2026-12-21"
+    "hash": "158c9094ca9c4705",
+    "date": "2026-12-30"
+  },
+  "/work/vuga/": {
+    "hash": "7ea1a3dbbf4260ff",
+    "date": "2026-12-30"
+  },
+  "/work/swiftmarket/": {
+    "hash": "649dbc6a5ab64d7b",
+    "date": "2026-12-30"
   },
   "/work/hotel-booking-concept/": {
     "hash": "c19c20aa57634c8d",
@@ -172,32 +180,32 @@
     "date": "2026-12-21"
   },
   "/fr/": {
-    "hash": "3730625292c8ced5",
-    "date": "2026-12-21"
+    "hash": "2662116144816494",
+    "date": "2026-12-30"
   },
   "/fr/services/": {
     "hash": "db2ea5ee3d354dc8",
     "date": "2026-12-21"
   },
   "/fr/services/website-development/": {
-    "hash": "761f45afd6518296",
-    "date": "2026-12-21"
+    "hash": "8604de6c8d76a015",
+    "date": "2026-12-30"
   },
   "/fr/services/mobile-app-development/": {
     "hash": "bf9bdf20dc0e2234",
     "date": "2026-12-21"
   },
   "/fr/services/web-application-development/": {
-    "hash": "af4c31d36864b712",
-    "date": "2026-12-21"
+    "hash": "a133357743e760be",
+    "date": "2026-12-30"
   },
   "/fr/services/ui-ux-design/": {
     "hash": "a2a49329179ddbe0",
     "date": "2026-12-21"
   },
   "/fr/services/software-development/": {
-    "hash": "680e64ebca47ed07",
-    "date": "2026-12-21"
+    "hash": "b6fe24763fe8c4cb",
+    "date": "2026-12-30"
   },
   "/fr/services/digital-marketing/": {
     "hash": "60c3afa8d956bcb1",
@@ -224,16 +232,24 @@
     "date": "2026-12-21"
   },
   "/fr/services/ready-made-products/": {
-    "hash": "55852f958637f3d4",
-    "date": "2026-12-21"
+    "hash": "9728d46a3e8170d3",
+    "date": "2026-12-30"
   },
   "/fr/services/business-digitalization/": {
-    "hash": "8a304196fce35338",
-    "date": "2026-12-21"
+    "hash": "e3d83fd7d6393be8",
+    "date": "2026-12-30"
   },
   "/fr/work/": {
-    "hash": "30da4a09dc189c37",
-    "date": "2026-12-21"
+    "hash": "7560319176b423f6",
+    "date": "2026-12-30"
+  },
+  "/fr/work/vuga/": {
+    "hash": "e7a015569ec93e78",
+    "date": "2026-12-30"
+  },
+  "/fr/work/swiftmarket/": {
+    "hash": "37edf1fbeca3f477",
+    "date": "2026-12-30"
   },
   "/fr/work/hotel-booking-concept/": {
     "hash": "cf2cde0f0f35f98b",
@@ -344,32 +360,32 @@
     "date": "2026-12-21"
   },
   "/sw/": {
-    "hash": "056782ea17c2f969",
-    "date": "2026-12-21"
+    "hash": "a54e10a537ddf2d5",
+    "date": "2026-12-30"
   },
   "/sw/services/": {
     "hash": "6a03cf3169a40703",
     "date": "2026-12-21"
   },
   "/sw/services/website-development/": {
-    "hash": "583bad399cfb6260",
-    "date": "2026-12-21"
+    "hash": "9d5c5c406d0879fd",
+    "date": "2026-12-30"
   },
   "/sw/services/mobile-app-development/": {
     "hash": "7e988276fc241dec",
     "date": "2026-12-21"
   },
   "/sw/services/web-application-development/": {
-    "hash": "8ededdf3666e67f1",
-    "date": "2026-12-21"
+    "hash": "42718ef6619aa0e2",
+    "date": "2026-12-30"
   },
   "/sw/services/ui-ux-design/": {
     "hash": "9352a24373e40ccd",
     "date": "2026-12-21"
   },
   "/sw/services/software-development/": {
-    "hash": "100d731675c711fb",
-    "date": "2026-12-21"
+    "hash": "66f77b3428774d96",
+    "date": "2026-12-30"
   },
   "/sw/services/digital-marketing/": {
     "hash": "302e5683aed46f24",
@@ -396,16 +412,24 @@
     "date": "2026-12-21"
   },
   "/sw/services/ready-made-products/": {
-    "hash": "c4c7d62639a2be67",
-    "date": "2026-12-21"
+    "hash": "7b1cd17e6badac3b",
+    "date": "2026-12-30"
   },
   "/sw/services/business-digitalization/": {
-    "hash": "b0ab866886e1c685",
-    "date": "2026-12-21"
+    "hash": "9881a57b8347ad34",
+    "date": "2026-12-30"
   },
   "/sw/work/": {
-    "hash": "e850a86d0a51d9a3",
-    "date": "2026-12-21"
+    "hash": "3a32ea6d79bce478",
+    "date": "2026-12-30"
+  },
+  "/sw/work/vuga/": {
+    "hash": "f7c6cebf71fd8c9e",
+    "date": "2026-12-30"
+  },
+  "/sw/work/swiftmarket/": {
+    "hash": "7f24c5f780500a44",
+    "date": "2026-12-30"
   },
   "/sw/work/hotel-booking-concept/": {
     "hash": "fec62f2371380176",
@@ -516,32 +540,32 @@
     "date": "2026-12-21"
   },
   "/rw/": {
-    "hash": "b7dd30ccc32a961a",
-    "date": "2026-12-21"
+    "hash": "bf8b4aa0a1bbe70a",
+    "date": "2026-12-30"
   },
   "/rw/services/": {
     "hash": "514cc20bc24995ff",
     "date": "2026-12-21"
   },
   "/rw/services/website-development/": {
-    "hash": "9d1a110d065fa1d2",
-    "date": "2026-12-21"
+    "hash": "9535846ba380e3d7",
+    "date": "2026-12-30"
   },
   "/rw/services/mobile-app-development/": {
     "hash": "9a1789ba3e757573",
     "date": "2026-12-21"
   },
   "/rw/services/web-application-development/": {
-    "hash": "3f9f04dd13daf662",
-    "date": "2026-12-21"
+    "hash": "1bc3b06865e1e5ca",
+    "date": "2026-12-30"
   },
   "/rw/services/ui-ux-design/": {
     "hash": "292001ba22dfad46",
     "date": "2026-12-21"
   },
   "/rw/services/software-development/": {
-    "hash": "0fe0a312100de77b",
-    "date": "2026-12-21"
+    "hash": "d4436b800dd0d3f0",
+    "date": "2026-12-30"
   },
   "/rw/services/digital-marketing/": {
     "hash": "b5178d89d8efeacc",
@@ -568,16 +592,24 @@
     "date": "2026-12-21"
   },
   "/rw/services/ready-made-products/": {
-    "hash": "977230710953b550",
-    "date": "2026-12-21"
+    "hash": "4c2637ecd508811c",
+    "date": "2026-12-30"
   },
   "/rw/services/business-digitalization/": {
-    "hash": "278a2e91b0aca5f6",
-    "date": "2026-12-21"
+    "hash": "76970c147913658c",
+    "date": "2026-12-30"
   },
   "/rw/work/": {
-    "hash": "1defe8ca57e7a3f3",
-    "date": "2026-12-21"
+    "hash": "aca62a42a0e23ab0",
+    "date": "2026-12-30"
+  },
+  "/rw/work/vuga/": {
+    "hash": "16f9106a6c46a667",
+    "date": "2026-12-30"
+  },
+  "/rw/work/swiftmarket/": {
+    "hash": "6f8a54061e1e9f73",
+    "date": "2026-12-30"
   },
   "/rw/work/hotel-booking-concept/": {
     "hash": "ee903ab3797e9768",

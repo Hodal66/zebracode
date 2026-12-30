@@ -9,7 +9,8 @@ from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS,
 from .ui import WA_ICON, icon, visual
 from .util import enc, esc, trim_desc
 
-SM = LAUNCHED['swiftmarket']  # False: every SwiftMarket section, link and mention is left out
+SM = LAUNCHED['swiftmarket']  # False: SwiftMarket plans, sign-up and sections are left out; its project page in content/projects.json stays
+HAS_PRODUCTS = any(p['kind'] == 'product' for p in PROJECTS)
 NUM = {12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen'}
 
 
@@ -88,8 +89,8 @@ def home():
         ('flow', 'Flexible project support', 'Start small, grow later. We scope work in stages that fit your budget and pace.'),
         ('cap', 'Training and long-term help', 'Through ZEBRACODE Academy and ongoing support, we help your team keep going after launch.'),
     ])
-    if SM:
-        work_head = head('Selected work', 'Products and design concepts', 'Our own product and design demonstrations. Each is labelled so you always know what you are looking at.')
+    if HAS_PRODUCTS:
+        work_head = head('Selected work', 'Products and design concepts', 'Our own products and design demonstrations. Each is labelled so you always know what you are looking at.')
     else:
         work_head = head('Selected work', 'Design concepts', 'Design demonstrations for websites, apps and dashboards. Each is labelled so you always know what you are looking at.')
     sm_section = sec(head('Product', 'SwiftMarket: launch your online store without starting from zero', 'Our flagship platform for store management, products, orders, payments and analytics. Start on the Free plan.', False)
@@ -206,8 +207,8 @@ def work_index():
     filters = ''.join('<button type="button" class="chipbtn%s" data-filter="%s" aria-pressed="%s">%s</button>'
                       % (' on' if i == 0 else '', k['id'], 'true' if i == 0 else 'false', k['label']) for i, k in enumerate(CATEGORIES))
     legend = ''.join('<span><i class="badge badge-%s">%s</i> %s</span>' % (k, v['label'], v['note']) for k, v in KINDS.items() if k != 'client')
-    if SM:
-        desc = 'ZEBRACODE projects: our SwiftMarket product and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
+    if HAS_PRODUCTS:
+        desc = 'ZEBRACODE projects: our own products and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
     else:
         desc = 'ZEBRACODE projects: design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
     body = (
@@ -223,10 +224,14 @@ def work_index():
 def project_page(p):
     c = [['/', 'Home'], ['/work/', 'Work'], ['/work/%s/' % p['slug'], p['name']]]
     rel = [service_by_slug[s] for s in p['serviceSlugs']]
-    link_btn = btn(p['link']['href'], '%s %s' % (p['link']['label'], icon('arrow'))) if p.get('link') else ''
+    link_btn = btn(p['link']['href'], '%s %s' % (p['link']['label'], icon('arrow')), ext=p['link']['href'].startswith('http')) if p.get('link') else ''
     hero_img = '<img class="proj-hero-img" src="/assets/previews/%s.webp" alt="%s" width="1076" height="808" decoding="async">' % (p['visual'], esc(p['alt']))
     concept_note = ' Interface shown is an illustrative design, not a live product.' if p['kind'] == 'concept' else ''
-    caption = 'Illustrative interface preview created by ZEBRACODE%s' % ('. Real product screenshots will be added.' if p['kind'] == 'product' else '.')
+    if p.get('shot'):  # a real screenshot, not an illustration
+        shot_head, caption = head('Screenshot', 'See it live'), 'Screenshot of the public website, December 2026.'
+    else:
+        shot_head = head('Design preview', 'Interface preview')
+        caption = 'Illustrative interface preview created by ZEBRACODE%s' % ('. Real product screenshots will be added.' if p['kind'] == 'product' else '.')
     tech = (sec(head('Technology', 'Built with') + '<div class="tech">' + ''.join('<span>%s</span>' % esc(t) for t in p['tech']) + '</div><p class="small">%s</p>' % esc(p.get('techNote')))
             if p.get('tech') else '')
     outcomes = sec(head('Outcomes', 'Results') + li(p['outcomes'])) if p.get('outcomes') else ''
@@ -236,7 +241,7 @@ def project_page(p):
         + sec('<div class="kind-note"><span class="badge badge-%s">%s</span> %s%s</div>\n' % (p['kind'], KIND_LABEL[p['kind']], KINDS[p['kind']]['note'], concept_note)
               + '<div class="split"><div>' + head('Overview', 'About this project') + '<p>%s</p></div><div>' % esc(p['overview']) + head('The problem', 'What it is solving') + '<p>%s</p></div></div>\n' % esc(p['problem'])
               + '<div class="split"><div>' + head('Our solution', 'How it works') + '<p>%s</p></div><div class="callout"><h3>Key features</h3>%s</div></div>' % (esc(p['solution']), li(p['features']))) + '\n'
-        + sec(head('Design preview', 'Interface preview') + '<figure class="shot"><img src="/assets/previews/%s.webp" alt="%s" width="1076" height="808" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (p['visual'], esc(p['alt']), caption), 'sec-soft') + '\n'
+        + sec(shot_head + '<figure class="shot"><img src="/assets/previews/%s.webp" alt="%s" width="1076" height="808" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (p['visual'], esc(p['alt']), caption), 'sec-soft') + '\n'
         + tech + '\n' + outcomes + '\n'
         + sec(head('Related services', 'Services behind this work') + '<div class="svc-grid three">' + ''.join(service_card(x) for x in rel) + '</div>', 'sec-soft' if p.get('tech') else '') + '\n'
         + cta_band('Like what you see?', 'Tell us about your project and we will reply with honest next steps.', ['/start-a-project/', 'Start a Project'], ['/work/', 'Back to all work'],
