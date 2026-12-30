@@ -71,6 +71,9 @@ class Base(unittest.TestCase):
     def pay_admin(self, body, method="POST"):
         return self.admin(body, method, "/api/admin/payments")
 
+    def archive(self, slug, yes=True):
+        return self.admin({"course": slug, "archived": yes}, "PATCH")
+
     def price(self, slug=COURSE, **details):
         r = self.admin({"slug": slug, "price": 50000, **details})
         self.assertEqual(r.status, 200, r.json_body())
@@ -108,13 +111,19 @@ class CourseTests(Base):
         self.assertEqual(self.admin({"slug": "nope"}).status, 404)
 
     def test_hidden_and_closed(self):
-        self.price(status="hidden")
+        self.price(status="closed")
+        self.assertEqual(self.archive(COURSE).status, 200)
         cat = self.catalog()
         self.assertNotIn(COURSE, [c["slug"] for c in cat["courses"]])
         self.assertEqual(cat["hidden"], [COURSE])
         self.assertEqual(self.register().status, 409)
+        self.price(duration="8 weeks")  # editing an archived course keeps it archived
+        self.assertEqual(self.catalog()["hidden"], [COURSE])
+        self.archive(COURSE, False)
+        self.assertEqual(self.catalog()["courses"][-1]["duration"], "8 weeks")
         self.price(status="closed")
         self.assertEqual(self.register().status, 409)
+        self.assertEqual(self.admin({"slug": COURSE, "status": "hidden"}).status, 422)
         self.assertEqual(db.list_inquiries(), [])
 
     def test_custom_course(self):
@@ -135,8 +144,40 @@ class CourseTests(Base):
         self.assertEqual(self.get(f"/api/academy?do=page&slug={slug}").status, 404)
         self.assertEqual(self.last()["course_name"], CUSTOM["name"])  # registrations outlive the course
 
-    def test_website_course_cannot_be_deleted(self):
-        self.assertEqual(self.admin({"slug": COURSE}, "DELETE").status, 409)
+    def test_few_fields_are_enough(self):
+        self.assertEqual(sorted(self.admin({"name": ""}).json_body()["errors"]), ["intro", "name"])
+        c = self.admin({"name": "Excel", "intro": "Learn Excel. Then more."}).json_body()["course"]
+        self.assertEqual((c["short"], c["level"], c["learn"]), ("Learn Excel.", "Beginner friendly", []))
+        self.assertEqual(self.get("/api/academy?do=page&slug=excel").status, 200)
+
+    def test_choices_are_translated(self):
+        from api._lib.course_choices import strings
+        for lang in ("fr", "sw", "rw"):
+            with open(f"content/i18n/{lang}.json", encoding="utf-8") as f:
+                self.assertEqual(set(strings()) - set(json.load(f)), set())
+
+    def test_archived_and_deleted_pages(self):
+        """The page closes for visitors, but someone who registered can still come back to pay."""
+        slug = self.admin(CUSTOM).json_body()["course"]["slug"]
+        self.register(course=slug)
+        ref, page = self.last()["tx_ref"], f"/api/academy?do=page&slug={slug}"
+        for close in (lambda: self.archive(slug), lambda: self.admin({"slug": slug}, "DELETE")):
+            self.assertEqual(close().status, 200)
+            self.assertEqual((self.get(page).status, self.get(page + "&tx_ref=ZCA-x").status, self.get(page + "&tx_ref=" + ref).status),
+                             (404, 404, 200))
+            self.assertEqual(self.register(course=slug).status, 409)
+        self.assertEqual(self.archive(slug, False).status, 404)  # deleted is final
+        self.assertEqual(self.last()["amount"], 90000)
+        self.assertEqual(self.admin(CUSTOM).status, 200)  # and the name is free again
+        self.assertEqual(self.get(page).status, 200)
+
+    def test_delete_website_course(self):
+        self.assertEqual(self.admin({"slug": COURSE}, "DELETE").status, 200)
+        self.assertEqual(self.admin({"slug": COURSE}, "DELETE").status, 404)
+        self.assertEqual(self.catalog()["hidden"], [COURSE])
+        listed = self.get("/api/admin/academy", self.cookie, academy.admin).json_body()["courses"]
+        self.assertNotIn(COURSE, [c["slug"] for c in listed])
+        self.assertEqual(self.admin({"name": COURSE.replace("-", " "), "intro": "x"}).status, 422)  # its address still belongs to the website
 
     def test_unknown_pages(self):
         for slug in ("nope", "..%2F..", COURSE):  # the last one is a static file, never served from here
