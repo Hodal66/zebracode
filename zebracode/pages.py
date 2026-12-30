@@ -4,12 +4,13 @@ import datetime
 
 from .data import CATEGORIES, COURSES, KINDS, LOCAL, POSTS, PROJECTS, SERVICES, project_by_slug, service_by_slug
 from .site import LAUNCHED, SITE, wa
-from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, contact_aside, course_card, course_form, crumb_schema, crumbs, cta_band,
+from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, course_form, crumb_schema, crumbs, cta_band,
                         faq, faq_schema, head, inquiry_form, org_schema, page, project_card, service_card, steps, website_schema)
 from .ui import WA_ICON, icon, visual
 from .util import enc, esc, trim_desc
 
-SM = LAUNCHED['swiftmarket']  # False: every SwiftMarket section, link and mention is left out
+SM = LAUNCHED['swiftmarket']  # False: SwiftMarket plans, sign-up and sections are left out; its project page in content/projects.json stays
+HAS_PRODUCTS = any(p['kind'] == 'product' for p in PROJECTS)
 NUM = {12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen'}
 
 
@@ -68,16 +69,13 @@ PROCESS6 = [
 # ============================================================ HOME
 def home():
     t = SITE['testimonials']
+    testimonials = ''  # no section at all until there is a real, approved quote
     if t:
         quotes = ''.join(
             '<figure class="quote" data-reveal><blockquote>“%s”</blockquote><figcaption><b>%s</b>%s</figcaption></figure>'
             % (esc(q['quote']), esc(q['name']), '<span>%s</span>' % esc(', '.join(x for x in [q.get('role'), q.get('company')] if x)) if (q.get('role') or q.get('company')) else '')
             for q in t)
-        testimonials = '<div class="quotes">%s</div>' % quotes
-    else:
-        testimonials = ('<div class="quote-empty" data-reveal>%s<div><h3>Client stories are coming</h3><p>We only publish feedback from real clients, with their permission. '
-                        'As projects complete, verified testimonials will appear here. Want to be one of the first? Start a project with us.</p></div>%s</div>'
-                        % (icon('heart'), btn('/start-a-project/', 'Start a Project')))
+        testimonials = sec(head('Testimonials', 'What clients say', '', True) + '<div class="quotes">%s</div>' % quotes) + '\n\n'
     chip_b = '<div class="chip-float b"><small>Flagship product</small><b>SwiftMarket</b></div>' if SM else ''
     n = len(SERVICES)
     why = why_cards([
@@ -88,8 +86,8 @@ def home():
         ('flow', 'Flexible project support', 'Start small, grow later. We scope work in stages that fit your budget and pace.'),
         ('cap', 'Training and long-term help', 'Through ZEBRACODE Academy and ongoing support, we help your team keep going after launch.'),
     ])
-    if SM:
-        work_head = head('Selected work', 'Products and design concepts', 'Our own product and design demonstrations. Each is labelled so you always know what you are looking at.')
+    if HAS_PRODUCTS:
+        work_head = head('Selected work', 'Products and design concepts', 'Our own products and design demonstrations. Each is labelled so you always know what you are looking at.')
     else:
         work_head = head('Selected work', 'Design concepts', 'Design demonstrations for websites, apps and dashboards. Each is labelled so you always know what you are looking at.')
     sm_section = sec(head('Product', 'SwiftMarket: launch your online store without starting from zero', 'Our flagship platform for store management, products, orders, payments and analytics. Start on the Free plan.', False)
@@ -135,8 +133,7 @@ def home():
               + '<div class="hero-ctas">' + btn('/academy/', 'Explore the Academy') + btn('/academy/courses/', 'See all courses', 'btn-ghost') + '</div></div>\n'
               + '<div class="mini-list">' + ''.join('<a href="/academy/courses/%s/">%s<span>%s</span>%s</a>' % (c['slug'], icon(c['icon']), c['name'], icon('arrow', 'go')) for c in COURSES) + '</div></div>')
         + '\n\n' + sm_section + '\n\n'
-        + sec(head('Testimonials', 'What clients say', '', True) + testimonials)
-        + '\n\n'
+        + testimonials
         + sec(head('FAQ', 'Questions we often hear', '', True) + faq(GENERAL_FAQS), 'sec-soft narrow')
         + '\n\n'
         + cta_band('Have an idea? Let’s turn it into something meaningful.', 'Tell us what you want to build. We’ll come back to you with honest next steps.',
@@ -206,8 +203,8 @@ def work_index():
     filters = ''.join('<button type="button" class="chipbtn%s" data-filter="%s" aria-pressed="%s">%s</button>'
                       % (' on' if i == 0 else '', k['id'], 'true' if i == 0 else 'false', k['label']) for i, k in enumerate(CATEGORIES))
     legend = ''.join('<span><i class="badge badge-%s">%s</i> %s</span>' % (k, v['label'], v['note']) for k, v in KINDS.items() if k != 'client')
-    if SM:
-        desc = 'ZEBRACODE projects: our SwiftMarket product and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
+    if HAS_PRODUCTS:
+        desc = 'ZEBRACODE projects: our own products and design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
     else:
         desc = 'ZEBRACODE projects: design concepts for websites, mobile apps and dashboards. Each item is labelled so you know what it is.'
     body = (
@@ -222,11 +219,15 @@ def work_index():
 
 def project_page(p):
     c = [['/', 'Home'], ['/work/', 'Work'], ['/work/%s/' % p['slug'], p['name']]]
-    rel = [service_by_slug[s] for s in p['serviceSlugs']]
-    link_btn = btn(p['link']['href'], '%s %s' % (p['link']['label'], icon('arrow'))) if p.get('link') else ''
+    rel = [service_by_slug[s] for s in p['serviceSlugs'] if s in service_by_slug]  # a hidden service is left out
+    link_btn = btn(p['link']['href'], '%s %s' % (p['link']['label'], icon('arrow')), ext=p['link']['href'].startswith('http')) if p.get('link') else ''
     hero_img = '<img class="proj-hero-img" src="/assets/previews/%s.webp" alt="%s" width="1076" height="808" decoding="async">' % (p['visual'], esc(p['alt']))
     concept_note = ' Interface shown is an illustrative design, not a live product.' if p['kind'] == 'concept' else ''
-    caption = 'Illustrative interface preview created by ZEBRACODE%s' % ('. Real product screenshots will be added.' if p['kind'] == 'product' else '.')
+    if p.get('shot'):  # a real screenshot, not an illustration
+        shot_head, caption = head('Screenshot', 'See it live'), 'Screenshot of the public website, December 2026.'
+    else:
+        shot_head = head('Design preview', 'Interface preview')
+        caption = 'Illustrative interface preview created by ZEBRACODE%s' % ('. Real product screenshots will be added.' if p['kind'] == 'product' else '.')
     tech = (sec(head('Technology', 'Built with') + '<div class="tech">' + ''.join('<span>%s</span>' % esc(t) for t in p['tech']) + '</div><p class="small">%s</p>' % esc(p.get('techNote')))
             if p.get('tech') else '')
     outcomes = sec(head('Outcomes', 'Results') + li(p['outcomes'])) if p.get('outcomes') else ''
@@ -236,7 +237,7 @@ def project_page(p):
         + sec('<div class="kind-note"><span class="badge badge-%s">%s</span> %s%s</div>\n' % (p['kind'], KIND_LABEL[p['kind']], KINDS[p['kind']]['note'], concept_note)
               + '<div class="split"><div>' + head('Overview', 'About this project') + '<p>%s</p></div><div>' % esc(p['overview']) + head('The problem', 'What it is solving') + '<p>%s</p></div></div>\n' % esc(p['problem'])
               + '<div class="split"><div>' + head('Our solution', 'How it works') + '<p>%s</p></div><div class="callout"><h3>Key features</h3>%s</div></div>' % (esc(p['solution']), li(p['features']))) + '\n'
-        + sec(head('Design preview', 'Interface preview') + '<figure class="shot"><img src="/assets/previews/%s.webp" alt="%s" width="1076" height="808" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (p['visual'], esc(p['alt']), caption), 'sec-soft') + '\n'
+        + sec(shot_head + '<figure class="shot"><img src="/assets/previews/%s.webp" alt="%s" width="1076" height="808" loading="lazy" decoding="async"><figcaption>%s</figcaption></figure>' % (p['visual'], esc(p['alt']), caption), 'sec-soft') + '\n'
         + tech + '\n' + outcomes + '\n'
         + sec(head('Related services', 'Services behind this work') + '<div class="svc-grid three">' + ''.join(service_card(x) for x in rel) + '</div>', 'sec-soft' if p.get('tech') else '') + '\n'
         + cta_band('Like what you see?', 'Tell us about your project and we will reply with honest next steps.', ['/start-a-project/', 'Start a Project'], ['/work/', 'Back to all work'],
@@ -388,10 +389,47 @@ def pricing_page():
         + sec(head('Services', 'How quotes work', 'We do not guess a price from a headline. We listen, then quote.')
               + steps([{'t': 'Tell us what you need', 'd': 'Use the request form or WhatsApp.'}, {'t': 'We review', 'd': 'We read your requirements and ask any questions.'}, {'t': 'You get a quote', 'd': 'A confirmed price and timeline, in writing.'}])
               + '\n<div class="svc-grid three tight">' + cards + '</div>\n<p class="center-cta">' + btn('/services/', 'All services') + '</p>') + '\n'
+        + sec(head('After launch', 'Monthly website care', 'Hosting, updates, backups and support for your website, for one monthly price.')
+              + '<p>' + btn('/care-plans/', 'See care plans') + '</p>', '' if SM else 'sec-soft') + '\n'
         + sm + '\n'
         + sec(head('FAQ', 'Pricing questions', '', True) + faq(PRICING_FAQS), 'narrow') + '\n'
         + cta_band('Ready for a quote?', 'Tell us about your project and we will come back with a clear price.', ['/start-a-project/', 'Request a Quote'], None, 'Hello ZEBRACODE, I would like a quotation for my project.'))
     return page('Pricing', desc, '/pricing/', body, [crumb_schema(c), faq_schema(PRICING_FAQS)])
+
+
+# ============================================================ CARE PLANS
+CARE_FAQS = [
+    {'q': 'Can you look after a website you did not build?', 'a': 'Often, yes. Send us the address of your website and we check how it is built before we agree on a plan.'},
+    {'q': 'What if I need more than my plan covers?', 'a': 'Tell us what you need. Larger changes, such as new features, get their own quote before we start.'},
+    {'q': 'How do I start?', 'a': 'Send the form on this page. We reply with questions or a written confirmation of your plan and its monthly price. You do not pay anything on this page.'},
+]
+
+
+def care_plans_page():
+    """The plans themselves are edited in the dashboard and added by assets/care-plans.js."""
+    c = [['/', 'Home'], ['/care-plans/', 'Care Plans']]
+    wa_msg = 'Hello ZEBRACODE, I would like a monthly care plan for my website.'
+    covers = why_cards([('globe', 'Hosting', 'A home for your website, set up and watched by us.'), ('shield', 'Updates and security', 'Software kept up to date, so known problems get fixed.'),
+                        ('flow', 'Backups', 'Copies of your website, so it can be restored if something goes wrong.'), ('pen', 'Content changes', 'New prices, photos or text, without touching any code.'),
+                        ('chat', 'Support', 'People in Kigali who know your website and answer you.'), ('clock', 'Monitoring', 'We check that your website is online.')])
+    schema = [crumb_schema(c), faq_schema(CARE_FAQS),
+              {'@context': 'https://schema.org', '@type': 'Service', 'name': 'Website care plans', 'serviceType': 'Website maintenance', 'description': 'Monthly plans for website hosting, updates, backups and support.',
+               'provider': {'@id': SITE['url'] + '/#organization'}, 'areaServed': ['RW', 'Worldwide']}]
+    body = (
+        phero(crumb=crumbs(c), tag='Care plans', title='Monthly website care plans', lead='We look after your website every month, so you can look after your business.',
+              actions=btn('#plans', 'See the plans') + wa_btn(wa_msg, 'Ask on WhatsApp')) + '\n'
+        + '<section class="sec" id="plans"><div class="wrap">' + head('Plans', 'Choose your plan', 'Each plan has one monthly price.')
+        + '<div id="carePlans" data-loading aria-live="polite"><template>' + icon('check') + '</template><div class="quote-empty">' + icon('spark')
+        + '<div><h3>Tell us about your website</h3><p>We will suggest the right care plan and confirm its monthly price in writing.</p></div>' + btn('#request', 'Ask for a plan') + '</div></div></div></section>\n'
+        + sec(head('What care means', 'What a care plan can cover', 'How much of each you get depends on the plan.') + '<div class="why-grid">' + covers + '</div>', 'sec-soft') + '\n'
+        + sec(head('FAQ', 'Care plan questions', '', True) + faq(CARE_FAQS), 'narrow') + '\n'
+        + '<section class="sec sec-dark" id="request"><div class="wrap"><div class="req-grid"><div>'
+        + head('Get started', 'Ask for a care plan', 'Fill in the short form and we will reply %s.' % SITE['reply']) + '\n'
+        + inquiry_form('careForm', 'service', ['Website care plan'], 'Website care plan', select_label='Plan', msg_label='About your website',
+                       msg_placeholder='Your website address and what you need help with…', optional=False, page_name='/care-plans/', submit='Send request')
+        + '</div>' + contact_aside(wa_msg) + '</div></div></section>')
+    return page('Website Care Plans', 'Monthly website care plans from ZEBRACODE in Kigali: hosting, security updates, backups, content changes and support for your website.',
+                '/care-plans/', body, schema, extra_js='\n<script src="/assets/care-plans.js" defer></script>')
 
 
 # ============================================================ ABOUT / CONTACT / START
@@ -435,6 +473,16 @@ def contact_page():
     return page('Contact', 'Contact ZEBRACODE in Kigali, Rwanda by form, email, phone or WhatsApp. We reply within one business day.', '/contact/', body, [crumb_schema(c)])
 
 
+def call_page():
+    c = [['/', 'Home'], ['/book-a-call/', 'Book a free call']]
+    body = (
+        phero(crumb=crumbs(c), tag='Free call', title='Book a free call with our team', lead='Choose a day and time that suits you. We call you for up to 30 minutes to hear what you need and suggest next steps.') + '\n'
+        '<section class="sec sec-contact"><div class="wrap"><div class="req-grid light"><div>' + head('Free call', 'Choose a day and time') + booking_form()
+        + '</div>' + contact_aside('Hello ZEBRACODE, I would like to book a free call.', call=False) + '</div></div></section>')
+    return page('Book a Free Call', 'Book a free call with ZEBRACODE in Kigali. Pick a day and time in the calendar and we call you by phone or WhatsApp to talk about your project.',
+                '/book-a-call/', body, [crumb_schema(c)], extra_js='\n<script src="/assets/booking.js" defer></script>')
+
+
 def start_page():
     c = [['/', 'Home'], ['/start-a-project/', 'Start a Project']]
     body = (
@@ -450,34 +498,51 @@ def start_page():
                 extra_js='\n<script src="/assets/wizard.js" defer></script>')
 
 
-# ============================================================ LEGAL (drafts: needs review by a qualified lawyer)
-def _legal(title, path, intro, sections, updated):
+# ============================================================ LEGAL (the terms are still a draft: needs review by a qualified lawyer)
+def _legal(title, path, intro, sections, updated, draft=False):
     c = [['/', 'Home'], [path, title]]
     parts = []
     for h2, paras in sections:
         parts.append('<h2>%s</h2>%s' % (h2, ''.join(p if p.startswith('<') else '<p>%s</p>' % p for p in paras)))
     body = (phero(crumb=crumbs(c), tag='Legal', title=title, lead=intro) + '\n'
-            '<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: %s. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.</p>%s</div></section>'
-            % (updated, ''.join(parts)))
+            '<section class="sec"><div class="wrap narrow prose"><p class="small draft">Last updated: %s.%s</p>%s</div></section>'
+            % (updated, ' This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.' if draft else '', ''.join(parts)))
     return page(title, ('%s for the ZEBRACODE website. %s' % (title, intro))[:165], path, body, [crumb_schema(c)])
 
 
+# Keep this in step with what the site really does: api/_lib/inquiry.py (what is stored), notify.py, ticket_emails.py and telegram.py
+# (who receives it), assets/site.js (what loads after Accept) and the tags published in Google Tag Manager.
 def privacy_page():
     mail = '<a href="mailto:%s">%s</a>' % (SITE['email'], SITE['email'])
     return _legal('Privacy Policy', '/privacy/', 'How ZEBRACODE collects, uses and protects personal information on this website.', [
         ['Who we are', ['ZEBRACODE is a technology and digital solutions company based at %s. Contact: %s.' % (SITE['address'], mail)]],
         ['Information we collect', ['When you use a form on this site we collect what you type: your name, email address, phone or WhatsApp number, company, the service or course you are interested in, your message, and optional budget and timeline.',
+                                    'The project estimate form also sends us your country if you give it, the type, size and timeline of your project, and the estimate you were shown.',
+                                    'When you book a free call we also keep the day and time you choose, so that we can call you.',
                                     'To protect the forms from abuse we also keep a one-way hashed version of your IP address (not the address itself) and your browser type.',
+                                    'If you sign up for our newsletter we keep your email address, your language, the page you signed up on and the dates you signed up, confirmed or unsubscribed.',
                                     'If you message us on WhatsApp or email, that communication happens on those services under their own policies.']],
-        ['How we use it', ['To reply to your request, prepare quotes, provide services or course information, and keep a record of enquiries. We do not sell your personal information.']],
+        ['How we use it', ['To reply to your request, prepare quotes, provide services or course information, and keep a record of enquiries. We do not sell your personal information.',
+                           'We send the newsletter only after you confirm your address by email. Every newsletter has an unsubscribe link, and you can also ask us to remove you.']],
         ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.',
                                                      'Emails about your request, including a copy of your message, are sent through our email provider, Resend.',
-                                                     'Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.',
-                                                     'If you accept analytics, Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings. Microsoft processes this data under its own privacy statement.']],
-        ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.']],
+                                                     'Newsletter addresses are kept in the same database, and the confirmation email is also sent through Resend.',
+                                                     'Our team is alerted about new requests through Telegram, which receives your name, the service you asked about and, if you book a call, its day and time.',
+                                                     'If you pay for a course online, we keep a record of the course, the fee and the payment status. Your name, email address, phone number and the amount go to our payment provider, Flutterwave, which collects your card or mobile money details on its own page. We never see or store your card number.',
+                                                     'These providers may store or process data on servers outside Rwanda.']],
+        ['Analytics', ['If you accept analytics, we load Microsoft Clarity and Google Tag Manager. Google Tag Manager is a tool that loads other tools, and we use it to load Google Analytics.',
+                       'Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings.',
+                       'Google Analytics measures visits: the pages you view, how you reached us, scrolling, downloads, clicks on links to other sites, use of our forms, your type of device and your approximate location.',
+                       'Google’s tag may also detect an email address, phone number, name or postal address on our pages, including one you enter in a form. It turns these details into a hashed code before sending them, and Google can match that code with other data it holds.',
+                       '<p>Microsoft and Google handle this data under their own policies: <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">Microsoft Privacy Statement</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a></p>']],
+        ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.',
+                               'We keep newsletter addresses until you unsubscribe, and then only to make sure we do not write to you again. Addresses that are never confirmed are deleted after about 30 days.']],
         ['Your rights', ['You may ask to see, correct or delete the personal information we hold about you by emailing %s. We handle personal data in line with applicable Rwandan data protection law.' % mail]],
-        ['Cookies', ['We use analytics cookies from Microsoft Clarity only if you click Accept on the cookie banner. If you decline, Clarity does not load. You can change your choice at any time with the Cookie settings link at the bottom of every page.',
-                     'We do not use advertising cookies. Third-party content such as the video player may set its own technical cookies.']],
+        ['Cookies', ['We use analytics cookies only if you click Accept on the cookie banner. If you decline, Microsoft Clarity, Google Tag Manager and Google Analytics do not load.',
+                     'Google Analytics sets _ga and a second cookie that starts with _ga_. They tell visitors apart and last up to two years.',
+                     'Microsoft Clarity sets _clck and _clsk to recognise your browser and link the pages of one visit. Microsoft may also set its own cookies, such as MUID, which it uses across its sites for purposes that include advertising.',
+                     'You can change your choice at any time with the Cookie settings link at the bottom of every page. Cookies that are already set stay until they expire or you clear them in your browser. Your browser also stores your choice so we do not ask again.',
+                     'We do not show adverts on this site. Third-party content such as the video player may set its own technical cookies.']],
         ['Changes', ['We may update this policy and will change the date above when we do.']],
     ], '2026-12-30')
 
@@ -498,7 +563,7 @@ def terms_page():
         ['Governing law', ['These terms are governed by the laws of the Republic of Rwanda.']],
         ['Contact', ['Questions: %s.' % mail]],
     ]
-    return _legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', sections, '2026-12-06')
+    return _legal('Terms of Service', '/terms/', 'The terms that apply when you use the ZEBRACODE website and request our services.', sections, '2026-12-06', draft=True)
 
 
 def not_found():

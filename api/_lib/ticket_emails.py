@@ -11,6 +11,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from . import db
+from .calls import spoken
 from .notify import notify_new_inquiry
 from .telegram import alert_opened, alert_reassigned
 from .tickets import team, ticket_id
@@ -22,15 +23,22 @@ SIGNATURE = "Sincerely,\nZebra Code Service Desk"
 KEEP_ID = "Please include this ticket ID in all your communications with us, by mentioning it in the subject."
 
 
-def _send(kind, to, subject, paragraphs, message=None, reply_to=SUPPORT_ADDRESS):
-    """A plain, letter-style email. ``paragraphs`` and ``message`` are plain text and escaped here."""
+def _send(kind, to, subject, paragraphs, message=None, reply_to=SUPPORT_ADDRESS, link=None, closing=()):
+    """A plain, letter-style email. All text is plain and escaped here. ``link`` is (label, url), then ``closing`` paragraphs."""
     key, sender = os.environ.get("RESEND_API_KEY"), os.environ.get("NOTIFY_FROM") or ""
     if not key:
         return {"sent": False, "reason": "email is not configured"}
     if not sender or "@resend.dev" in sender.lower():  # Resend's test sender only reaches the account owner
         return {"sent": False, "reason": "NOTIFY_FROM is not set to a verified sender"}
-    text = "\n\n".join(paragraphs)
-    body = "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in paragraphs)
+    def as_html(items):
+        return "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in items)
+
+    text = "\n\n".join([*paragraphs, *([link[1]] if link else []), *closing])
+    body = as_html(paragraphs)
+    if link:
+        body += (f'<p><a href="{html.escape(link[1])}" style="display:inline-block;padding:12px 22px;border-radius:6px;'
+                 f'background:#2f6fed;color:#ffffff;font-weight:bold;text-decoration:none">{html.escape(link[0])}</a></p>')
+    body += as_html(closing)
     if message:
         text += "\n\n----------\nTicket message:\n" + message
         body += ('<hr style="border:0;border-top:1px solid #d9dee7;margin:24px 0"><p><b>Ticket message:</b></p>'
@@ -59,7 +67,7 @@ def _one_line(value):
 def ticket_message(row):
     """What the customer submitted, as plain text."""
     estimate = f"${row['estimate_low']} – ${row['estimate_high']}" if row.get("estimate_low") else ""
-    lines = [("Service", row.get("service")), ("Project type", row.get("project_type")),
+    lines = [("Call", spoken(row.get("call_at"))), ("Service", row.get("service")), ("Project type", row.get("project_type")),
              ("Complexity", row.get("complexity")), ("Timeline", row.get("timeline")),
              ("Budget", row.get("budget")), ("Estimate", estimate)]
     details = "\n".join(f"{k}: {_one_line(v)}" for k, v in lines if v)
@@ -72,6 +80,14 @@ def _alert_team(row):
 
 def _created_to_customer(row):
     tid = ticket_id(row["id"])
+    if row.get("call_at"):
+        return _send("call booked", row["email"], f"Your free call is booked #{tid}", [
+            f"Dear {_one_line(row['name'])},",
+            f"Your free call with us is booked for {spoken(row['call_at'])}. We will call you on {_one_line(row['phone'])}, by phone or WhatsApp.",
+            "If you need to change or cancel it, reply to this email.",
+            f"Your ticket ID is #{tid} and a copy of your booking is included below.",
+            KEEP_ID, SIGNATURE,
+        ], ticket_message(row))
     return _send("ticket created", row["email"], f"Ticket created #{tid}", [
         f"Dear {_one_line(row['name'])},",
         f"Your ticket ID is #{tid} and a copy of your original message is included below.",

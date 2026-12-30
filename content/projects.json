@@ -41,6 +41,43 @@
  ],
  "projects": [
   {
+   "slug": "vuga",
+   "name": "Vuga Live Interpreter",
+   "kind": "product",
+   "cats": [
+    "products",
+    "webapps"
+   ],
+   "category": "Digital product · Language and AI",
+   "visual": "vuga",
+   "alt": "Vuga Live Interpreter home page showing English speech beside its French translation",
+   "shot": true,
+   "short": "A web app for interpreters: it writes down what the speaker says and shows the translation beside it, live.",
+   "overview": "Vuga is ZEBRACODE’s live transcription and translation app for interpreters. It keeps names, figures and agreed terms in view, so the interpreter’s attention stays on the room. It works with nine languages, including Kinyarwanda, Kiswahili, French and English.",
+   "problem": "Interpreters have to listen, remember names and figures, and speak at the same time. After the meeting, someone still has to write up what was decided.",
+   "solution": "The original and the translation move side by side with the speech, and decisions, actions and dates are collected as the meeting goes on. The audience scans a QR code and hears the interpreter live on their own phones, with nothing to install.",
+   "features": [
+    "Live transcript with the translation beside it",
+    "Glossary built from the agenda or imported from Excel",
+    "Figures, decisions, actions and dates picked out",
+    "Audience listening by QR code, without an account",
+    "Shared page for booth partners",
+    "Export to Word, PDF, plain text, CSV or subtitles"
+   ],
+   "tech": null,
+   "techNote": "",
+   "outcomes": null,
+   "link": {
+    "href": "https://vuga.zebracode.app/",
+    "label": "Visit Vuga"
+   },
+   "serviceSlugs": [
+    "web-application-development",
+    "software-development"
+   ],
+   "hidden": false
+  },
+  {
    "slug": "swiftmarket",
    "name": "SwiftMarket",
    "kind": "product",
@@ -49,19 +86,19 @@
     "webapps"
    ],
    "category": "Digital product · E-commerce",
-   "visual": "swiftmarket-dashboard",
-   "alt": "Illustrative preview of the SwiftMarket merchant dashboard with revenue chart and recent orders",
-   "short": "A hosted platform for launching and running an online store without starting from zero.",
-   "overview": "SwiftMarket is ZEBRACODE's own e-commerce platform. It lets a business set up an online store, manage products and orders, take payments and see how the store is performing, all from one place.",
-   "problem": "Small and growing businesses want to sell online but often cannot afford, or do not want to manage, a custom-built store with separate hosting.",
-   "solution": "SwiftMarket is a hosted product: sign up, set up your store, and start managing products and orders without separate hosting. A merchant dashboard serves the store owner, and a customer storefront serves their shoppers.",
+   "visual": "swiftmarket-home",
+   "alt": "SwiftMarket home page with the headline Run your business. Sell everywhere. Grow faster.",
+   "short": "A commerce platform for African businesses: online store, WhatsApp orders, Mobile Money, stock and delivery in one place. In development.",
+   "overview": "SwiftMarket is ZEBRACODE's own commerce platform, starting with Rwanda. It brings the online store, orders, payments, stock and delivery together in one dashboard. It is still in development, and sign-up will open ahead of the Rwanda pilot.",
+   "problem": "Many merchants already sell online, but across separate tools: WhatsApp messages, payment screenshots, manual stock checks and phone calls to riders. Orders get lost and there is no single record.",
+   "solution": "A merchant creates a store, adds products and shares the link or sells through WhatsApp. Orders, payments, stock and deliveries are then followed from one dashboard, and an AI assistant helps answer customers from the store’s own catalogue.",
    "features": [
-    "Store management",
-    "Product catalogue",
-    "Order management",
-    "Payments",
-    "Analytics",
-    "Customer storefront and merchant dashboard"
+    "Mobile-first online store",
+    "Ordering through WhatsApp",
+    "MTN Mobile Money, Airtel Money and cards",
+    "Products, stock, orders and customers in one dashboard",
+    "Delivery zones, riders and proof of delivery",
+    "AI help with product descriptions and customer questions"
    ],
    "tech": [
     "Next.js",
@@ -71,19 +108,15 @@
    "techNote": "Verified from the SwiftMarket deployment history.",
    "outcomes": null,
    "link": {
-    "href": "/swiftmarket/",
-    "label": "Explore SwiftMarket"
+    "href": "https://swiftmarket.app/",
+    "label": "Visit SwiftMarket"
    },
    "serviceSlugs": [
     "ready-made-products",
     "web-application-development"
    ],
-   "hidden": {
-    "$swiftmarket": {
-     "on": false,
-     "off": true
-    }
-   }
+   "hidden": false,
+   "shot": true
   },
   {
    "slug": "hotel-booking-concept",

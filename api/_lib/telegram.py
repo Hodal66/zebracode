@@ -1,6 +1,6 @@
 """Ticket alerts in the team's Telegram group. Off until TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set.
 
-Only the ticket ID, who has it, the customer's name and the service go to Telegram. Contact details
+Only the ticket ID, who has it, the customer's name, the service and the time of a booked call go to Telegram. Contact details
 and the message stay in the email and the dashboard.
 """
 import json
@@ -8,6 +8,7 @@ import os
 import urllib.error
 import urllib.request
 
+from .calls import spoken
 from .tickets import ticket_id
 
 ADMIN_URL = "https://zebracode.app/admin/"
@@ -53,13 +54,14 @@ def send(text):
 
 def _alert(title, row):
     lines = [("Assigned to", row.get("assigned_to") or "nobody yet"), ("Customer", row.get("name")),
-             ("Service", row.get("service") or row.get("project_type"))]
+             ("Service", row.get("service") or row.get("project_type")),
+             ("Call", spoken(row.get("call_at")))]
     details = "\n".join(f"{k}: {' '.join(str(v).split())}" for k, v in lines if v)
     return send(f"{title} #{ticket_id(row['id'])}\n{details}\n\nOpen the dashboard: {ADMIN_URL}")
 
 
 def alert_opened(row):
-    return _alert("New ticket", row)
+    return _alert("Free call booked" if row.get("call_at") else "New ticket", row)
 
 
 def alert_reassigned(row):

@@ -29,28 +29,28 @@
       "permanent": false
     },
     {
-      "source": "/work/swiftmarket/",
-      "destination": "/work/",
-      "permanent": false
-    },
-    {
-      "source": "/:lang(fr|sw|rw)/work/swiftmarket/",
-      "destination": "/:lang/work/",
-      "permanent": false
-    },
-    {
       "source": "/:lang(fr|sw|rw)/swiftmarket",
       "destination": "/:lang/",
       "permanent": false
     },
     {
-      "source": "/work/swiftmarket",
-      "destination": "/work/",
+      "source": "/services/ready-made-products",
+      "destination": "/services/",
       "permanent": false
     },
     {
-      "source": "/:lang(fr|sw|rw)/work/swiftmarket",
-      "destination": "/:lang/work/",
+      "source": "/services/ready-made-products/",
+      "destination": "/services/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/services/ready-made-products",
+      "destination": "/:lang/services/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(fr|sw|rw)/services/ready-made-products/",
+      "destination": "/:lang/services/",
       "permanent": false
     }
   ],

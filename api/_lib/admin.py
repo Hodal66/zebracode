@@ -1,19 +1,20 @@
-"""Admin endpoints: login, logout, list/update/archive/delete inquiries, CSV export."""
+"""Admin endpoints: login, logout, list/update/archive/delete inquiries, newsletter subscribers, CSV export."""
 import csv
 import io
 import re
 import time
 from datetime import date, datetime, timezone
 
-from . import auth, db
+from . import auth, db, subscribers
 from .core import json_response, text_response
+from .newsletter import link
 from .ticket_emails import ticket_reassigned
 from .tickets import team, ticket_id
 
 FORMULA_RE = re.compile(r"^[=+\-@\t\r]")
 EXPORT_COLS = ["ticket", "id", "created_at", "status", "assigned_to", "source", "name", "email", "phone", "company", "country", "service",
                "project_type", "complexity", "timeline", "budget", "page", "estimate_low", "estimate_high",
-               "message", "notes", "archived_at"]
+               "message", "notes", "archived_at", "call_at"]
 
 
 def public(row):
@@ -120,6 +121,8 @@ def inquiries(req):
                 return json_response(404, {"ok": False, "error": "Not found"})
             return json_response(200, {"ok": True})
         return json_response(405, {"ok": False}, [("Allow", "GET, PATCH, DELETE")])
+    except db.TimeTaken:
+        return json_response(409, {"ok": False, "error": "Another call is now booked at that time, so this one stays closed."})
     except Exception as exc:  # noqa: BLE001
         print("admin inquiries failed:", type(exc).__name__, exc)
         return json_response(500, {"ok": False, "error": "Database error. Is Neon connected?"})
@@ -148,6 +151,38 @@ def export(req):
     except Exception as exc:  # noqa: BLE001
         print("export failed:", type(exc).__name__, exc)
         return text_response(500, "Database error")
+
+
+SUBSCRIBER_COLS = ["email", "language", "confirmed_at", "unsubscribe_link"]
+
+
+def subscriber_list(req):
+    """Newsletter subscribers. ?format=csv downloads the confirmed ones, each with their unsubscribe link."""
+    ok, err = _authed(req)
+    if not ok:
+        return err
+    try:
+        if req.method == "GET":
+            rows = subscribers.everyone()
+            if req.query.get("format") == "csv":
+                out = [{**r, "language": r["lang"], "unsubscribe_link": link("unsubscribe", r["token"])}
+                       for r in rows if r["status"] == "confirmed"]
+                lines = [",".join(SUBSCRIBER_COLS)] + [",".join(_cell(r[c]) for c in SUBSCRIBER_COLS) for r in out]
+                name = f'attachment; filename="zebracode-newsletter-{date.today().isoformat()}.csv"'
+                return text_response(200, "\ufeff" + "\r\n".join(lines), "text/csv; charset=utf-8", [("Content-Disposition", name)])
+            shown = ("id", "email", "lang", "status", "page", "created_at", "confirmed_at", "unsubscribed_at")
+            return json_response(200, {"ok": True, "items": [{k: r[k] for k in shown} for r in rows]})
+        if req.method == "DELETE":
+            body, subscriber_id = _body_with_id(req)
+            if body is None:
+                return json_response(400, {"ok": False, "error": "Bad request"})
+            if not subscriber_id or not subscribers.delete(subscriber_id):
+                return json_response(404, {"ok": False, "error": "Not found"})
+            return json_response(200, {"ok": True})
+        return json_response(405, {"ok": False}, [("Allow", "GET, DELETE")])
+    except Exception as exc:  # noqa: BLE001
+        print("admin subscribers failed:", type(exc).__name__, exc)
+        return json_response(500, {"ok": False, "error": "Database error. Is Neon connected?"})
 
 
 def health(req):

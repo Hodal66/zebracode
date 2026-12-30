@@ -111,11 +111,12 @@
   var T = window.zcT = function (s, vars) { var d = window.ZC_I18N, out = (d && d[s]) || s; if (vars) Object.keys(vars).forEach(function (k) { out = out.split('{' + k + '}').join(vars[k]); }); return out; };
   var CONTACT = { email: 'info@zebracode.app' };
 
-  // ---- Microsoft Clarity analytics: loaded only after the visitor clicks Accept
+  // ---- analytics (Microsoft Clarity, and Google Analytics through Tag Manager): loaded only after the visitor clicks Accept
   (function () {
-    var KEY = 'zc-analytics-consent', choice = null, lang = document.documentElement.lang || 'en';
-    try { choice = localStorage.getItem(KEY); } catch (e) {}
-    function save(v) { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
+    // -2: the first banner named only Clarity, so an old Accept is asked again. An old Decline still counts.
+    var KEY = 'zc-analytics-consent-2', OLD = 'zc-analytics-consent', choice = null, lang = document.documentElement.lang || 'en';
+    try { choice = localStorage.getItem(KEY) || (localStorage.getItem(OLD) === 'no' ? 'no' : null); } catch (e) {}
+    function save(v) { try { localStorage.removeItem(OLD); if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} }
     function load() {
       if (window.clarity) return;
       window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
@@ -138,7 +139,7 @@
     var privacy = (lang === 'en' ? '' : '/' + lang) + '/privacy/';
     var b = document.createElement('div');
     b.className = 'consent'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', T('Cookie choice'));
-    b.innerHTML = '<p>' + T('We use Microsoft Clarity to see how visitors use this site so we can improve it. It sets cookies and records visits, with text you type hidden.') +
+    b.innerHTML = '<p>' + T('We use Google Analytics (through Google Tag Manager) and Microsoft Clarity to see how visitors use this site so we can improve it. They set cookies and record visits. Clarity hides text you type. Google may receive contact details you enter, as a hashed code.') +
       ' <a href="' + privacy + '">' + T('Privacy Policy') + '</a></p><div class="consent-btns">' +
       '<button type="button" class="btn btn-solid btn-sm" data-c="yes">' + T('Accept') + '</button>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-c="no">' + T('Decline') + '</button></div>';
@@ -155,6 +156,30 @@
   }
   window.zcPostInquiry = postInquiry;
   var params = new URLSearchParams(location.search);
+
+  // ---- newsletter signup (footer)
+  $$('form[data-newsletter]').forEach(function (form) {
+    var inp = form.elements.email, btn = $('button', form), status = $('.status', form), busy = false;
+    function say(text, cls) {
+      status.textContent = text; status.className = 'status' + (cls ? ' ' + cls : '');
+      if (cls === 'field') { status.className = 'status bad'; inp.setAttribute('aria-invalid', 'true'); inp.focus(); } else inp.removeAttribute('aria-invalid');
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var email = inp.value.trim(), label = btn.textContent;
+      if (!EMAIL_RE.test(email)) { say(email ? T('Please enter a valid email address.') : T('Please enter your email address.'), 'field'); return; }
+      busy = true; btn.disabled = true; btn.textContent = T('Sending…'); say('');
+      function done() { busy = false; btn.disabled = false; btn.textContent = label; }
+      fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, lang: document.documentElement.lang, page: location.pathname, website: form.elements.website.value }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok === true, data: j }; }); })
+        .then(function (r) {
+          done();
+          if (r.ok) { form.reset(); say(T('Almost done. Open the email we sent to {email} and confirm. If you are already subscribed, there is nothing more to do.', { email: email }), 'ok'); return; }
+          if (r.data.errors && r.data.errors.email) { say(T(r.data.errors.email), 'field'); return; }
+          say(T(r.data.error || 'We could not send the confirmation email right now. Please try again later.'), 'bad');
+        }).catch(function () { done(); say(T('We could not send the confirmation email right now. Please try again later.'), 'bad'); });
+    });
+  });
 
   $$('form[data-inquiry]').forEach(function (form) {
     var svc = form.elements.service, msg = form.elements.message, status = $('.status', form), busy = false;

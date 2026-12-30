@@ -23,11 +23,12 @@
 - [Flight Ticket Services](https://zebracode.app/services/flight-ticket-services/): Ticket search and booking assistance for personal and business travel.
 - [Study Abroad & Scholarship Assistance](https://zebracode.app/services/study-abroad-assistance/): We help students find schools and scholarships around the world, then apply with confidence.
 - [Visa Application Assistance](https://zebracode.app/services/visa-application-assistance/): Guidance through visa requirements, documents and application steps, so you apply carefully and completely.
-- [Ready-Made Products](https://zebracode.app/services/ready-made-products/): Software we've already built, ready to license and launch on quickly.
 - [Business Digitalization](https://zebracode.app/services/business-digitalization/): Moving paper-based operations onto tools that save time and reduce error.
 
 ## Work
 
+- [Vuga Live Interpreter](https://zebracode.app/work/vuga/): A web app for interpreters: it writes down what the speaker says and shows the translation beside it, live.
+- [SwiftMarket](https://zebracode.app/work/swiftmarket/): A commerce platform for African businesses: online store, WhatsApp orders, Mobile Money, stock and delivery in one place. In development.
 - [Hotel booking website](https://zebracode.app/work/hotel-booking-concept/): A design demonstration of a booking-focused hotel website with a simple search and clear room options. (concept design, not client work)
 - [Delivery tracking app](https://zebracode.app/work/delivery-tracking-concept/): A design demonstration of live delivery tracking: route map, courier details and a clear arrival time. (concept design, not client work)
 - [Payments dashboard](https://zebracode.app/work/payments-dashboard-concept/): A design demonstration of a merchant payments dashboard built for clarity at a glance. (concept design, not client work)
@@ -60,5 +61,7 @@
 
 - [About](https://zebracode.app/about/): Who ZEBRACODE is, mission and team
 - [Pricing](https://zebracode.app/pricing/): How quotes work
+- [Website care plans](https://zebracode.app/care-plans/): Monthly plans for hosting, updates, backups and support
 - [Contact](https://zebracode.app/contact/): Ways to reach the team
+- [Book a free call](https://zebracode.app/book-a-call/): Choose a day and time for a free call
 - [Start a project](https://zebracode.app/start-a-project/): Request a quote
