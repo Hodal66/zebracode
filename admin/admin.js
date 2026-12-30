@@ -172,18 +172,18 @@
   function setArchived(it, yes){
     return change('PATCH', {id:it.id, archived:yes}).then(function(ok){ if(!ok) return; toast(yes ? 'Archived' : 'Moved to inbox'); return load(); });
   }
-  var doomed = null;
+  var onYes = null;
+  // Ask first. run() does the delete and resolves when it is finished, whatever the outcome.
+  function ask(title, text, run){ onYes = run; $('confirmTitle').textContent = title; $('confirmText').textContent = text; $('confirm').showModal(); $('confirmNo').focus(); }
   function askDelete(it){
-    doomed = it; $('confirmText').textContent = 'The message from ' + it.name + ' (#' + it.ticket + ') will be removed for good. This cannot be undone. Archive it instead if you may need it later.';
-    $('confirm').showModal(); $('confirmNo').focus();
+    ask('Delete this message?', 'The message from ' + it.name + ' (#' + it.ticket + ') will be removed for good. This cannot be undone. Archive it instead if you may need it later.', function(){
+      return change('DELETE', {id:it.id}).then(function(ok){ if(ok){ toast('Deleted'); closeDrawer(); load(); } });
+    });
   }
   $('confirmNo').addEventListener('click', function(){ $('confirm').close(); });
   $('confirmYes').addEventListener('click', function(){
     var b = $('confirmYes'); b.disabled = true;
-    change('DELETE', {id:doomed.id}).then(function(ok){
-      b.disabled = false; $('confirm').close();
-      if(ok){ toast('Deleted'); closeDrawer(); load(); }
-    });
+    onYes().then(function(){ b.disabled = false; $('confirm').close(); });
   });
 
   // ---------- drawer
@@ -265,10 +265,11 @@
   $('logoutBtn').addEventListener('click', function(){ api('/api/admin/logout', {method:'POST'}).then(function(){ state.loaded = false; showLogin(); }); });
   $('refreshBtn').addEventListener('click', function(){ load().then(function(){ toast('Updated'); }); });
   $('menuBtn').addEventListener('click', function(){ $('side').classList.toggle('open'); });
-  $('navInbox').addEventListener('click', function(e){ e.preventDefault(); $('side').classList.remove('open'); window.scrollTo({top:0,behavior:'smooth'}); });
+  $('navInbox').addEventListener('click', function(e){ e.preventDefault(); $('side').classList.remove('open'); location.hash = ''; window.scrollTo({top:0,behavior:'smooth'}); });
   $('fSource').addEventListener('change', function(e){ state.source = e.target.value; state.shown = PAGE; renderTable(); });
   $('fDate').addEventListener('change', function(e){ state.days = parseInt(e.target.value, 10) || 0; state.shown = PAGE; renderTable(); });
   var timer; $('search').addEventListener('input', function(e){ clearTimeout(timer); timer = setTimeout(function(){ state.q = e.target.value.trim(); state.shown = PAGE; load(); }, 250); });
   setInterval(function(){ if(!document.hidden && !state.open && !$('app').hidden) load(); }, 60000);
+  window.zcAdmin = {api:api, el:el, toast:toast, ago:ago, full:full, avatar:avatar, iconBtn:iconBtn, line:line, ask:ask, showLogin:showLogin}; // for newsletter.js
   load();
 })();

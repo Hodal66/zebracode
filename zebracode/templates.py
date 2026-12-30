@@ -65,6 +65,20 @@ def header(path):
          'mm_services': mm_services, 'wa': wa(GENERAL_WA), 'waicon': WA_ICON}
 
 
+def newsletter_form():
+    """Signup in the footer of every page. Posts to /api/newsletter (handled by site.js)."""
+    return (
+        '<form class="foot-news" id="newsletter" data-newsletter data-clarity-mask="true" method="post" novalidate>\n'
+        '      <div class="foot-news-text"><h2>Newsletter</h2><p id="nl-about">Practical tips on websites, software and digital skills, by email. Unsubscribe at any time.</p></div>\n'
+        '      <div class="foot-news-main">\n'
+        '        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>\n'
+        '        <div class="foot-news-row"><input id="nl-email" name="email" type="email" autocomplete="email" required aria-label="Email address" placeholder="Email address" aria-describedby="nl-status nl-about"><button class="btn btn-solid" type="submit">Subscribe</button></div>\n'
+        '        <p class="foot-news-note">We will send only the newsletter to this address. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
+        '        <div class="status" id="nl-status" role="status" aria-live="polite"></div>\n'
+        '      </div></form>'
+    )
+
+
 def footer():
     def lst(items):
         out = []
@@ -81,6 +95,7 @@ def footer():
     local = lst([['/%s/' % l['slug'], l['title']] for l in LOCAL])
     return (
         '<footer class="site-footer"><div class="wrap">\n'
+        '    %(newsletter)s\n'
         '    <div class="foot-grid">\n'
         '      <div class="foot-brand">%(logo)s<p>A Kigali-based technology and digital solutions company: websites, apps, software, training and more.</p>\n'
         '        <ul class="foot-contact">\n'
@@ -99,7 +114,7 @@ def footer():
         '      <span class="legal"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a><button type="button" class="linklike" data-consent-reset>Cookie settings</button></span></div>\n'
         '  </div></footer>\n'
         '  <aside aria-label="WhatsApp"><a class="wa-float" href="%(wa)s" target="_blank" rel="noopener" aria-label="Chat with ZEBRACODE on WhatsApp (opens in a new tab)">%(waicon)s<span>WhatsApp</span></a></aside>'
-    ) % {'logo': logo_svg(), 'i_mail': icon('mail'), 'email': SITE['email'], 'i_call': icon('call'), 'wanum': SITE['waNumber'], 'phone': SITE['phone'],
+    ) % {'newsletter': newsletter_form(), 'logo': logo_svg(), 'i_mail': icon('mail'), 'email': SITE['email'], 'i_call': icon('call'), 'wanum': SITE['waNumber'], 'phone': SITE['phone'],
          'waicon': WA_ICON, 'wa': wa(GENERAL_WA), 'i_pin': icon('pin'), 'maps': SITE['mapsUrl'], 'address': SITE['address'], 'social': '\n        <p class="foot-social">%s</p>' % ''.join('<a href="%s" target="_blank" rel="noopener me">%s</a>' % (u, n) for n, u in SITE['social']),
          'services_a': services_a, 'services_b': services_b, 'company': company, 'learn': learn, 'local': local, 'year': current_year()}
 
