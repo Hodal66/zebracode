@@ -22,6 +22,7 @@ NAV = [
     {'href': '/academy/', 'label': 'Academy'},
 ] + ([{'href': '/swiftmarket/', 'label': 'SwiftMarket'}] if LAUNCHED['swiftmarket'] else []) + [
     {'href': '/pricing/', 'label': 'Pricing'},
+    {'href': '/insights/', 'label': 'Insights'},
     {'href': '/about/', 'label': 'About'},
     {'href': '/contact/', 'label': 'Contact'},
 ]
@@ -65,6 +66,20 @@ def header(path):
          'mm_services': mm_services, 'wa': wa(GENERAL_WA), 'waicon': WA_ICON}
 
 
+def newsletter_form():
+    """Signup in the footer of every page. Posts to /api/newsletter (handled by site.js)."""
+    return (
+        '<form class="foot-news" id="newsletter" data-newsletter data-clarity-mask="true" method="post" novalidate>\n'
+        '      <div class="foot-news-text"><h2>Newsletter</h2><p id="nl-about">Practical tips on websites, software and digital skills, by email. Unsubscribe at any time.</p></div>\n'
+        '      <div class="foot-news-main">\n'
+        '        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>\n'
+        '        <div class="foot-news-row"><input id="nl-email" name="email" type="email" autocomplete="email" required aria-label="Email address" placeholder="Email address" aria-describedby="nl-status nl-about"><button class="btn btn-solid" type="submit">Subscribe</button></div>\n'
+        '        <p class="foot-news-note">We will send only the newsletter to this address. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
+        '        <div class="status" id="nl-status" role="status" aria-live="polite"></div>\n'
+        '      </div></form>'
+    )
+
+
 def footer():
     def lst(items):
         out = []
@@ -81,6 +96,7 @@ def footer():
     local = lst([['/%s/' % l['slug'], l['title']] for l in LOCAL])
     return (
         '<footer class="site-footer"><div class="wrap">\n'
+        '    %(newsletter)s\n'
         '    <div class="foot-grid">\n'
         '      <div class="foot-brand">%(logo)s<p>A Kigali-based technology and digital solutions company: websites, apps, software, training and more.</p>\n'
         '        <ul class="foot-contact">\n'
@@ -99,7 +115,7 @@ def footer():
         '      <span class="legal"><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a><button type="button" class="linklike" data-consent-reset>Cookie settings</button></span></div>\n'
         '  </div></footer>\n'
         '  <aside aria-label="WhatsApp"><a class="wa-float" href="%(wa)s" target="_blank" rel="noopener" aria-label="Chat with ZEBRACODE on WhatsApp (opens in a new tab)">%(waicon)s<span>WhatsApp</span></a></aside>'
-    ) % {'logo': logo_svg(), 'i_mail': icon('mail'), 'email': SITE['email'], 'i_call': icon('call'), 'wanum': SITE['waNumber'], 'phone': SITE['phone'],
+    ) % {'newsletter': newsletter_form(), 'logo': logo_svg(), 'i_mail': icon('mail'), 'email': SITE['email'], 'i_call': icon('call'), 'wanum': SITE['waNumber'], 'phone': SITE['phone'],
          'waicon': WA_ICON, 'wa': wa(GENERAL_WA), 'i_pin': icon('pin'), 'maps': SITE['mapsUrl'], 'address': SITE['address'], 'social': '\n        <p class="foot-social">%s</p>' % ''.join('<a href="%s" target="_blank" rel="noopener me">%s</a>' % (u, n) for n, u in SITE['social']),
          'services_a': services_a, 'services_b': services_b, 'company': company, 'learn': learn, 'local': local, 'year': current_year()}
 
@@ -253,15 +269,37 @@ def inquiry_form(id, source, options, selected='', select_label='Service require
          'msg_label': msg_label, 'ph': esc(msg_placeholder), 'extra': extra, 'submit': submit, 'note': note_html}
 
 
-def contact_aside(wa_msg):
+def booking_form(id='callForm'):
+    """Free call booking: pick a day and time, then leave your details. Run by assets/booking.js."""
+    def field(name, label, type_, auto, extra=''):
+        return ('<div class="field"><label for="%(id)s-%(n)s">%(l)s</label><input id="%(id)s-%(n)s" name="%(n)s" type="%(t)s" autocomplete="%(a)s"%(x)s required aria-describedby="%(id)s-%(n)s-e">'
+                '<span class="err" id="%(id)s-%(n)s-e" role="alert"></span></div>' % {'id': id, 'n': name, 'l': label, 't': type_, 'a': auto, 'x': extra})
     return (
-        '<aside class="contact-aside"><h3>Prefer to talk?</h3>\n'
+        '<form class="form" id="%(id)s" data-clarity-mask="true" novalidate>\n'
+        '    <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>\n'
+        '    <div class="cal" id="cal"><p class="cal-msg" role="status">Loading available times…</p></div>\n'
+        '    <span class="err" id="%(id)s-call_at-e" role="alert"></span>\n'
+        '    <div class="row2">%(name)s%(email)s</div>\n'
+        '    %(phone)s\n'
+        '    <div class="field"><label for="%(id)s-message">What would you like to talk about? <em>(optional)</em></label><textarea id="%(id)s-message" name="message" rows="4"></textarea></div>\n'
+        '    <button class="btn btn-solid" type="submit">Book my free call</button>\n'
+        '    <p class="form-note">We call you at the time you choose, by phone or WhatsApp. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
+        '    <div class="status" role="status" aria-live="polite"></div>\n'
+        '  </form>'
+    ) % {'id': id, 'name': field('name', 'Full name', 'text', 'name'), 'email': field('email', 'Email address', 'email', 'email'),
+         'phone': field('phone', 'Phone / WhatsApp', 'tel', 'tel', ' placeholder="+250 …"')}
+
+
+def contact_aside(wa_msg, call=True):
+    call_item = '  <a class="c-item" href="/book-a-call/">%s<span><small>Free call</small>Choose a day and time</span></a>\n' % icon('cal') if call else ''
+    return (
+        '<aside class="contact-aside"><h3>Prefer to talk?</h3>\n%(call)s'
         '  <a class="c-item" href="%(wa)s" target="_blank" rel="noopener">%(waicon)s<span><small>WhatsApp</small>%(phone)s</span></a>\n'
         '  <a class="c-item" href="mailto:%(email)s">%(i_mail)s<span><small>Email</small>%(email)s</span></a>\n'
         '  <a class="c-item" href="tel:+%(wanum)s">%(i_call)s<span><small>Phone</small>%(phone)s</span></a>\n'
         '  <a class="c-item" href="%(maps)s" target="_blank" rel="noopener">%(i_pin)s<span><small>Location</small>%(address)s</span></a>\n'
         '  <p class="note">%(i_clock)s We usually reply %(reply)s.</p></aside>'
-    ) % {'wa': wa(wa_msg), 'waicon': WA_ICON, 'phone': SITE['phone'], 'email': SITE['email'], 'i_mail': icon('mail'), 'wanum': SITE['waNumber'], 'i_call': icon('call'),
+    ) % {'call': call_item, 'wa': wa(wa_msg), 'waicon': WA_ICON, 'phone': SITE['phone'], 'email': SITE['email'], 'i_mail': icon('mail'), 'wanum': SITE['waNumber'], 'i_call': icon('call'),
          'maps': SITE['mapsUrl'], 'i_pin': icon('pin'), 'address': SITE['address'], 'i_clock': icon('clock'), 'reply': SITE['reply']}
 
 

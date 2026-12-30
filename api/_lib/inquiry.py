@@ -1,18 +1,19 @@
-"""POST /api/inquiries - contact form + quote wizard."""
+"""POST /api/inquiries - contact form, quote wizard and free call booking."""
 import math
 import re
 
-from . import db
+from . import calls, db
 from .auth import client_ip_hash, same_origin_json
 from .core import json_response
 from .messages import (BAD_REQUEST, EMAIL_INVALID, EMAIL_REQUIRED, MESSAGE_SHORT, METHOD_NOT_ALLOWED,
-                       NAME_REQUIRED, PROJECT_TYPE_REQUIRED, RATE_LIMITED, SAVE_FAILED, VALIDATION_FAILED)
+                       NAME_REQUIRED, PHONE_REQUIRED, PROJECT_TYPE_REQUIRED, RATE_LIMITED, SAVE_FAILED,
+                       TIME_REQUIRED, TIME_TAKEN, VALIDATION_FAILED)
 from .ticket_emails import ticket_opened
 from .tickets import next_assignee, ticket_id
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
-SOURCES = ("contact", "quote", "service", "academy")
+SOURCES = ("contact", "quote", "service", "academy", "call")
 
 
 def clean(value, limit):
@@ -81,7 +82,17 @@ def handle(req):
         errors["email"] = EMAIL_REQUIRED
     elif not EMAIL_RE.match(data["email"]):
         errors["email"] = EMAIL_INVALID
-    if data["source"] != "quote" and len(data["message"]) < 10:
+    if data["source"] == "call":
+        data["service"] = data["service"] or "Free call"
+        if sum(c.isdigit() for c in data["phone"]) < 8:
+            errors["phone"] = PHONE_REQUIRED
+        if not b.get("call_at"):
+            errors["call_at"] = TIME_REQUIRED
+        else:
+            data["call_at"] = calls.parse_time(b["call_at"])
+            if not data["call_at"]:
+                errors["call_at"] = TIME_TAKEN
+    elif data["source"] != "quote" and len(data["message"]) < 10:
         errors["message"] = MESSAGE_SHORT
     if data["source"] == "quote" and not data["project_type"]:
         errors["project_type"] = PROJECT_TYPE_REQUIRED
@@ -95,6 +106,8 @@ def handle(req):
         row = auto_assign(db.insert_inquiry(data))
         ticket_opened(row)  # never blocks success: failures are swallowed inside
         return json_response(201, {"ok": True, "id": row["id"], "ticket": ticket_id(row["id"])})
+    except db.TimeTaken:  # somebody else booked it a moment ago
+        return json_response(422, {"ok": False, "error": VALIDATION_FAILED, "errors": {"call_at": TIME_TAKEN}})
     except Exception as exc:  # noqa: BLE001
         print("inquiry failed:", type(exc).__name__, exc)
         return json_response(500, {"ok": False, "error": SAVE_FAILED})

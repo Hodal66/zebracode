@@ -309,7 +309,7 @@ def decorate(html, lang, url_path, dic):
 # ---------- strings used by the browser scripts and the API (translated through the same dictionaries)
 def _js_strings():
     found = []
-    for fname in ('site.js', 'wizard.js'):
+    for fname in ('site.js', 'wizard.js', 'booking.js', 'care-plans.js'):
         src = read_text(os.path.join(ROOT, 'assets', fname))
         for m in re.finditer(r"\bT\(\s*'((?:[^'\\]|\\.)*)'", src):
             found.append(m.group(1).replace("\\'", "'"))
@@ -330,6 +330,8 @@ def _js_strings():
             found.append(m.group(2))
     from api._lib.messages import CLIENT_MESSAGES  # the API's visitor-facing messages live in one place
     found += list(CLIENT_MESSAGES)
+    from api._lib.care_plans import default_strings  # draft plans; edited text is shown as typed
+    found += default_strings()
     seen = []
     for s in found:
         if s not in seen:

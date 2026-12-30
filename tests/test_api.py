@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import unittest
+from datetime import datetime, timezone
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -15,7 +16,7 @@ for _k in ("RESEND_API_KEY", "NOTIFY_FROM", "NOTIFY_EMAIL", "TICKET_TEAM",
            "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
     os.environ.pop(_k, None)
 
-from api._lib import admin, auth, db, inquiry, ticket_emails, tickets  # noqa: E402
+from api._lib import admin, auth, calls, care_plans, db, inquiry, messages, ticket_emails, tickets  # noqa: E402
 from api._lib.core import Request  # noqa: E402
 
 HOST = "zebracode.test"
@@ -313,6 +314,77 @@ class TicketEmailTests(unittest.TestCase):
         self.assertIn('"ZC00000002"', csv)
 
 
+class CallTests(unittest.TestCase):
+    """Booking a free call. The clock is fixed: Wednesday 30 December 2026, 15:22 in Kigali."""
+    NOW = datetime(2026, 12, 30, 13, 22, tzinfo=timezone.utc)
+
+    def setUp(self):
+        db.reset_memory()
+        real, now = calls.open_times, self.NOW
+        p = mock.patch.object(calls, "open_times", lambda at=None: real(at or now))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def book(self, call_at="2027-01-05T09:00", ip="1.1.1.1", **extra):
+        return post(inquiry.handle, {"source": "call", "name": "Ada", "email": "ada@example.com",
+                                     "phone": "+250 780 000 000", "call_at": call_at, **extra}, ip=ip)
+
+    def days(self):
+        return calls.handle(Request("GET", "/", {"host": HOST})).json_body()["days"]
+
+    def test_times_on_offer(self):
+        days = self.days()
+        self.assertEqual(list(days)[:3], ["2026-12-31", "2027-01-05", "2027-01-06"])  # New Year, weekend, day in lieu
+        self.assertEqual((days["2027-01-05"][0], days["2027-01-05"][-1], len(days["2027-01-05"])), ("09:00", "16:30", 16))
+        early = calls.open_times(datetime(2026, 12, 30, 7, 10, tzinfo=timezone.utc))
+        self.assertEqual(calls.spoken(early[0]), "Wednesday 30 December 2026 at 12:30 (Kigali time)")  # three hours' notice
+        self.assertEqual(calls.handle(Request("POST", "/", {"host": HOST})).status, 405)
+
+    def test_booking_takes_the_time(self):
+        self.assertEqual(self.book().status, 201)
+        row = db.list_inquiries()[0]
+        self.assertEqual((row["source"], row["call_at"].isoformat()), ("call", "2027-01-05T07:00:00+00:00"))
+        self.assertNotIn("09:00", self.days()["2027-01-05"])
+        again = self.book(ip="2.2.2.2")
+        self.assertEqual((again.status, again.json_body()["errors"]), (422, {"call_at": messages.TIME_TAKEN}))
+
+    def test_lost_call_frees_the_time(self):
+        self.book()
+        db.update_inquiry(1, status="lost")
+        self.assertIn("09:00", self.days()["2027-01-05"])
+        self.assertEqual(self.book().status, 201)
+        cookie = {"cookie": auth.create_session_cookie().split(";")[0]}
+        r = post(admin.inquiries, {"id": 1, "status": "new"}, cookie, method="PATCH")
+        self.assertEqual(r.status, 409)
+        self.assertEqual(db.list_inquiries(status="lost")[0]["id"], 1)
+
+    def test_rejects_other_times_and_missing_details(self):
+        for bad in ("2027-01-02T09:00", "2027-01-05T09:10", "2027-01-05T17:00", "2026-12-30T16:00", "2027-06-01T09:00", "soon"):
+            self.assertEqual(self.book(bad).json_body()["errors"], {"call_at": messages.TIME_TAKEN}, bad)
+        self.assertEqual(self.book("", phone="12").json_body()["errors"],
+                         {"call_at": messages.TIME_REQUIRED, "phone": messages.PHONE_REQUIRED})
+        self.assertEqual(db.list_inquiries(), [])
+
+    def test_emails_and_alert_say_when(self):
+        sent = []
+
+        def urlopen(req, timeout=None):
+            sent.append((req.full_url, json.loads(req.data)))
+            return mock.MagicMock()
+        env = {"RESEND_API_KEY": "k", "NOTIFY_FROM": "Z <no-reply@example.com>", "TICKET_TEAM": "Muhire Gilbert <one@example.com>",
+               "TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "-1"}
+        with mock.patch.dict(os.environ, env), mock.patch.object(ticket_emails.urllib.request, "urlopen", urlopen):
+            self.assertEqual(self.book().status, 201)
+        when = "Tuesday 5 January 2027 at 09:00 (Kigali time)"
+        customer = [m for u, m in sent if m.get("to") == ["ada@example.com"]]
+        self.assertEqual(customer[0]["subject"], "Your free call is booked #ZC00000001")
+        self.assertIn(when, customer[0]["text"])
+        self.assertIn(when, next(m for u, m in sent if m.get("to") == ["one@example.com"])["text"])
+        telegram = next(m for u, m in sent if "telegram" in u)["text"]
+        self.assertIn("Free call booked", telegram)
+        self.assertIn(when, telegram)
+
+
 class TelegramTests(unittest.TestCase):
     """Telegram is captured at the HTTP call, so nothing leaves the machine."""
 
@@ -375,6 +447,55 @@ class TelegramTests(unittest.TestCase):
         self.assertEqual([m["chat_id"] for _, m in self.calls], ["-100", -200])
 
 
+class CarePlanTests(unittest.TestCase):
+    PLAN = {"name": "Standard", "summary": "For shops", "price": 25000, "popular": True, "visible": True, "items": ["Hosting", " ", "Backups"]}
+
+    def setUp(self):
+        care_plans.reset_memory()
+        r = post(admin.login, {"email": "admin@example.com", "password": "correct horse battery"})
+        self.cookie = {"cookie": r.get("set-cookie").split(";")[0]}
+
+    def get(self, query="", cookie=None):
+        return care_plans.handle(Request("GET", "/api/plans" + query, {"host": HOST, **(cookie or {})}))
+
+    def put(self, *plans, **extra):
+        return post(care_plans.handle, {"currency": "RWF", "plans": list(plans), **extra}, self.cookie, method="PUT")
+
+    def test_drafts_are_never_public(self):
+        self.assertEqual(self.get().json_body()["plans"], [])
+        body = self.get("?all=1", self.cookie).json_body()
+        self.assertFalse(body["saved"])
+        self.assertEqual(len(body["plans"]), 3)
+        self.assertTrue(all(p["price"] is None and not p["visible"] for p in body["plans"]))
+        care_plans.validate(body)  # the drafts can be saved as they are
+
+    def test_save_and_publish(self):
+        r = self.put(self.PLAN, {**self.PLAN, "name": "Hidden", "visible": False, "price": None})
+        self.assertEqual(r.status, 200)
+        body = self.get().json_body()
+        self.assertEqual(body, {"ok": True, "currency": "RWF", "plans": [
+            {"name": "Standard", "summary": "For shops", "price": 25000, "popular": True, "items": ["Hosting", "Backups"]}]})
+        self.assertEqual([p["name"] for p in self.get("?all=1", self.cookie).json_body()["plans"]], ["Standard", "Hidden"])
+        self.assertEqual(self.put().status, 200)  # removing every plan does not bring the drafts back
+        self.assertEqual(self.get("?all=1", self.cookie).json_body()["plans"], [])
+
+    def test_admin_only(self):
+        self.assertEqual(self.get("?all=1").status, 401)
+        self.assertEqual(post(care_plans.handle, {"currency": "RWF", "plans": []}, method="PUT").status, 401)
+        self.assertEqual(post(care_plans.handle, {"currency": "RWF", "plans": []}, {**self.cookie, "origin": "https://evil.example"}, method="PUT").status, 400)
+        self.assertEqual(post(care_plans.handle, {}, self.cookie).status, 405)
+
+    def test_rejects_bad_plans_and_keeps_the_old_ones(self):
+        self.put(self.PLAN)
+        bad = [{"name": ""}, {"name": "x" * 31}, {"price": 0}, {"price": -5}, {"price": 9.5}, {"price": "25000"}, {"price": True}, {"items": []}, {"items": ["y" * 121]}]
+        for change in bad:
+            self.assertEqual(self.put({**self.PLAN, **change}).status, 422, change)
+        self.assertEqual(self.put(self.PLAN, {**self.PLAN, "name": "standard"}).status, 422)
+        self.assertEqual(self.put(*[{**self.PLAN, "name": str(i)} for i in range(5)]).status, 422)
+        self.assertEqual(self.put(self.PLAN, currency="EUR").status, 422)
+        self.assertEqual(self.get().json_body()["plans"][0]["price"], 25000)
+
+
 class HealthTests(unittest.TestCase):
     def test_health_memory(self):
         r = admin.health(Request("GET", "/api/health"))
@@ -424,7 +545,7 @@ class HttpEntrypointTests(unittest.TestCase):
         import re
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         files = glob.glob(os.path.join(root, "api", "*.py")) + glob.glob(os.path.join(root, "api", "admin", "*.py"))
-        self.assertEqual(len(files), 6)
+        self.assertEqual(len(files), 10)
         for f in files:  # Vercel's entrypoint detection needs this exact shape
             self.assertRegex(open(f).read(), r"(?m)^class handler\(BaseHTTPRequestHandler\):")
 

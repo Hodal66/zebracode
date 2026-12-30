@@ -10,7 +10,12 @@ from datetime import datetime, timezone
 
 from .tickets import parse_ticket
 
+class TimeTaken(Exception):
+    """Another call is already booked at that time."""
+
+
 STATUSES = ["new", "in_progress", "won", "lost", "spam"]
+CALL_FREED = ("lost", "spam")  # a call with one of these statuses gives its time back
 
 _memory = []
 _mem_id = 0
@@ -43,6 +48,8 @@ SCHEMA = [
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS page TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS assigned_to TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS call_at TIMESTAMPTZ",
+    "CREATE UNIQUE INDEX IF NOT EXISTS inquiries_call_idx ON inquiries (call_at) WHERE status NOT IN ('lost', 'spam')",
     "CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries (created_at DESC)",
 ]
 
@@ -75,6 +82,17 @@ def _connect():
 
 def _query(sql, params=(), fetch="all"):
     """Run one statement on a fresh connection (commits on success, then closes)."""
+    import psycopg
+
+    try:
+        return _run(sql, params, fetch)
+    except psycopg.errors.UniqueViolation as exc:
+        if exc.diag.constraint_name == "inquiries_call_idx":
+            raise TimeTaken from None
+        raise
+
+
+def _run(sql, params, fetch):
     with _connect() as conn:
         cur = conn.execute(sql, params)
         if fetch == "none" or cur.description is None:
@@ -121,7 +139,23 @@ def recent_count_by_address(address, minutes=60):
 
 
 COLS = ("source", "name", "email", "phone", "company", "country", "service", "message", "project_type",
-        "complexity", "timeline", "estimate_low", "estimate_high", "ip_hash", "user_agent", "budget", "page")
+        "complexity", "timeline", "estimate_low", "estimate_high", "ip_hash", "user_agent", "budget", "page", "call_at")
+
+
+def _memory_call_check(call_at, status, inquiry_id=None):
+    """What the unique index does in Postgres."""
+    if call_at and status not in CALL_FREED and any(
+            r["call_at"] == call_at and r["status"] not in CALL_FREED and r["id"] != inquiry_id for r in _memory):
+        raise TimeTaken
+
+
+def booked_calls():
+    """The times of all upcoming calls."""
+    init()
+    now = datetime.now(timezone.utc)
+    if use_memory():
+        return {r["call_at"] for r in _memory if r["call_at"] and r["call_at"] > now and r["status"] not in CALL_FREED}
+    return {r["call_at"] for r in _query("SELECT call_at FROM inquiries WHERE call_at > now() AND status NOT IN ('lost', 'spam')")}
 
 
 def insert_inquiry(d):
@@ -132,6 +166,7 @@ def insert_inquiry(d):
     values["page"] = values["page"] or ""
     if use_memory():
         with _lock:
+            _memory_call_check(values["call_at"], "new")
             _mem_id += 1
             row = {"id": _mem_id, "created_at": datetime.now(timezone.utc), "status": "new", "notes": "", "assigned_to": "",
                    "archived_at": None, **values}
@@ -203,6 +238,7 @@ def update_inquiry(inquiry_id, status=None, notes=None):
             if row is None:
                 return None
             if status is not None:
+                _memory_call_check(row["call_at"], status, inquiry_id)
                 row["status"] = status
             if notes is not None:
                 row["notes"] = notes
