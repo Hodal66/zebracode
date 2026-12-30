@@ -24,7 +24,7 @@ def page_list():
     out += [('/%s/' % l['slug'], P.local_page(l)) for l in LOCAL]
     if LAUNCHED['swiftmarket']:
         out.append(('/swiftmarket/', P.swiftmarket_page()))
-    out += [('/pricing/', P.pricing_page()), ('/about/', P.about_page()), ('/contact/', P.contact_page()), ('/start-a-project/', P.start_page()),
+    out += [('/pricing/', P.pricing_page()), ('/about/', P.about_page()), ('/contact/', P.contact_page()), ('/book-a-call/', P.call_page()), ('/start-a-project/', P.start_page()),
             ('/privacy/', P.privacy_page()), ('/terms/', P.terms_page())]
     return out
 
@@ -74,6 +74,7 @@ def llms_txt():
         '- [About](%s/about/): Who ZEBRACODE is, mission and team' % u,
         '- [Pricing](%s/pricing/): %s' % (u, 'SwiftMarket plans' if LAUNCHED['swiftmarket'] else 'How quotes work'),
         '- [Contact](%s/contact/): Ways to reach the team' % u,
+        '- [Book a free call](%s/book-a-call/): Choose a day and time for a free call' % u,
         '- [Start a project](%s/start-a-project/): Request a quote' % u,
     ]
     return '\n'.join(lines) + '\n'

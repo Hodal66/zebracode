@@ -1,7 +1,7 @@
 (function(){
   var STATUS = {new:'New', in_progress:'In progress', won:'Won', lost:'Lost', spam:'Spam'};
   var COLOR = {new:'var(--new)', in_progress:'var(--prog)', won:'var(--won)', lost:'var(--lost)', spam:'var(--spam)'};
-  var SOURCE = {contact:'Contact form', quote:'Quote wizard', service:'Service request', academy:'Academy'};
+  var SOURCE = {contact:'Contact form', quote:'Quote wizard', service:'Service request', academy:'Academy', call:'Free call'};
   var PALETTE = ['#2f6fed','#7c5cff','#0ea5a4','#e0782b','#d4466a','#3b9d5f'];
   var PAGE = 40;
   var state = {items:[], counts:{}, team:[], archived:0, inArchive:false, status:'', q:'', source:'', days:0, shown:PAGE, open:null, loaded:false};
@@ -28,6 +28,8 @@
     return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   }
   function full(d){ var x = new Date(d); return x.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}) + ' · ' + x.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
+  // Calls are always shown in Kigali time, wherever the dashboard is opened.
+  function callTime(d){ return new Date(d).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Kigali'}); }
   function initials(n){ var p = String(n||'?').trim().split(/\s+/); return ((p[0]||'?')[0] + (p.length > 1 ? p[p.length-1][0] : '')).toUpperCase(); }
   function tint(n){ var h = 0; for(var i = 0; i < n.length; i++) h = (h*31 + n.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
   function avatar(n, cls){ var a = el('span','av' + (cls ? ' ' + cls : ''), initials(n)); a.style.background = tint(n||'?'); return a; }
@@ -48,7 +50,11 @@
   }
   function filtered(){
     var cutoff = state.days ? Date.now() - state.days*86400000 : 0;
-    return state.items.filter(function(it){ return (!state.source || it.source === state.source) && (!cutoff || new Date(it.created_at).getTime() >= cutoff); });
+    var out = state.items.filter(function(it){ return (!state.source || it.source === state.source) && (!cutoff || new Date(it.created_at).getTime() >= cutoff); });
+    if(state.source !== 'call') return out;
+    // Free calls: the next call first, past calls at the end
+    var now = Date.now(), at = function(it){ var t = new Date(it.call_at).getTime(); return t + 1800000 > now ? t : 1e15 - t; };
+    return out.sort(function(a,b){ return at(a) - at(b); });
   }
 
   // ---------- rendering
@@ -130,7 +136,7 @@
       var who = el('div','who'); who.appendChild(avatar(it.name));
       var wt = el('div'); wt.style.minWidth = 0; wt.appendChild(el('b',null,it.name)); wt.appendChild(el('span',null,it.email)); who.appendChild(wt);
       var what = el('div','what'); var b = el('b'); b.appendChild(el('span','chip',SOURCE[it.source] || it.source));
-      b.appendChild(document.createTextNode(it.source === 'quote' ? (it.project_type || 'Quote request') : (it.service || 'General inquiry'))); what.appendChild(b);
+      b.appendChild(document.createTextNode(it.call_at ? callTime(it.call_at) : it.source === 'quote' ? (it.project_type || 'Quote request') : (it.service || 'General inquiry'))); what.appendChild(b);
       what.appendChild(el('span',null, it.source === 'quote' ? ([it.complexity, it.timeline].filter(Boolean).join(' · ')) : (it.message || '').slice(0,80)));
       var bud = el('span','muted budget', it.budget || (it.estimate_low ? '$' + it.estimate_low + '–' + it.estimate_high : '–'));
       var when = el('span','muted when', ago(it.created_at)); when.title = full(it.created_at);
@@ -212,7 +218,7 @@
     sel.value = was; body.appendChild(sel);
     body.appendChild(el('p','muted','Set automatically for new tickets. If you change it, the customer and the new person each get an email.'));
     var dl = el('dl','dl');
-    [['Received', full(it.created_at)],['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],['Budget',it.budget],['Estimate', it.estimate_low ? '$' + it.estimate_low + ' – $' + it.estimate_high : ''],['Sent from',it.page]]
+    [['Call', it.call_at ? callTime(it.call_at) + ' (Kigali time). To cancel, mark it Lost or delete it; the time opens again.' : ''],['Received', full(it.created_at)],['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],['Budget',it.budget],['Estimate', it.estimate_low ? '$' + it.estimate_low + ' – $' + it.estimate_high : ''],['Sent from',it.page]]
       .forEach(function(p){ if(!p[1]) return; dl.appendChild(el('dt',null,p[0])); dl.appendChild(el('dd',null,p[1])); });
     body.appendChild(el('label',null,'Details')); body.appendChild(dl);
     if(it.message){ body.appendChild(el('label',null,'Message')); body.appendChild(el('div','msgbox',it.message)); }

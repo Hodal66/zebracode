@@ -219,6 +219,21 @@ h1.display{font-size:clamp(2.5rem,5.2vw,4.4rem);max-width:13ch;margin-bottom:22p
 .form .btn{justify-self:start;min-width:200px}
 .form-note{font-size:.82rem;margin:0}.form-note a{text-decoration:underline}
 .status{font-size:.92rem;min-height:1.3em}.status.ok{color:var(--ok);font-weight:600}.status.bad{color:var(--err)}.sec-dark .status.ok{color:#5be39b}.sec-dark .status.bad{color:#ff9d9d}
+/* free call calendar (assets/booking.js) */
+.cal{border:1.5px solid var(--line);border-radius:12px;padding:20px;min-height:330px}
+.cal-msg{margin:0}.cal-msg a{text-decoration:underline}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cal-head strong{font:600 1.05rem var(--f-head)}
+.cal-nav{width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:1.1rem}.cal-nav:hover:not([disabled]){border-color:var(--blue)}.cal-nav[disabled]{opacity:.35;cursor:not-allowed}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid span{font-size:.74rem;font-weight:700;color:var(--muted);padding:6px 0}
+.cal-day{height:44px;border:1.5px solid transparent;border-radius:8px;background:var(--blue-soft);color:var(--blue-d);font-weight:700}
+.cal-day[disabled]{background:none;color:#8b929b;font-weight:500;cursor:default}
+.cal-day:hover:not([disabled]),.cal-time:hover{border-color:var(--blue)}
+.cal-day.on,.cal-time.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cal-times{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.cal-times p{margin:0 0 10px;font-size:.92rem}.cal-times p b{color:var(--text)}
+.cal-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.cal-time{min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-weight:600;color:var(--text)}
+.cal-pick{margin:14px 0 0!important;font-weight:600;color:var(--text)}
 .contact-aside{padding:28px;border:1px solid var(--line-d);border-radius:12px;background:var(--navy-2);display:grid;gap:6px;color:#e7e9ee}
 .req-grid.light .contact-aside,.light .contact-aside{background:var(--navy)}
 .contact-aside h3{color:#fff;margin:0 0 10px}

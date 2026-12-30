@@ -11,6 +11,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from . import db
+from .calls import spoken
 from .notify import notify_new_inquiry
 from .telegram import alert_opened, alert_reassigned
 from .tickets import team, ticket_id
@@ -59,7 +60,7 @@ def _one_line(value):
 def ticket_message(row):
     """What the customer submitted, as plain text."""
     estimate = f"${row['estimate_low']} – ${row['estimate_high']}" if row.get("estimate_low") else ""
-    lines = [("Service", row.get("service")), ("Project type", row.get("project_type")),
+    lines = [("Call", spoken(row.get("call_at"))), ("Service", row.get("service")), ("Project type", row.get("project_type")),
              ("Complexity", row.get("complexity")), ("Timeline", row.get("timeline")),
              ("Budget", row.get("budget")), ("Estimate", estimate)]
     details = "\n".join(f"{k}: {_one_line(v)}" for k, v in lines if v)
@@ -72,6 +73,14 @@ def _alert_team(row):
 
 def _created_to_customer(row):
     tid = ticket_id(row["id"])
+    if row.get("call_at"):
+        return _send("call booked", row["email"], f"Your free call is booked #{tid}", [
+            f"Dear {_one_line(row['name'])},",
+            f"Your free call with us is booked for {spoken(row['call_at'])}. We will call you on {_one_line(row['phone'])}, by phone or WhatsApp.",
+            "If you need to change or cancel it, reply to this email.",
+            f"Your ticket ID is #{tid} and a copy of your booking is included below.",
+            KEEP_ID, SIGNATURE,
+        ], ticket_message(row))
     return _send("ticket created", row["email"], f"Ticket created #{tid}", [
         f"Dear {_one_line(row['name'])},",
         f"Your ticket ID is #{tid} and a copy of your original message is included below.",

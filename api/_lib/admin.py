@@ -13,7 +13,7 @@ from .tickets import team, ticket_id
 FORMULA_RE = re.compile(r"^[=+\-@\t\r]")
 EXPORT_COLS = ["ticket", "id", "created_at", "status", "assigned_to", "source", "name", "email", "phone", "company", "country", "service",
                "project_type", "complexity", "timeline", "budget", "page", "estimate_low", "estimate_high",
-               "message", "notes", "archived_at"]
+               "message", "notes", "archived_at", "call_at"]
 
 
 def public(row):
@@ -120,6 +120,8 @@ def inquiries(req):
                 return json_response(404, {"ok": False, "error": "Not found"})
             return json_response(200, {"ok": True})
         return json_response(405, {"ok": False}, [("Allow", "GET, PATCH, DELETE")])
+    except db.TimeTaken:
+        return json_response(409, {"ok": False, "error": "Another call is now booked at that time, so this one stays closed."})
     except Exception as exc:  # noqa: BLE001
         print("admin inquiries failed:", type(exc).__name__, exc)
         return json_response(500, {"ok": False, "error": "Database error. Is Neon connected?"})

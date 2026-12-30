@@ -4,6 +4,8 @@ import json
 import os
 import urllib.request
 
+from .calls import spoken
+
 
 def notify_new_inquiry(row):
     key = os.environ.get("RESEND_API_KEY")
@@ -17,7 +19,7 @@ def notify_new_inquiry(row):
         ("Phone", row.get("phone")), ("Company", row.get("company")), ("Country", row.get("country")),
         ("Service", row.get("service")), ("Project type", row.get("project_type")),
         ("Complexity", row.get("complexity")), ("Timeline", row.get("timeline")),
-        ("Budget", row.get("budget")), ("Page", row.get("page")), ("Estimate", est),
+        ("Budget", row.get("budget")), ("Call", spoken(row.get("call_at"))), ("Page", row.get("page")), ("Estimate", est),
     ]
     rows = "".join(f"<tr><td><b>{k}</b></td><td>{html.escape(str(v))}</td></tr>" for k, v in lines if v)
     body = (f"<h2>New ZEBRACODE inquiry #{row.get('id')}</h2><table cellpadding=\"6\">{rows}</table>"

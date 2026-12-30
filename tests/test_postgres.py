@@ -53,6 +53,21 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in db.list_inquiries(archived=None)], [2])
         self.assertTrue(db.ping().startswith("PostgreSQL"))
 
+    def test_one_call_per_time(self):
+        from datetime import datetime, timedelta, timezone
+        db = self.db
+        at = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=2)
+        call = {**{c: "" for c in db.COLS}, "source": "call", "name": "Ada", "email": "a@b.co", "estimate_low": None, "estimate_high": None, "call_at": at}
+        db.insert_inquiry(call)
+        self.assertEqual(db.booked_calls(), {at})
+        with self.assertRaises(db.TimeTaken):
+            db.insert_inquiry(call)
+        db.update_inquiry(1, status="lost")
+        self.assertEqual(db.booked_calls(), set())
+        db.insert_inquiry(call)
+        with self.assertRaises(db.TimeTaken):
+            db.update_inquiry(1, status="new")
+
     def test_full_endpoint(self):
         from api._lib import inquiry
         from api._lib.core import Request
