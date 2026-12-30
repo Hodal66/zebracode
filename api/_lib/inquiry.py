@@ -2,7 +2,7 @@
 import math
 import re
 
-from . import calls, db
+from . import calcom, calls, db
 from .auth import client_ip_hash, same_origin_json
 from .core import json_response
 from .messages import (BAD_REQUEST, EMAIL_INVALID, EMAIL_REQUIRED, MESSAGE_SHORT, METHOD_NOT_ALLOWED,
@@ -103,8 +103,12 @@ def handle(req):
         data["ip_hash"] = client_ip_hash(req)
         if db.recent_count_by_ip(data["ip_hash"], 10) >= 5:
             return json_response(429, {"ok": False, "error": RATE_LIMITED})
+        if data.get("call_at") and calls.clashes(data["call_at"], calcom.busy(fresh=True)):
+            raise db.TimeTaken
         row = auto_assign(db.insert_inquiry(data))
         ticket_opened(row)  # never blocks success: failures are swallowed inside
+        if row.get("call_at"):
+            calcom.add_call(row, calls.MINUTES)  # the same goes for this: the dashboard shows calls that are not there
         return json_response(201, {"ok": True, "id": row["id"], "ticket": ticket_id(row["id"])})
     except db.TimeTaken:  # somebody else booked it a moment ago
         return json_response(422, {"ok": False, "error": VALIDATION_FAILED, "errors": {"call_at": TIME_TAKEN}})

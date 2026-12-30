@@ -1,18 +1,16 @@
 """How customers can pay: the Flutterwave connection, and "other ways to pay" (accounts they pay into directly).
 
-Both are managed in the dashboard at /admin/payments/ and are not tied to one product. The Flutterwave secret key
+Both are managed in the dashboard at /admin/integrations/ and are not tied to one product. The Flutterwave secret key
 and hash are stored encrypted (Fernet, key derived from SESSION_SECRET), and are never sent back to a browser.
 If SESSION_SECRET changes they can no longer be read, and Flutterwave has to be connected again.
 """
-import base64
-import hashlib
-import hmac
 import re
 import threading
 
 from . import auth, db, flutterwave
 from .core import json_response
 from .inquiry import clean
+from .integrations import seal, unseal
 
 KINDS = ("mobile_money", "bank", "other")
 OPTIONS = {"card": "card", "momo": "mobilemoneyrwanda"}  # our switch -> Flutterwave's name
@@ -66,21 +64,6 @@ def init():
     _ready = True
 
 
-# ---------- encryption
-def _box():
-    from cryptography.fernet import Fernet  # loaded only when a key is read or saved
-    key = hmac.new(auth._secret(), b"zebracode payment gateway v1", hashlib.sha256).digest()
-    return Fernet(base64.urlsafe_b64encode(key))
-
-
-def _seal(text):
-    return _box().encrypt(text.encode()).decode()
-
-
-def _open(token):
-    return _box().decrypt(token.encode()).decode()
-
-
 # ---------- the Flutterwave connection
 def _row():
     init()
@@ -95,7 +78,7 @@ def gateway():
     if not row:
         return None
     try:
-        return {"key": _open(row["secret_key"]), "hash": _open(row["secret_hash"]),
+        return {"key": unseal(row["secret_key"]), "hash": unseal(row["secret_hash"]),
                 **{k: row[k] for k in ("test", "card", "momo")}}
     except Exception as exc:  # noqa: BLE001 - SESSION_SECRET changed since the key was saved
         print("saved Flutterwave key cannot be read:", type(exc).__name__)
@@ -117,7 +100,7 @@ def ways_to_pay(gate, req):
 
 
 def _save_gateway(key, secret_hash):
-    values = (_seal(key), _seal(secret_hash), key.startswith("FLWSECK_TEST"))
+    values = (seal(key), seal(secret_hash), key.startswith("FLWSECK_TEST"))
     if db.use_memory():
         _gateway.update({"card": True, "momo": True, **_gateway, **dict(zip(("secret_key", "secret_hash", "test"), values))})
         return

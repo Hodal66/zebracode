@@ -68,6 +68,8 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | `/api/health` | GET | is the API up and the database reachable (no secrets) |
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
 | `/api/admin/inquiries` | GET, PATCH, DELETE | list/search (also by ticket ID; `archived=1` lists the archive), update status, notes and assignee, archive or restore, delete for good |
+| `/api/admin/inquiries?view=calendar&month=2027-01` | GET | the dashboard calendar: calls booked on the website and on Cal.com. POST `{id, add_to_cal: true}` to `/api/admin/inquiries` puts a call on Cal.com |
+| `/api/admin/calcom` | GET, POST, PATCH, DELETE | Cal.com connection (a rewrite to `/api/admin/inquiries`) |
 | `/api/admin/academy` | GET, POST, PATCH, DELETE | courses, registrations and confirming payments |
 | `/api/admin/payments` | GET, POST, PATCH, DELETE | Flutterwave connection and other ways to pay (a rewrite to `/api/admin/academy`) |
 | `/api/admin/subscribers` | GET, DELETE | newsletter subscribers; `format=csv` exports the confirmed ones with their unsubscribe links |
@@ -97,12 +99,22 @@ The plans on `/care-plans/` are edited at `/admin/care-plans/`: name, price, cur
 
 **Notification bell** (`admin/bell.js`, on every dashboard page): new students, reported and online payments, requests, booked calls and confirmed newsletter subscribers, each linking to its record. It reads `/api/admin/inquiries?view=notices` once a minute. Payments to confirm stay counted until someone confirms them; the rest count as new until the bell is opened in that browser.
 
-**Payment methods** (`/admin/payments/`): connect Flutterwave with its secret key and a secret hash, and list the accounts customers can pay into directly. A direct payment is reported by the customer and confirmed by you under Students (`/admin/academy/#students`).
+**Payments** (`/admin/integrations/`): connect Flutterwave with its secret key and a secret hash, and list the accounts customers can pay into directly. A direct payment is reported by the customer and confirmed by you under Students (`/admin/academy/#students`).
 
 - The key and hash are stored encrypted with a key made from `SESSION_SECRET`. If that variable changes, connect Flutterwave again.
 - With a test key (`FLWSECK_TEST-...`) only a signed-in admin sees online payment. Preview deployments share the live database, so registrations made there are real records.
 - In Flutterwave, set the webhook URL to `https://zebracode.app/api/payments/flutterwave` with the same secret hash.
 - A payment counts as paid only after asking Flutterwave for it by reference and comparing the amount and currency (RWF). Anything else is marked "Check amount". Refunds are made in Flutterwave; the dashboard only records them.
+
+## Integrations and the bookings calendar
+
+`/admin/integrations/` holds every outside service: Cal.com, Flutterwave and the other ways to pay. To add one, give it a section on that page, a script next to `calcom.js`, and a module like `api/_lib/calcom.py`; `api/_lib/integrations.py` stores its settings encrypted.
+
+**Cal.com** (`api/_lib/calcom.py`): connect it with an API key (Cal.com, Settings, Developer, API keys) and choose the event type for website calls. Keys expire after at most 365 days; then the calendar says so and a new key is needed.
+
+- A call booked on the website is also created on Cal.com. If that fails the booking still stands, and the calendar offers "Add to Cal.com".
+- A live Cal.com booking takes its time off the website. If Cal.com cannot be reached, visitors can still book.
+- Marking a call Lost or Spam, or deleting it, cancels it on Cal.com. A call moved or cancelled on Cal.com is updated here the next time bookings are read (dashboard or booking page, at most once a minute).
 
 The API has 12 function files, the most a Vercel Hobby deployment may have. Add new endpoints to an existing file with a rewrite in `vercel.json`, as `/api/admin/payments` does.
 
@@ -111,7 +123,7 @@ The API has 12 function files, the most a Vercel Hobby deployment may have. Add 
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Neon connection string (added by the Vercel ↔ Neon integration) |
-| `SESSION_SECRET` | yes | 24+ random characters; signs the admin session cookie and encrypts the saved Flutterwave key |
+| `SESSION_SECRET` | yes | 24+ random characters; signs the admin session cookie and encrypts the saved Flutterwave and Cal.com keys |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | admin dashboard login |
 | `RESEND_API_KEY` | for emails | turns on all emails: team alert, "ticket created", "ticket assigned" |
 | `NOTIFY_FROM` | for ticket emails | sender on a domain verified in Resend, e.g. `Zebra Code <no-reply@zebracode.app>`. Without it only the team alert is attempted |

@@ -1,4 +1,4 @@
-/* Shared by /admin/academy/ and /admin/payments/: theme, menu, session, drawer, forms. */
+/* Shared by /admin/academy/ and /admin/integrations/: theme, menu, session, drawer, forms. */
 window.ZA = (function () {
   var $ = function (id) { return document.getElementById(id); }, opener = null;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }

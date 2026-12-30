@@ -5,7 +5,7 @@ import re
 import time
 from datetime import date, datetime, timezone
 
-from . import academy_store, auth, db, subscribers
+from . import academy_store, auth, bookings, calcom, calls, db, subscribers
 from .core import json_response, text_response
 from .newsletter import link
 from .ticket_emails import ticket_reassigned
@@ -120,14 +120,37 @@ def notices():
     return json_response(200, {"ok": True, "items": out[:max(NOTICES, todo)], "to_confirm": todo})
 
 
+def _call_changed(before, after):
+    """Keep Cal.com in step when a call is given up or taken back. Returns '' or what the team should know."""
+    freed = after is None or after["status"] in db.CALL_FREED
+    if not before.get("call_at") or freed == (before["status"] in db.CALL_FREED):
+        return ""
+    if freed:
+        problem = calcom.cancel_call(before)
+        return f"It could not be cancelled on Cal.com, please cancel it there. {problem}." if problem else ""
+    if after["call_at"] > datetime.now(timezone.utc) and not after.get("cal_uid") and calcom.connection():
+        problem = calcom.add_call(after, calls.MINUTES)
+        return f"It is not on Cal.com. {problem}." if problem else ""
+    return ""
+
+
 def inquiries(req):
     ok, err = _authed(req)
     if not ok:
         return err
     try:
+        if req.query.get("do") == "calcom" or req.path.endswith("/admin/calcom"):
+            return calcom.admin(req, calls.MINUTES)
+        if req.method == "POST":
+            body, inquiry_id = _body_with_id(req)
+            if body is None or body.get("add_to_cal") is not True:
+                return json_response(400, {"ok": False, "error": "Bad request"})
+            return bookings.add_to_cal(inquiry_id)
         if req.method == "GET":
             if req.query.get("view") == "notices":
                 return notices()
+            if req.query.get("view") == "calendar":
+                return bookings.calendar(req)
             status = req.query.get("status", "")
             status = status if status in db.STATUSES else ""
             q = req.query.get("q", "")[:100]
@@ -153,9 +176,14 @@ def inquiries(req):
                 return json_response(422, {"ok": False, "error": "Invalid archived value"})
             if not inquiry_id or (not patch and assignee is None and archived is None):
                 return json_response(422, {"ok": False, "error": "Nothing to update"})
+            before = db.get_inquiry(inquiry_id)
+            if (before and before.get("call_at") and not before.get("cal_uid") and before["status"] in db.CALL_FREED
+                    and patch.get("status", "lost") not in db.CALL_FREED and calls.clashes(before["call_at"], calcom.busy(fresh=True))):
+                raise db.TimeTaken
             row = db.update_inquiry(inquiry_id, **patch)
-            if not row:
+            if not before or not row:
                 return json_response(404, {"ok": False, "error": "Not found"})
+            warning = _call_changed(before, row)
             if archived is not None:
                 row = db.archive_inquiry(inquiry_id, archived) or row
             emails = None
@@ -164,15 +192,16 @@ def inquiries(req):
                 row = changed
                 if assignee and row["status"] != "spam":  # never write to a spammer
                     emails = ticket_reassigned(row)
-            return json_response(200, {"ok": True, "item": public(row), "emails": emails})
+            return json_response(200, {"ok": True, "item": public(row), "emails": emails, "warning": warning})
         if req.method == "DELETE":
             body, inquiry_id = _body_with_id(req)
             if body is None:
                 return json_response(400, {"ok": False, "error": "Bad request"})
-            if not inquiry_id or not db.delete_inquiry(inquiry_id):
+            before = db.get_inquiry(inquiry_id) if inquiry_id else None
+            if not before or not db.delete_inquiry(inquiry_id):
                 return json_response(404, {"ok": False, "error": "Not found"})
-            return json_response(200, {"ok": True})
-        return json_response(405, {"ok": False}, [("Allow", "GET, PATCH, DELETE")])
+            return json_response(200, {"ok": True, "warning": _call_changed(before, None)})
+        return json_response(405, {"ok": False}, [("Allow", "GET, POST, PATCH, DELETE")])
     except db.TimeTaken:
         return json_response(409, {"ok": False, "error": "Another call is now booked at that time, so this one stays closed."})
     except Exception as exc:  # noqa: BLE001

@@ -49,6 +49,7 @@ SCHEMA = [
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS assigned_to TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ",
     "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS call_at TIMESTAMPTZ",
+    "ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS cal_uid TEXT NOT NULL DEFAULT ''",  # the same call on Cal.com
     "CREATE UNIQUE INDEX IF NOT EXISTS inquiries_call_idx ON inquiries (call_at) WHERE status NOT IN ('lost', 'spam')",
     "CREATE INDEX IF NOT EXISTS inquiries_created_idx ON inquiries (created_at DESC)",
 ]
@@ -158,6 +159,36 @@ def booked_calls():
     return {r["call_at"] for r in _query("SELECT call_at FROM inquiries WHERE call_at > now() AND status NOT IN ('lost', 'spam')")}
 
 
+def calls_between(start, end):
+    """Calls that still stand and start in this period, soonest first."""
+    init()
+    if use_memory():
+        return sorted((dict(r) for r in _memory if r["call_at"] and start <= r["call_at"] < end and r["status"] not in CALL_FREED),
+                      key=lambda r: r["call_at"])
+    return _query("SELECT * FROM inquiries WHERE call_at >= %s AND call_at < %s AND status NOT IN ('lost', 'spam') ORDER BY call_at",
+                  (start, end))
+
+
+def set_call(inquiry_id, call_at, cal_uid):
+    """The time of a call and its booking on Cal.com ('' for none). Raises TimeTaken."""
+    init()
+    if use_memory():
+        with _lock:
+            for r in _memory:
+                if r["id"] == inquiry_id:
+                    _memory_call_check(call_at, r["status"], inquiry_id)
+                    r.update(call_at=call_at, cal_uid=cal_uid)
+        return
+    _query("UPDATE inquiries SET call_at = %s, cal_uid = %s WHERE id = %s", (call_at, cal_uid, inquiry_id), fetch="none")
+
+
+def get_inquiry(inquiry_id):
+    init()
+    if use_memory():
+        return next((dict(r) for r in _memory if r["id"] == inquiry_id), None)
+    return _query("SELECT * FROM inquiries WHERE id = %s", (inquiry_id,), fetch="one")
+
+
 def insert_inquiry(d):
     global _mem_id
     init()
@@ -169,7 +200,7 @@ def insert_inquiry(d):
             _memory_call_check(values["call_at"], "new")
             _mem_id += 1
             row = {"id": _mem_id, "created_at": datetime.now(timezone.utc), "status": "new", "notes": "", "assigned_to": "",
-                   "archived_at": None, **values}
+                   "archived_at": None, "cal_uid": "", **values}
             _memory.insert(0, row)
         return dict(row)
     sql = f"INSERT INTO inquiries ({','.join(COLS)}) VALUES ({','.join(['%s'] * len(COLS))}) RETURNING *"

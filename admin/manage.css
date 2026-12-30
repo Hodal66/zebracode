@@ -1,4 +1,4 @@
-  /* Shared by the Academy and Payment methods pages, on top of admin.css */
+  /* Shared by the Academy and Integrations pages, on top of admin.css */
   .page a:not(.btn),.drawer a:not(.btn){ color:var(--new); }
   .block{ margin-bottom:18px; padding:22px 24px; max-width:860px; } .block h2{ font-size:1.1rem; margin-bottom:6px; } .block .sub{ max-width:68ch; margin-bottom:16px; }
   .notice{ padding:14px 18px; margin-bottom:16px; border:1px solid var(--line-2); border-left:3px solid var(--prog); border-radius:10px; background:var(--panel); font-size:.9rem; }
@@ -25,3 +25,5 @@
   .course-row{ grid-template-columns:minmax(0,2fr) 120px 120px 110px 90px 122px; } #byCourse{ width:auto; max-width:100%; }
   @media (max-width:900px){ .course-row{ grid-template-columns:1fr auto; } }
   .row .narrow{ display:none; } @media (max-width:900px){ .row .narrow{ display:block; } }
+  .int-head{ display:flex; gap:14px; align-items:flex-start; } .int-head .sub{ margin:0 0 14px; } .int-ic{ display:grid; place-items:center; flex:0 0 auto; width:42px; height:42px; border-radius:11px; background:var(--blue-soft); color:var(--new); }
+  .block .fld{ max-width:420px; } .steps{ margin:14px 0 0; padding-left:20px; font-size:.9rem; } .steps li{ margin-bottom:6px; }

@@ -45,7 +45,7 @@
       showApp();
       if(!r.data.ok){ renderError(r.data.error || 'Could not load inquiries.'); return; }
       state.items = r.data.items; state.counts = r.data.counts; state.team = r.data.team || []; state.archived = r.data.archived || 0; state.loaded = true;
-      renderAll(); if(window.zcBell) window.zcBell();
+      renderAll(); if(window.zcBell) window.zcBell(); if(window.zcCalendar) window.zcCalendar();
     }).catch(function(){ showApp(); renderError('Network error. Check your connection.'); });
   }
   function filtered(){
@@ -183,7 +183,7 @@
   function ask(title, text, run){ onYes = run; $('confirmTitle').textContent = title; $('confirmText').textContent = text; $('confirm').showModal(); $('confirmNo').focus(); }
   function askDelete(it){
     ask('Delete this message?', 'The message from ' + it.name + ' (#' + it.ticket + ') will be removed for good. This cannot be undone. Archive it instead if you may need it later.', function(){
-      return change('DELETE', {id:it.id}).then(function(ok){ if(ok){ toast('Deleted'); closeDrawer(); load(); } });
+      return change('DELETE', {id:it.id}).then(function(ok){ if(ok){ toast('Deleted' + warned(ok)); closeDrawer(); load(); } });
     });
   }
   $('confirmNo').addEventListener('click', function(){ $('confirm').close(); });
@@ -219,7 +219,7 @@
     sel.value = was; body.appendChild(sel);
     body.appendChild(el('p','muted','Set automatically for new tickets. If you change it, the customer and the new person each get an email.'));
     var dl = el('dl','dl');
-    [['Call', it.call_at ? callTime(it.call_at) + ' (Kigali time). To cancel, mark it Lost or delete it; the time opens again.' : ''],['Received', full(it.created_at)],['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],['Budget',it.budget],['Estimate', it.estimate_low ? '$' + it.estimate_low + ' – $' + it.estimate_high : ''],['Sent from',it.page]]
+    [['Call', it.call_at ? callTime(it.call_at) + ' (Kigali time). To cancel, mark it Lost or delete it; the time opens again.' + (it.cal_uid ? ' It is then cancelled on Cal.com too, which may email the customer.' : '') : ''],['Received', full(it.created_at)],['Email',it.email],['Phone',it.phone],['Company',it.company],['Country',it.country],['Service',it.service],['Project',it.project_type],['Complexity',it.complexity],['Timeline',it.timeline],['Budget',it.budget],['Estimate', it.estimate_low ? '$' + it.estimate_low + ' – $' + it.estimate_high : ''],['Sent from',it.page]]
       .forEach(function(p){ if(!p[1]) return; dl.appendChild(el('dt',null,p[0])); dl.appendChild(el('dd',null,p[1])); });
     body.appendChild(el('label',null,'Details')); body.appendChild(dl);
     if(it.message){ body.appendChild(el('label',null,'Message')); body.appendChild(el('div','msgbox',it.message)); }
@@ -235,7 +235,7 @@
       change('PATCH', patch).then(function(res){
         btn.disabled = false; if(!res) return;
         var moved = archived === undefined ? '' : archived ? 'Archived' : 'Moved to inbox';
-        toast(!moved ? savedText(res.emails) : res.emails ? moved + '. ' + savedText(res.emails) : moved); closeDrawer(); load();
+        toast((!moved ? savedText(res.emails) : res.emails ? moved + '. ' + savedText(res.emails) : moved) + warned(res)); closeDrawer(); load();
       });
     }
     save.addEventListener('click', function(){ submit(save); });
@@ -248,6 +248,8 @@
     body.appendChild(end); d.appendChild(body);
     d.classList.add('open'); d.setAttribute('aria-hidden','false'); $('scrim').classList.add('open'); cl.focus();
   }
+  // A call that could not be changed on Cal.com
+  function warned(res){ return res.warning ? '. ' + res.warning : ''; }
   // Say exactly which emails went out, and why one did not.
   function savedText(m){
     if(!m) return 'Saved';
