@@ -1741,5 +1741,15 @@
  "Emails about your request, including a copy of your message, are sent through our email provider, Resend.": "Les e-mails concernant votre demande, y compris une copie de votre message, sont envoyés par notre prestataire d’e-mail, Resend.",
  "Your ticket ID is {ticket}.": "Votre numéro de ticket est {ticket}.",
  "Last updated: 2026-12-30. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.": "Dernière mise à jour : 2026-12-30. Ce document est une version rédigée en langage simple et doit être relu par un conseiller juridique qualifié avant d’être utilisé comme référence.",
- "Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.": "Notre équipe est avertie des nouvelles demandes par Telegram, qui reçoit votre nom et le service qui vous intéresse."
+ "Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.": "Notre équipe est avertie des nouvelles demandes par Telegram, qui reçoit votre nom et le service qui vous intéresse.",
+ "Almost done. Open the email we sent to {email} and confirm. If you are already subscribed, there is nothing more to do.": "C’est presque fini. Ouvrez l’e-mail envoyé à {email} et confirmez. Si vous êtes déjà abonné(e), vous n’avez rien d’autre à faire.",
+ "If you sign up for our newsletter we keep your email address, your language, the page you signed up on and the dates you signed up, confirmed or unsubscribed.": "Si vous vous inscrivez à notre newsletter, nous conservons votre adresse e-mail, votre langue, la page d’inscription et les dates d’inscription, de confirmation ou de désabonnement.",
+ "Newsletter": "Newsletter",
+ "Newsletter addresses are kept in the same database, and the confirmation email is also sent through Resend.": "Les adresses de la newsletter sont conservées dans la même base de données, et l’e-mail de confirmation est également envoyé via Resend.",
+ "Practical tips on websites, software and digital skills, by email. Unsubscribe at any time.": "Des conseils pratiques sur les sites web, les logiciels et les compétences numériques, par e-mail. Désabonnement à tout moment.",
+ "Subscribe": "S’abonner",
+ "We could not send the confirmation email right now. Please try again later.": "Nous n’avons pas pu envoyer l’e-mail de confirmation pour le moment. Veuillez réessayer plus tard.",
+ "We keep newsletter addresses until you unsubscribe, and then only to make sure we do not write to you again. Addresses that are never confirmed are deleted after about 30 days.": "Nous conservons les adresses de la newsletter jusqu’à votre désabonnement, puis uniquement pour nous assurer de ne plus vous écrire. Les adresses jamais confirmées sont supprimées après environ 30 jours.",
+ "We send the newsletter only after you confirm your address by email. Every newsletter has an unsubscribe link, and you can also ask us to remove you.": "Nous n’envoyons la newsletter qu’après confirmation de votre adresse par e-mail. Chaque newsletter contient un lien de désabonnement, et vous pouvez aussi nous demander de vous retirer.",
+ "We use your address only for the newsletter. See our": "Nous utilisons votre adresse uniquement pour la newsletter. Consultez notre"
 }

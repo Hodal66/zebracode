@@ -156,6 +156,30 @@
   window.zcPostInquiry = postInquiry;
   var params = new URLSearchParams(location.search);
 
+  // ---- newsletter signup (footer)
+  $$('form[data-newsletter]').forEach(function (form) {
+    var inp = form.elements.email, btn = $('button', form), status = $('.status', form), busy = false;
+    function say(text, cls) {
+      status.textContent = text; status.className = 'status' + (cls ? ' ' + cls : '');
+      if (cls === 'field') { status.className = 'status bad'; inp.setAttribute('aria-invalid', 'true'); inp.focus(); } else inp.removeAttribute('aria-invalid');
+    }
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); if (busy) return;
+      var email = inp.value.trim(), label = btn.textContent;
+      if (!EMAIL_RE.test(email)) { say(email ? T('Please enter a valid email address.') : T('Please enter your email address.'), 'field'); return; }
+      busy = true; btn.disabled = true; btn.textContent = T('Sending…'); say('');
+      function done() { busy = false; btn.disabled = false; btn.textContent = label; }
+      fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, lang: document.documentElement.lang, page: location.pathname, website: form.elements.website.value }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok === true, data: j }; }); })
+        .then(function (r) {
+          done();
+          if (r.ok) { form.reset(); say(T('Almost done. Open the email we sent to {email} and confirm. If you are already subscribed, there is nothing more to do.', { email: email }), 'ok'); return; }
+          if (r.data.errors && r.data.errors.email) { say(T(r.data.errors.email), 'field'); return; }
+          say(T(r.data.error || 'We could not send the confirmation email right now. Please try again later.'), 'bad');
+        }).catch(function () { done(); say(T('We could not send the confirmation email right now. Please try again later.'), 'bad'); });
+    });
+  });
+
   $$('form[data-inquiry]').forEach(function (form) {
     var svc = form.elements.service, msg = form.elements.message, status = $('.status', form), busy = false;
     var wanted = params.get('service');

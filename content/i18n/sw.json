@@ -1741,5 +1741,15 @@
  "Emails about your request, including a copy of your message, are sent through our email provider, Resend.": "Barua pepe kuhusu ombi lako, pamoja na nakala ya ujumbe wako, hutumwa kupitia mtoa huduma wetu wa barua pepe, Resend.",
  "Your ticket ID is {ticket}.": "Nambari yako ya tiketi ni {ticket}.",
  "Last updated: 2026-12-30. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.": "Imesasishwa mwisho: 2026-12-30. Hati hii ni rasimu kwa lugha rahisi na inapaswa kupitiwa na mshauri wa kisheria aliyehitimu kabla ya kutegemewa.",
- "Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.": "Timu yetu hupokea taarifa za maombi mapya kupitia Telegram, ambayo hupokea jina lako na huduma uliyoulizia."
+ "Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.": "Timu yetu hupokea taarifa za maombi mapya kupitia Telegram, ambayo hupokea jina lako na huduma uliyoulizia.",
+ "Almost done. Open the email we sent to {email} and confirm. If you are already subscribed, there is nothing more to do.": "Karibu umalize. Fungua barua pepe tuliyotuma kwa {email} na uthibitishe. Kama tayari umejisajili, huhitaji kufanya kitu kingine.",
+ "If you sign up for our newsletter we keep your email address, your language, the page you signed up on and the dates you signed up, confirmed or unsubscribed.": "Ukijisajili kupokea jarida letu tunahifadhi anwani yako ya barua pepe, lugha yako, ukurasa uliojisajili na tarehe ulizojisajili, kuthibitisha au kujiondoa.",
+ "Newsletter": "Jarida",
+ "Newsletter addresses are kept in the same database, and the confirmation email is also sent through Resend.": "Anwani za jarida huhifadhiwa katika hifadhidata hiyo hiyo, na barua pepe ya uthibitisho pia hutumwa kupitia Resend.",
+ "Practical tips on websites, software and digital skills, by email. Unsubscribe at any time.": "Vidokezo vya vitendo kuhusu tovuti, programu na ujuzi wa kidijitali, kwa barua pepe. Unaweza kujiondoa wakati wowote.",
+ "Subscribe": "Jisajili",
+ "We could not send the confirmation email right now. Please try again later.": "Hatukuweza kutuma barua pepe ya uthibitisho kwa sasa. Tafadhali jaribu tena baadaye.",
+ "We keep newsletter addresses until you unsubscribe, and then only to make sure we do not write to you again. Addresses that are never confirmed are deleted after about 30 days.": "Tunahifadhi anwani za jarida hadi utakapojiondoa, na baada ya hapo ili tu kuhakikisha hatukuandikii tena. Anwani ambazo hazijathibitishwa hufutwa baada ya takriban siku 30.",
+ "We send the newsletter only after you confirm your address by email. Every newsletter has an unsubscribe link, and you can also ask us to remove you.": "Tunatuma jarida baada tu ya wewe kuthibitisha anwani yako kwa barua pepe. Kila jarida lina kiungo cha kujiondoa, na pia unaweza kutuomba tukuondoe.",
+ "We use your address only for the newsletter. See our": "Tunatumia anwani yako kwa jarida tu. Tazama"
 }

@@ -56,9 +56,11 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
 | `/api/inquiries` | POST | public contact / quote / academy forms (validation, honeypot, 5 per 10 min per IP) |
+| `/api/newsletter` | POST, GET | newsletter signup; also the confirm and unsubscribe links in emails |
 | `/api/health` | GET | is the API up and the database reachable (no secrets) |
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
 | `/api/admin/inquiries` | GET, PATCH, DELETE | list/search (also by ticket ID; `archived=1` lists the archive), update status, notes and assignee, archive or restore, delete for good |
+| `/api/admin/subscribers` | GET, DELETE | newsletter subscribers; `format=csv` exports the confirmed ones with their unsubscribe links |
 | `/api/admin/export` | GET | CSV export (formula-injection safe) |
 
 Run the Postgres integration test against any scratch database with `TEST_DATABASE_URL=postgresql://... python3 -m unittest discover -s tests -t .`.
@@ -68,6 +70,12 @@ Run the Postgres integration test against any scratch database with `TEST_DATABA
 Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. `#ZC00000042`. As soon as the form is sent, the ticket is assigned to the next person in `TICKET_TEAM` and these emails go out: "Ticket created" (with a copy of the message) and "assigned" to the customer, the ticket to the assigned person, and the usual alert to `NOTIFY_EMAIL`. A customer address gets emails for at most 3 tickets per hour. Changing **Assigned to** in the dashboard emails the customer and the new person. Emails never block saving. Wording: `api/_lib/ticket_emails.py`; IDs, team and turns: `api/_lib/tickets.py`.
 
 **Telegram group alerts** (`api/_lib/telegram.py`): create a bot with [@BotFather](https://t.me/BotFather), add it to the team's group and send `/start` there. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the group's `"chat":{"id":...}` (a negative number). Set both variables in Vercel and redeploy. Only the ticket ID, assignee, customer name and service are sent.
+
+## Newsletter
+
+The footer of every page has a signup form. An address counts as subscribed only after its owner opens the confirmation email and presses the button (`pending` → `confirmed`). The email and those pages are in the visitor's language: `api/_lib/newsletter_text.py`. Confirmation emails need `RESEND_API_KEY` and `NOTIFY_FROM`; without them signup says it could not send. Limits: 3 confirmation emails per address and 40 in total per 24 hours (`MAX_PER_DAY` in `api/_lib/newsletter.py`), because Resend's free plan allows 100 emails a day and tickets need the rest.
+
+The list is in the dashboard at `/admin/#newsletter`. The site does not send the newsletter itself. **Export subscribers** gives a CSV for a mailing tool, with a personal unsubscribe link per person: include it in every newsletter, and export again before each one so people who left are not written to.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 

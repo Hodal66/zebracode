@@ -1741,5 +1741,15 @@
  "Emails about your request, including a copy of your message, are sent through our email provider, Resend.": "Imeyili zijyanye n’ubusabe bwawe, harimo na kopi y’ubutumwa bwawe, zoherezwa binyuze ku utanga serivisi yacu ya imeyili, Resend.",
  "Your ticket ID is {ticket}.": "Nimero ya tike yawe ni {ticket}.",
  "Last updated: 2026-12-30. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.": "Byavuguruwe bwa nyuma: 2026-12-30. Iyi nyandiko ni umushinga wanditse mu rurimi rworoshye kandi igomba gusuzumwa n’umujyanama mu by’amategeko ubifitiye ububasha mbere yo kwishingikirizwaho.",
- "Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.": "Itsinda ryacu rimenyeshwa ubusabe bushya binyuze kuri Telegram, yakira izina ryawe na serivisi wabajijeho."
+ "Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.": "Itsinda ryacu rimenyeshwa ubusabe bushya binyuze kuri Telegram, yakira izina ryawe na serivisi wabajijeho.",
+ "Almost done. Open the email we sent to {email} and confirm. If you are already subscribed, there is nothing more to do.": "Birarangiye hafi. Fungura imeri twohereje kuri {email} maze wemeze. Niba usanzwe wariyandikishije, nta kindi usabwa gukora.",
+ "If you sign up for our newsletter we keep your email address, your language, the page you signed up on and the dates you signed up, confirmed or unsubscribed.": "Iyo wiyandikishije ku makuru yacu tubika aderesi yawe ya imeri, ururimi rwawe, paji wiyandikishirijeho n’amatariki wiyandikishije, wemeje cyangwa wiyandukuje.",
+ "Newsletter": "Amakuru yacu",
+ "Newsletter addresses are kept in the same database, and the confirmation email is also sent through Resend.": "Aderesi z’abiyandikishije ku makuru yacu zibikwa muri ubwo bubiko bumwe, kandi imeri yo kwemeza na yo yoherezwa binyuze kuri Resend.",
+ "Practical tips on websites, software and digital skills, by email. Unsubscribe at any time.": "Inama z’ingirakamaro ku mbuga za interineti, software n’ubumenyi bw’ikoranabuhanga, kuri imeri. Ushobora kwiyandukuza igihe icyo ari cyo cyose.",
+ "Subscribe": "Iyandikishe",
+ "We could not send the confirmation email right now. Please try again later.": "Ntitwashoboye kohereza imeri yo kwemeza ubu. Nyamuneka ongera ugerageze nyuma.",
+ "We keep newsletter addresses until you unsubscribe, and then only to make sure we do not write to you again. Addresses that are never confirmed are deleted after about 30 days.": "Tubika aderesi z’amakuru yacu kugeza wiyandukuje, nyuma yaho tukazibika gusa kugira ngo tutongera kukwandikira. Aderesi zitigeze zemezwa zisibwa nyuma y’iminsi igera kuri 30.",
+ "We send the newsletter only after you confirm your address by email. Every newsletter has an unsubscribe link, and you can also ask us to remove you.": "Twohereza amakuru yacu ari uko umaze kwemeza aderesi yawe kuri imeri. Buri butumwa buba burimo umurongo wo kwiyandukuza, kandi ushobora no kudusaba kugukuramo.",
+ "We use your address only for the newsletter. See our": "Aderesi yawe tuyikoresha gusa ku makuru yacu. Reba"
 }

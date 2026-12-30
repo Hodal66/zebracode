@@ -22,15 +22,22 @@ SIGNATURE = "Sincerely,\nZebra Code Service Desk"
 KEEP_ID = "Please include this ticket ID in all your communications with us, by mentioning it in the subject."
 
 
-def _send(kind, to, subject, paragraphs, message=None, reply_to=SUPPORT_ADDRESS):
-    """A plain, letter-style email. ``paragraphs`` and ``message`` are plain text and escaped here."""
+def _send(kind, to, subject, paragraphs, message=None, reply_to=SUPPORT_ADDRESS, link=None, closing=()):
+    """A plain, letter-style email. All text is plain and escaped here. ``link`` is (label, url), then ``closing`` paragraphs."""
     key, sender = os.environ.get("RESEND_API_KEY"), os.environ.get("NOTIFY_FROM") or ""
     if not key:
         return {"sent": False, "reason": "email is not configured"}
     if not sender or "@resend.dev" in sender.lower():  # Resend's test sender only reaches the account owner
         return {"sent": False, "reason": "NOTIFY_FROM is not set to a verified sender"}
-    text = "\n\n".join(paragraphs)
-    body = "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in paragraphs)
+    def as_html(items):
+        return "".join(f"<p>{html.escape(p).replace(chr(10), '<br>')}</p>" for p in items)
+
+    text = "\n\n".join([*paragraphs, *([link[1]] if link else []), *closing])
+    body = as_html(paragraphs)
+    if link:
+        body += (f'<p><a href="{html.escape(link[1])}" style="display:inline-block;padding:12px 22px;border-radius:6px;'
+                 f'background:#2f6fed;color:#ffffff;font-weight:bold;text-decoration:none">{html.escape(link[0])}</a></p>')
+    body += as_html(closing)
     if message:
         text += "\n\n----------\nTicket message:\n" + message
         body += ('<hr style="border:0;border-top:1px solid #d9dee7;margin:24px 0"><p><b>Ticket message:</b></p>'

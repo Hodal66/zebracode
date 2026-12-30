@@ -11,7 +11,9 @@ BAD_REQUEST = 'Bad request'
 VALIDATION_FAILED = 'Validation failed'
 RATE_LIMITED = 'Too many requests. Please try again in a few minutes.'
 SAVE_FAILED = 'We could not save your request right now.'
+CONFIRMATION_FAILED = 'We could not send the confirmation email right now. Please try again later.'
 
 # Order matters: the build adds these to the translation catalog in this order.
 CLIENT_MESSAGES = (NAME_REQUIRED, EMAIL_REQUIRED, EMAIL_INVALID, MESSAGE_SHORT, PROJECT_TYPE_REQUIRED,
-                   METHOD_NOT_ALLOWED, BAD_REQUEST, VALIDATION_FAILED, RATE_LIMITED, SAVE_FAILED)
+                   METHOD_NOT_ALLOWED, BAD_REQUEST, VALIDATION_FAILED, RATE_LIMITED, SAVE_FAILED,
+                   CONFIRMATION_FAILED)

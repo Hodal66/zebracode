@@ -29,7 +29,8 @@
     <div class="logo">ZEBRA<i>●</i>CODE</div>
     <nav class="nav">
       <a href="#" class="on" id="navInbox" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5 5h14l2 8v6H3v-6Z"/></svg>Inquiries <span class="count" id="navCount" hidden></span></a>
-      <a href="/api/admin/export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Export CSV</a>
+      <a href="#newsletter" id="navNews"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Newsletter</a>
+      <a href="/api/admin/export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Export inquiries</a>
       <a href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg>View website</a>
     </nav>
     <div class="side-foot nav">
@@ -38,7 +39,7 @@
     </div>
   </aside>
 
-  <main>
+  <main id="inboxView">
     <header class="topbar">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu" aria-controls="side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div><h1>Inquiries</h1><p class="sub" id="subtitle">Requests from your website</p></div>
@@ -62,6 +63,21 @@
       <div class="table" id="table" aria-live="polite"></div>
     </div>
   </main>
+
+  <main id="newsView" hidden>
+    <header class="topbar">
+      <button type="button" class="menu-btn" id="newsMenuBtn" aria-label="Open menu" aria-controls="side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div><h1>Newsletter</h1><p class="sub">People who signed up on your website</p></div>
+      <span class="grow"></span>
+      <a class="btn sm" href="/api/admin/subscribers?format=csv">Export subscribers</a>
+      <button type="button" class="btn ghost sm" id="newsRefresh">Refresh</button>
+    </header>
+    <div class="page">
+      <div class="toolbar"><div class="tabs" id="newsTabs" role="group" aria-label="Status"></div></div>
+      <p class="sub news-note">The export holds only subscribed people, each with a personal unsubscribe link. Put that link in every newsletter you send.</p>
+      <div class="table" id="newsTable" aria-live="polite"></div>
+    </div>
+  </main>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -74,5 +90,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <script src="/admin/admin.js"></script>
+<script src="/admin/newsletter.js"></script>
 </body>
 </html>

@@ -53,6 +53,33 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in db.list_inquiries(archived=None)], [2])
         self.assertTrue(db.ping().startswith("PostgreSQL"))
 
+    def test_subscribers(self):
+        from api._lib import subscribers as subs
+        subs._ready = False
+        subs.init()
+        self.db._query("TRUNCATE subscribers RESTART IDENTITY", fetch="none")
+        rows = [subs.request("a@b.co", "fr", "/fr/", "h1") for _ in range(4)]
+        self.assertEqual([r and r["sends"] for r in rows], [1, 2, 3, None])  # at most 3 emails a day
+        token = rows[0]["token"]
+        self.assertEqual({r["token"] for r in rows[:3]}, {token})  # earlier links keep working
+        self.assertEqual((subs.recent_count_by_ip("h1"), subs.sends_today()), (1, 3))
+        subs.send_failed(1)
+        self.assertEqual(subs.sends_today(), 2)
+        first = subs.confirm(token)
+        self.assertEqual((first["status"], subs.confirm(token)["confirmed_at"]), ("confirmed", first["confirmed_at"]))
+        self.assertIsNone(subs.request("a@b.co", "en", "/", "h2"))
+        left = subs.unsubscribe(token)
+        self.assertEqual((left["status"], subs.unsubscribe(token)["unsubscribed_at"]), ("unsubscribed", left["unsubscribed_at"]))
+        self.assertIsNone(subs.confirm(token))
+        self.assertIsNone(subs.unsubscribe("nope"))
+        self.assertEqual(subs.request("a@b.co", "en", "/", "h2")["status"], "pending")  # may come back
+        self.assertIsNone(subs.confirm(token)["unsubscribed_at"])
+        subs.request("old@b.co", "en", "/", "h3")
+        self.db._query("UPDATE subscribers SET requested_at = now() - interval '31 days'", fetch="none")
+        self.assertEqual([r["email"] for r in subs.everyone()], ["a@b.co"])  # only the unconfirmed one is purged
+        self.assertTrue(subs.delete(1))
+        self.assertFalse(subs.delete(1))
+
     def test_full_endpoint(self):
         from api._lib import inquiry
         from api._lib.core import Request
