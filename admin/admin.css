@@ -139,3 +139,13 @@
   }
   @media (max-width:520px){ .kpis{ gap:10px; } .kpi{ padding:14px; } .kpi .num{ font-size:1.7rem; } .search{ width:100%; order:5; flex:1 1 100%; } }
   @media (prefers-reduced-motion:reduce){ *{ transition-duration:.001ms !important; animation-duration:.001ms !important; } }
+  .todo{ display:block; margin:0 0 16px; padding:13px 18px; border:1px solid var(--line-2); border-left:3px solid var(--prog); border-radius:10px; background:var(--panel); color:var(--head); font-weight:600; font-size:.92rem; } .todo::after{ content:' →'; } .todo:hover{ border-color:var(--blue); }
+  .bell{ position:relative; flex:0 0 auto; display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--line-2); border-radius:10px; background:var(--panel); color:var(--head); } .bell:hover{ border-color:var(--blue); } .bell-ic{ display:grid; }
+  .bell-n{ position:absolute; top:-7px; right:-7px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:#c93a3a; color:#fff; font-size:.7rem; font-weight:700; line-height:20px; text-align:center; } .bell-n[hidden]{ display:none; }
+  .bell-panel{ position:fixed; right:28px; z-index:35; width:min(380px,calc(100% - 32px)); max-height:min(560px,calc(100vh - 110px)); overflow:auto; background:var(--panel); border:1px solid var(--line-2); border-radius:14px; box-shadow:var(--shadow); padding:16px 8px 8px; outline:0; }
+  .bell-panel h2{ font-size:1rem; padding:0 10px 8px; } .bell-panel .sub{ padding:0 10px 12px; }
+  .bell-row{ display:flex; align-items:center; gap:12px; padding:11px 10px; border-radius:10px; color:var(--text); text-decoration:none; } .bell-row:hover{ background:var(--blue-soft); } .bell-row .bell-ic{ color:var(--soft); } .bell-row.new .bell-ic{ color:var(--blue); }
+  .bell-tx{ flex:1; min-width:0; overflow-wrap:anywhere; } .bell-tx b{ display:block; color:var(--head); font-size:.9rem; font-weight:600; } .bell-tx span{ color:var(--soft); font-size:.8rem; }
+  .bell-dot{ width:8px; height:8px; border-radius:50%; background:var(--blue); } .bell-do{ color:var(--prog); font-size:.74rem; font-weight:700; white-space:nowrap; }
+  @media (max-width:900px){ .bell-panel{ right:16px; } }
+  @media (max-width:900px){ .topbar .menu-btn{ order:-3; } .topbar > div:not(.search){ order:-2; flex:1 1 120px; min-width:0; } .topbar .bell{ order:-1; } .topbar .grow{ display:none; } }

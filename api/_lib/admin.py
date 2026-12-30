@@ -5,7 +5,7 @@ import re
 import time
 from datetime import date, datetime, timezone
 
-from . import auth, db, subscribers
+from . import academy_store, auth, db, subscribers
 from .core import json_response, text_response
 from .newsletter import link
 from .ticket_emails import ticket_reassigned
@@ -16,6 +16,7 @@ EXPORT_COLS = ["ticket", "id", "created_at", "status", "assigned_to", "source", 
                "project_type", "complexity", "timeline", "budget", "page", "estimate_low", "estimate_high",
                "message", "notes", "archived_at", "call_at"]
 
+NOTICES = 30  # how many the bell lists
 
 def public(row):
     out = {k: v for k, v in row.items() if k != "ip_hash"}  # never expose the hashed IP
@@ -70,12 +71,63 @@ def _body_with_id(req):
         return body, 0
 
 
+def _notice(kind, key, title, text, at, href, todo=False):
+    return {"kind": kind, "key": f"{kind}-{key}", "title": title, "text": text, "at": at, "href": href, "todo": todo}
+
+
+def _enrolments():
+    """New students and their payments. Payments that wait for the team are always included, however old."""
+    out, waiting = [], academy_store.to_confirm()
+    for r in waiting:
+        href = f"/admin/academy/#{ticket_id(r['inquiry_id'])}"
+        title = f"{r['name']} says they paid" if r["status"] == "reported" else f"Check the amount {r['name']} paid"
+        out.append(_notice("payment", r["id"], title, r["course_name"], r.get("reported_at") or r["created_at"], href, todo=True))
+    for r in academy_store.registrations(limit=NOTICES):
+        href = f"/admin/academy/#{ticket_id(r['inquiry_id'])}"
+        out.append(_notice("student", r["id"], f"{r['name']} enrolled", r["course_name"], r["created_at"], href))
+        if r["status"] == "paid" and r["flw_id"]:  # paid online; the team confirmed the others itself
+            out.append(_notice("paid", r["id"], f"{r['name']} paid online", r["course_name"], r["paid_at"], href))
+    return out
+
+
+def _tickets():
+    out = []
+    for r in db.list_inquiries(limit=NOTICES):
+        if r["status"] == "spam" or r["source"] == "academy":  # enrolments have their own notice
+            continue
+        title = f"{r['name']} booked a free call" if r["source"] == "call" else f"New request from {r['name']}"
+        out.append(_notice("call" if r["source"] == "call" else "ticket", r["id"], title,
+                           r.get("service") or r.get("project_type") or f"#{ticket_id(r['id'])}", r["created_at"], f"/admin/#{ticket_id(r['id'])}"))
+    return out
+
+
+def _signups():
+    return [_notice("newsletter", r["id"], "New newsletter subscriber", r["email"], r["confirmed_at"], "/admin/#newsletter")
+            for r in subscribers.newest(NOTICES)]
+
+
+def notices():
+    """What the bell on every dashboard page shows. One failing source must not hide the others."""
+    out = []
+    for source in (_enrolments, _tickets, _signups):
+        try:
+            out += source()
+        except Exception as exc:  # noqa: BLE001
+            print("notices failed:", source.__name__, type(exc).__name__)
+    out.sort(key=lambda n: n["at"], reverse=True)
+    out.sort(key=lambda n: not n["todo"])
+    todo = sum(n["todo"] for n in out)
+    return json_response(200, {"ok": True, "items": out[:max(NOTICES, todo)], "to_confirm": todo})
+
+
 def inquiries(req):
     ok, err = _authed(req)
     if not ok:
         return err
     try:
         if req.method == "GET":
+            if req.query.get("view") == "notices":
+                return notices()
             status = req.query.get("status", "")
             status = status if status in db.STATUSES else ""
             q = req.query.get("q", "")[:100]

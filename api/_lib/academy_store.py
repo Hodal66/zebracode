@@ -52,6 +52,7 @@ SCHEMA = [
         report      TEXT NOT NULL DEFAULT '',
         paid_at     TIMESTAMPTZ
     )""",
+    "ALTER TABLE academy_registrations ADD COLUMN IF NOT EXISTS reported_at TIMESTAMPTZ",
     "CREATE INDEX IF NOT EXISTS academy_registrations_created_idx ON academy_registrations (created_at DESC)",
 ]
 
@@ -131,6 +132,14 @@ def registrations(limit=500):
     return db._query("SELECT * FROM academy_registrations ORDER BY created_at DESC, id DESC LIMIT %s", (limit,))
 
 
+def to_confirm():
+    """Registrations whose payment waits for someone on the team, newest first."""
+    init()
+    if db.use_memory():
+        return [dict(r) for r in _regs if r["status"] in ("reported", "review")]
+    return db._query("SELECT * FROM academy_registrations WHERE status IN ('reported', 'review') ORDER BY created_at DESC, id DESC")
+
+
 def registration(tx_ref=None, reg_id=None):
     init()
     if db.use_memory():
@@ -153,11 +162,14 @@ def set_status(reg_id, status, method="", flw_id="", report="", only_from=None):
                        report=report or row["report"])
             if status == "paid":
                 row["paid_at"] = datetime.now(timezone.utc)
+            if status in ("reported", "review"):
+                row["reported_at"] = datetime.now(timezone.utc)
             return dict(row)
     sql = """UPDATE academy_registrations SET status = %s, method = COALESCE(NULLIF(%s, ''), method),
-             flw_id = COALESCE(NULLIF(%s, ''), flw_id), report = COALESCE(NULLIF(%s, ''), report), paid_at = CASE WHEN %s THEN now() ELSE paid_at END
+             flw_id = COALESCE(NULLIF(%s, ''), flw_id), report = COALESCE(NULLIF(%s, ''), report), paid_at = CASE WHEN %s THEN now() ELSE paid_at END,
+             reported_at = CASE WHEN %s THEN now() ELSE reported_at END
              WHERE id = %s AND status <> %s"""
-    params = [status, method, flw_id, report, status == "paid", reg_id, status]
+    params = [status, method, flw_id, report, status == "paid", status in ("reported", "review"), reg_id, status]
     if only_from:
         sql += " AND status = ANY(%s)"
         params.append(list(only_from))
