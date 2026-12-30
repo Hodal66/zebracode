@@ -304,7 +304,7 @@ def course_page(k):
                                 'provider': {'@type': 'Organization', 'name': 'ZEBRACODE', 'url': SITE['url']}}]
     body = (
         phero(crumb=crumbs(c), tag='Academy · %s' % k['level'], title=esc(k['name']), lead=esc(k['intro']),
-              actions=btn('#register', 'Register') + wa_btn(wa_msg, 'Ask on WhatsApp'), vis=visual('learn')) + '\n'
+              actions=btn('#register', 'Register') + wa_btn(wa_msg, 'Ask on WhatsApp'), vis=visual(k.get('visual', 'learn'))) + '\n'
         + sec('<div class="split">' + ('<div>' + head('What you will learn', 'Course content') + li(k['learn']) + '</div>' if k['learn'] else '') + '\n'
               '<div class="callout"><h3>Course details</h3><dl class="dl"><dt>Level</dt><dd>%s</dd><dt>Fee</dt><dd data-cf="price">Confirmed on registration</dd><dt>Starts</dt><dd data-cf="start_date">To be confirmed</dd><dt>Duration</dt><dd data-cf="duration">To be confirmed per intake</dd><dt>Schedule</dt><dd data-cf="schedule">Confirmed on registration</dd><dt>Format</dt><dd data-cf="format">Confirmed on registration</dd></dl></div></div>' % esc(k['level'])) + '\n'
         + (sec('<div class="split">' + ''.join('<div>' + x + '</div>' for x in suits) + '</div>', 'sec-soft') + '\n' if suits else '')

@@ -2,6 +2,7 @@
  "courses": [
   {
    "slug": "web-development",
+   "visual": "shot-web-development",
    "name": "Web Development",
    "icon": "globe",
    "level": "Beginner friendly",
@@ -28,6 +29,7 @@
   },
   {
    "slug": "mobile-app-development",
+   "visual": "shot-mobile-app",
    "name": "Mobile App Development",
    "icon": "phone",
    "level": "Some programming helps",
@@ -54,6 +56,7 @@
   },
   {
    "slug": "ui-ux-design",
+   "visual": "shot-ui-ux",
    "name": "UI/UX Design",
    "icon": "pen",
    "level": "Beginner friendly",
@@ -80,6 +83,7 @@
   },
   {
    "slug": "programming",
+   "visual": "shot-programming",
    "name": "Programming",
    "icon": "code",
    "level": "Beginner friendly",
@@ -106,6 +110,7 @@
   },
   {
    "slug": "digital-marketing",
+   "visual": "shot-digital-marketing",
    "name": "Digital Marketing",
    "icon": "megaphone",
    "level": "Beginner friendly",
@@ -132,6 +137,7 @@
   },
   {
    "slug": "ai-for-business",
+   "visual": "shot-ai",
    "name": "Artificial Intelligence for Business",
    "icon": "cpu",
    "level": "No technical background needed",
