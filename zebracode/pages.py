@@ -309,7 +309,7 @@ def course_page(k):
               '<div class="callout"><h3>Course details</h3><dl class="dl"><dt>Level</dt><dd>%s</dd><dt>Fee</dt><dd data-cf="price">Confirmed on registration</dd><dt>Starts</dt><dd data-cf="start_date">To be confirmed</dd><dt>Duration</dt><dd data-cf="duration">To be confirmed per intake</dd><dt>Schedule</dt><dd data-cf="schedule">Confirmed on registration</dd><dt>Format</dt><dd data-cf="format">Confirmed on registration</dd></dl></div></div>' % esc(k['level'])) + '\n'
         + (sec('<div class="split">' + ''.join('<div>' + x + '</div>' for x in suits) + '</div>', 'sec-soft') + '\n' if suits else '')
         + '<section class="sec sec-dark" id="register"><div class="wrap"><div class="req-grid"><div>'
-        + head('Register', 'Register for %s' % esc(k['name']), 'Send your details to reserve your place.') + '\n'
+        + head('Register', 'Register' if k.get('custom') else 'Register for %s' % esc(k['name']), 'Send your details to reserve your place.') + '\n'
         + course_form(k)
         + '</div>' + contact_aside(wa_msg) + '</div></div></section>\n'
         + sec(head('More courses', 'Keep exploring') + '<div class="svc-grid three">' + ''.join(course_card(x) for x in others) + '</div>'))

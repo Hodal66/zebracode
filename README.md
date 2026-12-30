@@ -61,10 +61,14 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | `/api/inquiries` | POST | public contact / quote / academy forms (validation, honeypot, 5 per 10 min per IP) |
 | `/api/newsletter` | POST, GET | newsletter signup; also the confirm and unsubscribe links in emails |
 | `/api/calls` | GET | free times for the "Book a free call" calendar; the booking itself posts to `/api/inquiries` |
+| `/api/academy` | GET, POST | course fees and dates, registration, payment status and "I have paid" reports; also serves the pages of courses added in the dashboard |
+| `/api/payments/flutterwave` | POST | Flutterwave webhook (a rewrite to `/api/academy`) |
 | `/api/plans` | GET, PUT | published website care plans; `?all=1` and PUT are for the signed-in admin |
 | `/api/health` | GET | is the API up and the database reachable (no secrets) |
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
 | `/api/admin/inquiries` | GET, PATCH, DELETE | list/search (also by ticket ID; `archived=1` lists the archive), update status, notes and assignee, archive or restore, delete for good |
+| `/api/admin/academy` | GET, POST, PATCH, DELETE | courses, registrations and confirming payments |
+| `/api/admin/payments` | GET, POST, PATCH, DELETE | Flutterwave connection and other ways to pay (a rewrite to `/api/admin/academy`) |
 | `/api/admin/subscribers` | GET, DELETE | newsletter subscribers; `format=csv` exports the confirmed ones with their unsubscribe links |
 | `/api/admin/export` | GET | CSV export (formula-injection safe) |
 
@@ -86,12 +90,25 @@ The list is in the dashboard at `/admin/#newsletter`. The site does not send the
 
 The plans on `/care-plans/` are edited at `/admin/care-plans/`: name, price, currency, what is included, order, and whether each one shows on the website. Changes are live as soon as they are saved, with no rebuild. Until someone publishes a plan, the page invites visitors to ask for one. The starting drafts are in `api/_lib/care_plans.py` and are translated; text typed in the dashboard is shown as typed in every language. "Choose" opens the request form, which creates a normal ticket. No payment is taken.
 
+## Academy and payments
+
+**Courses** (`/admin/academy/`): the courses in `content/courses.json` have translated pages; the dashboard sets their fee, start date, duration, schedule, format, and whether registration is open. Courses added in the dashboard get their own page at `/academy/courses/<name>/`, made on request by `zebracode/dynamic.py` with the same templates; their text is shown as typed in every language, and they are not in the sitemap. Every registration is also a normal ticket.
+
+**Payment methods** (`/admin/payments/`): connect Flutterwave with its secret key and a secret hash, and list the accounts customers can pay into directly. A direct payment is reported by the customer and confirmed by you under Academy, Registrations.
+
+- The key and hash are stored encrypted with a key made from `SESSION_SECRET`. If that variable changes, connect Flutterwave again.
+- With a test key (`FLWSECK_TEST-...`) only a signed-in admin sees online payment. Preview deployments share the live database, so registrations made there are real records.
+- In Flutterwave, set the webhook URL to `https://zebracode.app/api/payments/flutterwave` with the same secret hash.
+- A payment counts as paid only after asking Flutterwave for it by reference and comparing the amount and currency (RWF). Anything else is marked "Check amount". Refunds are made in Flutterwave; the dashboard only records them.
+
+The API has 12 function files, the most a Vercel Hobby deployment may have. Add new endpoints to an existing file with a rewrite in `vercel.json`, as `/api/admin/payments` does.
+
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Neon connection string (added by the Vercel ↔ Neon integration) |
-| `SESSION_SECRET` | yes | 24+ random characters; signs the admin session cookie |
+| `SESSION_SECRET` | yes | 24+ random characters; signs the admin session cookie and encrypts the saved Flutterwave key |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | admin dashboard login |
 | `RESEND_API_KEY` | for emails | turns on all emails: team alert, "ticket created", "ticket assigned" |
 | `NOTIFY_FROM` | for ticket emails | sender on a domain verified in Resend, e.g. `Zebra Code <no-reply@zebracode.app>`. Without it only the team alert is attempted |

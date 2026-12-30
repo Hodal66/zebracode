@@ -20,3 +20,4 @@
   .notice + .toolbar{ margin-top:0; } #hint{ margin:14px 4px; }
   @media (max-width:900px){ .course-row,.reg-row{ grid-template-columns:1fr auto; } .row .wide{ display:none; } }
   @media (max-width:520px){ .two{ grid-template-columns:1fr; } }
+  .copyline .btn{ white-space:nowrap; } .drawer .d-actions{ margin-bottom:16px; }

@@ -114,6 +114,45 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual(r.status, 201)
         self.assertEqual(r.json_body()["id"], 1)
 
+    def test_academy_and_payments(self):
+        from api._lib import academy_store as store
+        from api._lib import payments
+        store._ready = payments._ready = False
+        store.init()
+        payments.init()
+        self.db._query("TRUNCATE academy_courses, academy_registrations, payment_gateway, payment_methods RESTART IDENTITY", fetch="none")
+        course = {"slug": "apps", "name": "Apps", "level": "", "short": "s", "intro": "i", "learn": ["a", "é"], "audience": [],
+                  "requirements": [], "price": 90000, "start_date": "2027-02-01", "duration": "", "schedule": "", "format": "",
+                  "status": "open"}
+        self.assertTrue(store.save_course(course, new=True))
+        self.assertFalse(store.save_course(course, new=True))
+        self.assertTrue(store.save_course({**course, "price": None}))
+        self.assertEqual(store.courses(), {"apps": {**course, "price": None}})
+        self.assertTrue(store.delete_course("apps"))
+        self.assertFalse(store.delete_course("apps"))
+        reg = store.add_registration({"tx_ref": "ZCA-1", "inquiry_id": 1, "course_slug": "apps", "course_name": "Apps", "name": "Ada",
+                                      "email": "a@b.co", "phone": "", "amount": 90000, "status": "pending", "test": False, "lang": "en"})
+        self.assertIsNone(store.set_status(reg["id"], "paid", only_from=("review",)))
+        paid = store.set_status(reg["id"], "paid", "card", "7", only_from=("pending",))
+        self.assertEqual((paid["status"], paid["method"], paid["flw_id"], bool(paid["paid_at"])), ("paid", "card", "7", True))
+        self.assertIsNone(store.set_status(reg["id"], "paid"))
+        self.assertEqual(store.set_status(reg["id"], "refunded")["method"], "card")
+        self.assertEqual(store.registration(tx_ref="ZCA-1")["id"], store.registrations()[0]["id"])
+        self.assertIsNone(store.registration(reg_id=99))
+        method = {"kind": "bank", "name": "Bank", "account_name": "Z", "account_number": "1", "instructions": "", "visible": False}
+        self.assertEqual(payments._save_method(method)["id"], 1)
+        self.assertEqual((len(payments.methods()), payments.methods(visible_only=True)), (1, []))
+        self.assertTrue(payments._save_method({**method, "visible": True}, 1)["visible"])
+        self.assertIsNone(payments._save_method(method, 9))
+        self.assertTrue(payments._delete_method(1))
+        self.assertIsNone(payments.gateway())
+        payments._save_gateway("FLWSECK_TEST-one", "hash-one")
+        payments._switch(False, True)
+        payments._save_gateway("FLWSECK-two", "hash-two")  # a new key keeps the switches
+        self.assertEqual(payments.gateway(), {"key": "FLWSECK-two", "hash": "hash-two", "test": False, "card": False, "momo": True})
+        payments._disconnect()
+        self.assertIsNone(payments.gateway())
+
 
 if __name__ == "__main__":
     unittest.main()
