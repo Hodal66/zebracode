@@ -83,13 +83,43 @@
     w.input.addEventListener('change', function () { fit(); if (!i.hidden) i.focus(); }); fit(); w.insertBefore(i, w.input.nextSibling); return w;
   }
 
+  // The picture is cut to 16:9 and made small here, so any photo can be chosen and pages stay fast.
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader(); r.onerror = no;
+      r.onload = function () {
+        var i = new Image(); i.onerror = no;
+        i.onload = function () {
+          var W = 960, H = 540, k = Math.max(W / i.width, H / i.height), c = document.createElement('canvas'), x = c.getContext('2d'), q = 0.85, out; c.width = W; c.height = H;
+          x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(i, (W - i.width * k) / 2, (H - i.height * k) / 2, i.width * k, i.height * k);
+          do { out = c.toDataURL('image/jpeg', q); q -= 0.15; } while (out.length > 400000 && q > 0.3);
+          ok(out);
+        };
+        i.src = r.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+  function picture(now) {  // .value: undefined keeps the picture, '' removes it
+    var w = Z.field({ label: 'Picture', name: 'image', type: 'file', help: 'Shown on the course list and in the academy. A wide photo works best; it is cut to fit.' });
+    var img = el('img', 'pic'), off = Z.button('btn ghost sm', 'Remove picture', function () { w.value = ''; w.input.value = ''; show(''); }), err = w.querySelector('.field-err');
+    function show(src) { img.hidden = off.hidden = !src; if (src) img.src = src; }
+    w.input.accept = 'image/*'; w.input.removeAttribute('name'); img.alt = 'Course picture'; w.insertBefore(img, w.input); w.insertBefore(off, w.input.nextSibling); show(now);
+    w.input.addEventListener('change', function () {
+      var f = w.input.files[0]; if (!f) return; err.textContent = '';
+      w.busy = shrink(f).then(function (src) { w.value = src; show(src); }, function () { w.input.value = ''; err.textContent = 'This file could not be opened. Choose a JPG or PNG picture.'; });
+    });
+    return w;
+  }
+
   function edit(c) {
     Z.drawer(c ? c.name : 'New course', '', function (b) {
-      var own = !c || c.custom, d = c || { status: 'open', learn: [], audience: [], requirements: [] };
+      var own = !c || c.custom, pic = picture(c && c.image), d = c || { status: 'open', learn: [], audience: [], requirements: [] };
       var f = Z.form(b, 'Save', function (v) {
         var o = {}; Array.prototype.forEach.call(v, function (i) { if (i.name) o[i.name] = i.value; });
         Object.keys(state.choices).forEach(function (k) { if (o[k] === '…') o[k] = o[k + '_other']; delete o[k + '_other']; });
-        o.price = o.price.trim() === '' ? null : Number(o.price); if (c) o.slug = c.slug; return Z.api(URL_, 'POST', o);
+        o.price = o.price.trim() === '' ? null : Number(o.price); if (c) o.slug = c.slug;
+        return Promise.resolve(pic.busy).then(function () { if (pic.value !== undefined) o.image = pic.value; return Z.api(URL_, 'POST', o); });
       }, function () { Z.close(); Z.toast('Saved'); load(); });
       function add(o, to) { o.value = d[o.name]; var x = Z.field(o); (to || f).appendChild(x); }
       if (own) {
@@ -97,6 +127,7 @@
         add({ label: 'Description', name: 'intro', type: 'textarea', max: 1500 });
         f.appendChild(pick('Level', 'level', d.level));
       } else f.appendChild(el('p', 'help', 'The name, description and level of this course are part of the website in four languages, so they are not edited here.'));
+      f.appendChild(pic);
       var g = el('div', 'two'); f.appendChild(g);
       add({ label: 'Fee in RWF', name: 'price', type: 'number', help: 'Leave empty if it is not decided.' }, g); add({ label: 'Start date', name: 'start_date', type: 'date', help: 'Hidden from the website once it has passed.' }, g);
       g.appendChild(pick('Duration', 'duration', d.duration, 'Not decided yet')); g.appendChild(pick('Schedule', 'schedule', d.schedule, 'Not decided yet'));

@@ -26,8 +26,13 @@
     var p = document.createElement('span'); p.className = 'course-facts'; p.textContent = text;
     card.insertBefore(p, $('.more', card));
   }
+  function addPicture(card, c) {
+    if (!c.image) return;
+    var i = document.createElement('img'); i.className = 'course-pic'; i.alt = ''; i.width = 960; i.height = 540; i.loading = 'lazy'; i.src = c.image;
+    card.insertBefore(i, card.firstChild); card.classList.add('has-pic');
+  }
   function newCard(like, c) {
-    var card = like.cloneNode(true);
+    var card = like.cloneNode(true), was = $('.course-pic', card); if (was) was.remove(); card.classList.remove('has-pic');
     card.setAttribute('data-course', c.slug); card.href = base + '/academy/courses/' + c.slug + '/'; card.classList.add('in');
     $('h3', card).textContent = c.name; $('p', card).textContent = c.short; $('.meta', card).textContent = T(c.level);
     return card;
@@ -61,12 +66,12 @@
     var by = {}; r.data.courses.forEach(function (c) { by[c.slug] = c; });
     $$('.svc-card[data-course]').forEach(function (card) {
       var slug = card.getAttribute('data-course');
-      if (by[slug]) addFacts(card, by[slug]); else if (r.data.hidden.indexOf(slug) > -1) card.hidden = true;
+      if (by[slug]) { addFacts(card, by[slug]); addPicture(card, by[slug]); } else if (r.data.hidden.indexOf(slug) > -1) card.hidden = true;
     });
     var grid = $('[data-courses]'), sel = $('#acForm-service');
     r.data.courses.forEach(function (c) {
       if (!c.custom) return;
-      if (grid) { var card = newCard($('.svc-card', grid), c); $$('.course-facts', card).forEach(function (x) { x.remove(); }); card.hidden = false; addFacts(card, c); grid.appendChild(card); }
+      if (grid) { var card = newCard($('.svc-card', grid), c); $$('.course-facts', card).forEach(function (x) { x.remove(); }); card.hidden = false; addFacts(card, c); addPicture(card, c); grid.appendChild(card); }
       if (sel) { var o = document.createElement('option'); o.value = o.textContent = c.name; sel.appendChild(o); }
     });
     if (sel) r.data.hidden.forEach(function (slug) {
@@ -89,6 +94,8 @@
     function draw(text, cls, d) {
       head.textContent = text; box.className = 'pay-result ' + cls;
       var was = $('.pay-direct', box); if (was) was.remove();
+      was = $('.pay-start', box); if (was) was.remove();
+      if (d && d.start) { var go = el('a', 'btn btn-solid pay-start', T('Start your course')); go.href = d.start; wrap.appendChild(go); }
       if (d && d.direct && d.direct.length) wrap.appendChild(directBox(ref, d, draw));
     }
     var trouble = T('We could not check this payment. If you paid, contact us and we will confirm it.');
@@ -103,7 +110,7 @@
   }
   function stateOf(d, cancelled, draw) {
     var v = { amount: d.amount ? money(d.amount) : '', ticket: '#' + d.ticket };
-    if (d.status === 'paid') return draw(T('Payment received: {amount}. Your place is confirmed. Your ticket ID is {ticket}.', v), 'ok');
+    if (d.status === 'paid') return draw(T('Payment received: {amount}. Your place is confirmed. Your ticket ID is {ticket}.', v), 'ok', d);
     if (d.status === 'reported') return draw(T('Thank you. We will check your payment of {amount} and email you when it is confirmed. Your ticket ID is {ticket}.', v), 'ok');
     if (d.status === 'review') return draw(T('We received a payment that needs a check by our team. We will contact you. Your ticket ID is {ticket}.', v), 'wait');
     if (d.status === 'refunded' || d.status === 'cancelled') return draw(T('This registration is closed. Contact us if you have a question. Your ticket ID is {ticket}.', v), 'wait');

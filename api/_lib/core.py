@@ -8,6 +8,7 @@ import json
 from urllib.parse import parse_qs, urlsplit
 
 MAX_BODY = 64 * 1024
+MAX_ADMIN_BODY = 768 * 1024  # a course picture
 
 
 class Request:
@@ -63,12 +64,13 @@ def text_response(status, text, content_type="text/plain; charset=utf-8", header
 
 def serve(h, fn):
     """Run endpoint ``fn`` for the BaseHTTPRequestHandler instance ``h`` and write the response."""
+    limit = MAX_ADMIN_BODY if h.path.startswith("/api/admin/") else MAX_BODY
     try:
-        length = min(int(h.headers.get("content-length") or 0), MAX_BODY + 1)
+        length = min(int(h.headers.get("content-length") or 0), limit + 1)
     except ValueError:
         length = 0
     body = h.rfile.read(length) if length > 0 else b""
-    if len(body) > MAX_BODY:
+    if len(body) > limit:
         resp = json_response(413, {"ok": False, "error": "Bad request"})
     else:
         req = Request(h.command, h.path, dict(h.headers.items()), body, h.client_address[0])
