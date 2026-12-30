@@ -4,7 +4,7 @@
    "slug": "website-development",
    "name": "Website Development",
    "icon": "globe",
-   "visual": "browser",
+   "visual": "shot-vuga",
    "short": "Fast, mobile-first websites and online stores that explain your business and turn visitors into enquiries.",
    "lead": "A website is often the first thing a customer sees. We design and build sites that load quickly, read well on a phone and make it obvious what to do next.",
    "meaning": [
@@ -110,7 +110,7 @@
    "slug": "mobile-app-development",
    "name": "Mobile App Development",
    "icon": "phone",
-   "visual": "phone",
+   "visual": "shot-phones",
    "short": "iOS and Android apps, from first sketch to app-store launch.",
    "lead": "We turn an app idea into something people can install and use: planned around real users, designed for small screens and built to be maintained.",
    "meaning": [
@@ -215,7 +215,7 @@
    "slug": "web-application-development",
    "name": "Web Application Development",
    "icon": "layout",
-   "visual": "dashboard",
+   "visual": "shot-booking",
    "short": "Dashboards, portals and internal tools built around how your team actually works.",
    "lead": "When a brochure site is not enough, you need software that runs in the browser: dashboards, customer portals, booking systems and internal tools.",
    "meaning": [
@@ -427,7 +427,7 @@
    "slug": "software-development",
    "name": "Software Development",
    "icon": "code",
-   "visual": "code",
+   "visual": "shot-code",
    "short": "Custom systems and APIs for businesses whose needs outgrow off-the-shelf tools.",
    "lead": "Some problems need custom software: systems that match your rules, connect your tools and keep working as you grow.",
    "meaning": [
@@ -1318,7 +1318,7 @@
    "slug": "business-digitalization",
    "name": "Business Digitalization",
    "icon": "flow",
-   "visual": "flow",
+   "visual": "shot-request",
    "short": "Moving paper-based operations onto tools that save time and reduce error.",
    "lead": "We help businesses replace paper, spreadsheets and manual routines with simple digital tools their teams will actually use.",
    "meaning": [

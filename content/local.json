@@ -3,7 +3,7 @@
   {
    "slug": "website-developer-kigali",
    "icon": "globe",
-   "visual": "browser",
+   "visual": "shot-swiftmarket",
    "service": "website-development",
    "title": "Website Developer in Kigali",
    "h1": "Website developer in Kigali for businesses that want to be found",
@@ -164,7 +164,7 @@
   {
    "slug": "mobile-app-developer-rwanda",
    "icon": "phone",
-   "visual": "phone",
+   "visual": "shot-phones-form",
    "service": "mobile-app-development",
    "title": "Mobile App Developer in Rwanda",
    "h1": "Mobile app developer in Rwanda, from idea to app store",
@@ -218,7 +218,7 @@
   {
    "slug": "business-software-rwanda",
    "icon": "flow",
-   "visual": "dashboard",
+   "visual": "shot-inbox",
    "service": "business-digitalization",
    "alt": "web-application-development",
    "title": "Business Software in Rwanda",
