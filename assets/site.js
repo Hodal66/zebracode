@@ -150,6 +150,16 @@
     });
     document.body.appendChild(b); document.body.classList.add('has-consent');
   })();
+  // ---- floating "Book a free call" button, above the WhatsApp one, on every page except the booking page
+  (function () {
+    var wa = $('.wa-float'), lang = document.documentElement.lang || 'en';
+    if (!wa || /\/book-a-call\/$/.test(location.pathname)) return;
+    var a = document.createElement('a');
+    a.className = 'call-float'; a.href = (lang === 'en' ? '' : '/' + lang) + '/book-a-call/';
+    a.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+    a.appendChild(document.createTextNode({ fr: 'Réserver un appel gratuit', sw: 'Weka miadi ya simu ya bure', rw: 'Saba guhamagarwa ku buntu' }[lang] || 'Book a free call'));
+    wa.parentNode.insertBefore(a, wa); wa.parentNode.setAttribute('aria-label', 'ZEBRACODE');
+  })();
   function postInquiry(payload) {
     return fetch('/api/inquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok === true, status: r.status, data: j }; }); });
