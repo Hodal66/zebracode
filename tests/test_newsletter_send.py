@@ -51,7 +51,8 @@ class SendTests(unittest.TestCase):
         subscribers.reset_memory()
         store.reset_memory()
         self.resend = Resend()
-        for p in (mock.patch.dict(os.environ, {"RESEND_API_KEY": "k", "NOTIFY_FROM": "Z <n@zebracode.test>"}),
+        os.environ.pop("NEWSLETTER_PER_DAY", None)  # the tests also run in the Vercel build, with its settings
+        for p in (mock.patch.dict(os.environ, {"RESEND_API_KEY": "k", "NOTIFY_FROM": "Z <n@zebracode.test>", "VERCEL_ENV": "production"}),
                   mock.patch.object(ns.urllib.request, "urlopen", self.resend), mock.patch.object(ns.time, "sleep"), mock.patch("builtins.print")):
             p.start()
             self.addCleanup(p.stop)
