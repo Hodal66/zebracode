@@ -187,8 +187,8 @@ def service_card(s):
 
 
 def course_card(c):
-    return ('<a class="svc-card" href="/academy/courses/%s/" data-reveal><span class="svc-ic">%s</span><h3>%s</h3><p>%s</p><span class="meta">%s</span><span class="more">View course %s</span></a>'
-            % (c['slug'], icon(c['icon']), c['name'], c['short'], c['level'], icon('arrow')))
+    return ('<a class="svc-card" href="/academy/courses/%s/" data-course="%s" data-reveal><span class="svc-ic">%s</span><h3>%s</h3><p>%s</p><span class="meta">%s</span><span class="more">View course %s</span></a>'
+            % (c['slug'], c['slug'], icon(c['icon']), c['name'], c['short'], c['level'], icon('arrow')))
 
 
 KIND_LABEL = {'product': 'Internal product', 'concept': 'Concept design', 'client': 'Client project'}
@@ -267,6 +267,28 @@ def inquiry_form(id, source, options, selected='', select_label='Service require
         '  </form>'
     ) % {'id': id, 'source': source, 'page': esc(page_name), 'company': company, 'select_label': select_label, 'selected': esc(selected), 'opts': opts,
          'msg_label': msg_label, 'ph': esc(msg_placeholder), 'extra': extra, 'submit': submit, 'note': note_html}
+
+
+def course_form(k):
+    """Registration for one course. Posts to /api/academy; academy.js shows the ways to pay once it knows the fee."""
+    return (
+        '<form class="form" id="courseForm" data-clarity-mask="true" data-course-form="%(slug)s" novalidate>\n'
+        '    <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>\n'
+        '    <div class="row2">\n'
+        '      <div class="field"><label for="cf-name">Full name</label><input id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-e"><span class="err" id="cf-name-e" role="alert"></span></div>\n'
+        '      <div class="field"><label for="cf-email">Email address</label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="cf-email-e"><span class="err" id="cf-email-e" role="alert"></span></div>\n'
+        '    </div>\n'
+        '    <div class="field"><label for="cf-phone">Phone / WhatsApp <em>(optional)</em></label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+250 …"></div>\n'
+        '    <div class="field"><label for="cf-message">Your message or questions <em>(optional)</em></label><textarea id="cf-message" name="message" rows="4" maxlength="3000" placeholder="Tell us about your background and any questions…"></textarea></div>\n'
+        '    <fieldset class="pay-opts" data-pay hidden><legend>Payment</legend>\n'
+        '      <label class="pay-opt"><input type="radio" name="pay" value="online" checked><span><b data-pay-label>Pay now</b><small>You pay on Flutterwave’s secure page. We never see your card or MoMo details.</small></span></label>\n'
+        '      <label class="pay-opt"><input type="radio" name="pay" value="later"><span><b data-later-label>Pay later</b><small data-later-note>Register now and we will contact you about payment.</small></span></label>\n'
+        '    </fieldset>\n'
+        '    <button class="btn btn-solid" type="submit">Register</button>\n'
+        '    <p class="form-note">We reply %(reply)s. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
+        '    <div class="status" role="status" aria-live="polite"></div>\n'
+        '  </form>'
+    ) % {'slug': esc(k['slug']), 'reply': SITE['reply']}
 
 
 def booking_form(id='callForm'):

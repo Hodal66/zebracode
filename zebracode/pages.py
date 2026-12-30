@@ -4,7 +4,7 @@ import datetime
 
 from .data import CATEGORIES, COURSES, KINDS, LOCAL, POSTS, PROJECTS, SERVICES, project_by_slug, service_by_slug
 from .site import LAUNCHED, SITE, wa
-from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, crumb_schema, crumbs, cta_band,
+from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, course_form, crumb_schema, crumbs, cta_band,
                         faq, faq_schema, head, inquiry_form, org_schema, page, project_card, service_card, steps, website_schema)
 from .ui import WA_ICON, icon, visual
 from .util import enc, esc, trim_desc
@@ -246,9 +246,10 @@ def project_page(p):
 
 
 # ============================================================ ACADEMY
+ACADEMY_JS = '<script src="/assets/academy.js" defer></script>'  # fees, dates and added courses, from the dashboard
 COURSE_FAQS = [
-    {'q': 'When do courses start and how long are they?', 'a': 'Schedules and durations are confirmed for each intake. Register your interest and we will send the current details.'},
-    {'q': 'How much do courses cost?', 'a': 'Fees are confirmed when you register your interest. Ask us on WhatsApp or through the form.'},
+    {'q': 'When do courses start and how long are they?', 'a': 'Each course page shows its start date, duration and schedule once they are set for the next intake. Register and we will send you the details.'},
+    {'q': 'How much do courses cost?', 'a': 'The fee is on each course page once it is set for the next intake. If you do not see one yet, ask us on WhatsApp or through the form.'},
     {'q': 'Do I need experience?', 'a': 'Each course page lists its requirements. Several courses start from the basics.'},
     {'q': 'Can my company send a team?', 'a': 'Yes. Tell us your goals and we will discuss training for your team.'},
 ]
@@ -269,7 +270,7 @@ def academy_home():
               lead='Practical courses for people building a career in tech and for teams that want to work smarter, taught by the team that builds websites and apps.',
               actions=btn('#register', 'Register your interest') + btn('/academy/courses/', 'Browse courses', 'btn-ghost-light'), vis=visual('learn')) + '\n'
         + sec(head('Why the Academy', 'Learning that leads to something you can show') + '<div class="why-grid">' + why + '</div>') + '\n'
-        + sec(head('Courses', 'Choose your course') + '<div class="svc-grid">' + ''.join(course_card(k) for k in COURSES) + '</div>', 'sec-soft') + '\n'
+        + sec(head('Courses', 'Choose your course') + '<div class="svc-grid" data-courses>' + ''.join(course_card(k) for k in COURSES) + '</div>', 'sec-soft') + '\n'
         + sec(head('How it works', 'From interest to first lesson') + how) + '\n'
         + sec(head('FAQ', 'Academy questions', '', True) + faq(COURSE_FAQS), 'sec-soft narrow') + '\n'
         + '<section class="sec sec-dark" id="register"><div class="wrap"><div class="req-grid"><div>'
@@ -278,40 +279,41 @@ def academy_home():
                        page_name='/academy/', submit='Register interest', optional=False)
         + '</div>' + contact_aside('Hello ZEBRACODE, I am interested in ZEBRACODE Academy. Please send me course details.') + '</div></div></section>')
     return page('ZEBRACODE Academy: Technology Courses in Kigali', 'Practical technology courses from ZEBRACODE Academy: web development, mobile apps, UI/UX design, programming, digital marketing and AI for business.',
-                '/academy/', body, [crumb_schema(c), faq_schema(COURSE_FAQS)])
+                '/academy/', body, [crumb_schema(c), faq_schema(COURSE_FAQS)], extra_js=ACADEMY_JS)
 
 
 def courses_index():
     c = [['/', 'Home'], ['/academy/', 'Academy'], ['/academy/courses/', 'Courses']]
     body = (
-        phero(crumb=crumbs(c), tag='ZEBRACODE Academy', title='All courses', lead='Six practical courses. Open one to see what you will learn, who it is for and how to register.',
+        phero(crumb=crumbs(c), tag='ZEBRACODE Academy', title='All courses', lead='Practical courses. Open one to see what you will learn, who it is for and how to register.',
               actions=btn('/academy/#register', 'Register your interest')) + '\n'
-        + sec('<h2 class="sr-only">All courses</h2><div class="svc-grid">' + ''.join(course_card(k) for k in COURSES) + '</div>') + '\n'
+        + sec('<h2 class="sr-only">All courses</h2><div class="svc-grid" data-courses>' + ''.join(course_card(k) for k in COURSES) + '</div>') + '\n'
         + cta_band('Not sure which course to pick?', 'Tell us your goal and we will suggest a starting point.', ['/academy/#register', 'Ask us'], None,
                    'Hello ZEBRACODE, I am interested in ZEBRACODE Academy. Please help me choose a course.'))
     return page('Academy Courses', 'All ZEBRACODE Academy courses: Web Development, Mobile App Development, UI/UX Design, Programming, Digital Marketing and AI for Business.',
-                '/academy/courses/', body, [crumb_schema(c)])
+                '/academy/courses/', body, [crumb_schema(c)], extra_js=ACADEMY_JS)
 
 
 def course_page(k):
     c = [['/', 'Home'], ['/academy/', 'Academy'], ['/academy/courses/', 'Courses'], ['/academy/courses/%s/' % k['slug'], k['name']]]
     wa_msg = 'Hello ZEBRACODE, I am interested in the %s course at ZEBRACODE Academy. Please send me details.' % k['name']
     others = [x for x in COURSES if x['slug'] != k['slug']][:3]
+    suits = ([head('Who it is for', 'This course suits') + li(k['audience'], 'users')] if k['audience'] else []) + \
+        ([head('Requirements', 'What you need') + li(k['requirements'])] if k['requirements'] else [])  # a dashboard course may have neither
     schema = [crumb_schema(c), {'@context': 'https://schema.org', '@type': 'Course', 'name': k['name'], 'description': k['intro'],
                                 'provider': {'@type': 'Organization', 'name': 'ZEBRACODE', 'url': SITE['url']}}]
     body = (
         phero(crumb=crumbs(c), tag='Academy · %s' % k['level'], title=esc(k['name']), lead=esc(k['intro']),
-              actions=btn('#register', 'Register your interest') + wa_btn(wa_msg, 'Ask on WhatsApp'), vis=visual('learn')) + '\n'
+              actions=btn('#register', 'Register') + wa_btn(wa_msg, 'Ask on WhatsApp'), vis=visual('learn')) + '\n'
         + sec('<div class="split"><div>' + head('What you will learn', 'Course content') + li(k['learn']) + '</div>\n'
-              '<div class="callout"><h3>Course details</h3><dl class="dl"><dt>Level</dt><dd>%s</dd><dt>Duration</dt><dd>To be confirmed per intake</dd><dt>Format &amp; schedule</dt><dd>Confirmed on registration</dd><dt>Fees</dt><dd>Confirmed on registration</dd></dl></div></div>' % esc(k['level'])) + '\n'
-        + sec('<div class="split"><div>' + head('Who it is for', 'This course suits') + li(k['audience'], 'users') + '</div><div>' + head('Requirements', 'What you need') + li(k['requirements']) + '</div></div>', 'sec-soft') + '\n'
+              '<div class="callout"><h3>Course details</h3><dl class="dl"><dt>Level</dt><dd>%s</dd><dt>Fee</dt><dd data-cf="price">Confirmed on registration</dd><dt>Starts</dt><dd data-cf="start_date">To be confirmed</dd><dt>Duration</dt><dd data-cf="duration">To be confirmed per intake</dd><dt>Schedule</dt><dd data-cf="schedule">Confirmed on registration</dd><dt>Format</dt><dd data-cf="format">Confirmed on registration</dd></dl></div></div>' % esc(k['level'])) + '\n'
+        + (sec('<div class="split">' + ''.join('<div>' + x + '</div>' for x in suits) + '</div>', 'sec-soft') + '\n' if suits else '')
         + '<section class="sec sec-dark" id="register"><div class="wrap"><div class="req-grid"><div>'
-        + head('Register', 'Register for %s' % k['name'], 'Send your details and we reply %s with the schedule, format and fees.' % SITE['reply']) + '\n'
-        + inquiry_form('acForm', 'academy', COURSE_OPTIONS, k['name'], select_label='Course', msg_label='Your message or questions',
-                       msg_placeholder='Tell us about your background and any questions…', page_name='/academy/courses/%s/' % k['slug'], submit='Register interest', optional=False)
+        + head('Register', 'Register' if k.get('custom') else 'Register for %s' % esc(k['name']), 'Send your details to reserve your place.') + '\n'
+        + course_form(k)
         + '</div>' + contact_aside(wa_msg) + '</div></div></section>\n'
         + sec(head('More courses', 'Keep exploring') + '<div class="svc-grid three">' + ''.join(course_card(x) for x in others) + '</div>'))
-    return page('%s Course' % k['name'], trim_desc('%s %s' % (k['short'], k['intro'])), '/academy/courses/%s/' % k['slug'], body, schema)
+    return page('%s Course' % k['name'], trim_desc('%s %s' % (k['short'], k['intro'])), '/academy/courses/%s/' % k['slug'], body, schema, extra_js=ACADEMY_JS)
 
 
 # ============================================================ SWIFTMARKET + PRICING

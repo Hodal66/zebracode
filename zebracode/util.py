@@ -34,6 +34,8 @@ def pad2(n):
 
 def trim_desc(text, limit=158):
     """First `limit` characters, cut back to a word boundary and closed with an ellipsis."""
+    if len(text) <= limit:
+        return text
     return re.sub(r'\s+\S*\Z', '…', text[:limit], count=1)
 
 

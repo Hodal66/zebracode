@@ -545,7 +545,7 @@ class HttpEntrypointTests(unittest.TestCase):
         import re
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         files = glob.glob(os.path.join(root, "api", "*.py")) + glob.glob(os.path.join(root, "api", "admin", "*.py"))
-        self.assertEqual(len(files), 10)
+        self.assertEqual(len(files), 12)  # the most a Vercel Hobby deployment may have
         for f in files:  # Vercel's entrypoint detection needs this exact shape
             self.assertRegex(open(f).read(), r"(?m)^class handler\(BaseHTTPRequestHandler\):")
 

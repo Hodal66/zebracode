@@ -17,5 +17,7 @@ jobs:
           git diff --exit-code -- ':!scripts/lastmod.json' ':!sitemap.xml' ':!*.html' ':!llms.txt' || true
       - name: Link and structure audit
         run: python3 scripts/check_links.py
+      - name: Install API dependencies
+        run: pip install -r requirements.txt
       - name: API tests
         run: python3 -m unittest discover -s tests -t .
