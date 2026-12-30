@@ -470,6 +470,7 @@ def privacy_page():
         ['How we use it', ['To reply to your request, prepare quotes, provide services or course information, and keep a record of enquiries. We do not sell your personal information.']],
         ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.',
                                                      'Emails about your request, including a copy of your message, are sent through our email provider, Resend.',
+                                                     'Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.',
                                                      'If you accept analytics, Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings. Microsoft processes this data under its own privacy statement.']],
         ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.']],
         ['Your rights', ['You may ask to see, correct or delete the personal information we hold about you by emailing %s. We handle personal data in line with applicable Rwandan data protection law.' % mail]],

@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import db
 from .notify import notify_new_inquiry
+from .telegram import alert_opened, alert_reassigned
 from .tickets import team, ticket_id
 
 SUPPORT_ADDRESS = "info@zebracode.app"
@@ -119,14 +120,15 @@ def _may_email_customer(row):
 def ticket_opened(row):
     """Everything that goes out when a form is sent: "created" first, then "assigned"."""
     if not os.environ.get("RESEND_API_KEY"):
+        alert_opened(row)  # Telegram works on its own too
         return
     customer = _may_email_customer(row)
-    _together(row, _alert_team, *([_created_to_customer] if customer else []))
+    _together(row, _alert_team, alert_opened, *([_created_to_customer] if customer else []))
     if row.get("assigned_to"):
         _together(row, _assigned_to_member, *([_assigned_to_customer] if customer else []))
 
 
 def ticket_reassigned(row):
     """Tell the customer and the team member after a change in the dashboard. Returns both results."""
-    customer, member = _together(row, _assigned_to_customer, _assigned_to_member)
+    customer, member, _ = _together(row, _assigned_to_customer, _assigned_to_member, alert_reassigned)
     return {"customer": customer, "member": member}

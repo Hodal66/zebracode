@@ -11,7 +11,8 @@ os.environ.setdefault("INQUIRY_STORE", "memory")
 os.environ["SESSION_SECRET"] = "test-secret-test-secret-test-secret"
 os.environ["ADMIN_EMAIL"] = "Admin@Example.com"
 os.environ["ADMIN_PASSWORD"] = "correct horse battery"
-for _k in ("RESEND_API_KEY", "NOTIFY_FROM", "NOTIFY_EMAIL", "TICKET_TEAM"):
+for _k in ("RESEND_API_KEY", "NOTIFY_FROM", "NOTIFY_EMAIL", "TICKET_TEAM",
+           "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
     os.environ.pop(_k, None)
 
 from api._lib import admin, auth, db, inquiry, ticket_emails, tickets  # noqa: E402
@@ -276,6 +277,68 @@ class TicketEmailTests(unittest.TestCase):
         self.assertEqual(r["team"], ["Muhire Gilbert", "Muheto Hodal"])
         csv = admin.export(Request("GET", "/", {"host": HOST, **self.cookie})).body.decode()
         self.assertIn('"ZC00000002"', csv)
+
+
+class TelegramTests(unittest.TestCase):
+    """Telegram is captured at the HTTP call, so nothing leaves the machine."""
+
+    def setUp(self):
+        db.reset_memory()
+        self.calls, self.errors = [], []
+
+        def urlopen(req, timeout=None):
+            self.calls.append((req.full_url, json.loads(req.data)))
+            if self.errors:
+                raise self.errors.pop(0)
+            return mock.MagicMock()
+        env = {"TELEGRAM_BOT_TOKEN": "123:secret", "TELEGRAM_CHAT_ID": "-100", "TICKET_TEAM": "Muhire Gilbert <one@example.com>"}
+        for p in (mock.patch.dict(os.environ, env), mock.patch.object(ticket_emails.urllib.request, "urlopen", urlopen)):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def http_error(self, code, body):
+        import io
+        return ticket_emails.urllib.error.HTTPError("https://x/bot123:secret/", code, "bad", {}, io.BytesIO(json.dumps(body).encode()))
+
+    def test_new_ticket_alert_without_email(self):
+        post(inquiry.handle, {**VALID, "name": "Ada\nL", "service": "Website Development"})
+        ((url, m),) = self.calls
+        self.assertEqual(url, "https://api.telegram.org/bot123:secret/sendMessage")
+        self.assertEqual(m["chat_id"], "-100")
+        for part in ("New ticket #ZC00000001", "Assigned to: Muhire Gilbert", "Customer: Ada L", "Service: Website Development"):
+            self.assertIn(part, m["text"])
+        self.assertNotIn("ada@example.com", m["text"])  # contact details and the message stay out of Telegram
+        self.assertNotIn(VALID["message"], m["text"])
+
+    def test_sent_alongside_emails_and_on_reassign(self):
+        os.environ.update(RESEND_API_KEY="k", NOTIFY_FROM="Zebra Code <no-reply@zebracode.app>", NOTIFY_EMAIL="team@example.com",
+                          TICKET_TEAM="A B <a@example.com>, C D <c@example.com>")
+        post(inquiry.handle, VALID)
+        tg = [m for u, m in self.calls if "telegram" in u]
+        self.assertEqual((len(tg), len(self.calls)), (1, 5))
+        self.calls.clear()
+        cookie = {"cookie": auth.create_session_cookie().split(";")[0]}
+        r = post(admin.inquiries, {"id": 1, "assigned_to": "C D"}, cookie, method="PATCH").json_body()
+        self.assertTrue(r["emails"]["customer"]["sent"] and r["emails"]["member"]["sent"])
+        self.assertIn("Ticket reassigned #ZC00000001\nAssigned to: C D", [m["text"] for u, m in self.calls if "telegram" in u][0])
+
+    def test_off_when_not_set(self):
+        os.environ["TELEGRAM_CHAT_ID"] = ""
+        self.assertEqual(post(inquiry.handle, VALID).status, 201)
+        self.assertEqual(self.calls, [])
+
+    def test_failure_never_blocks_or_logs_the_token(self):
+        for error in (OSError("bot123:secret"), self.http_error(401, {"ok": False})):
+            self.errors = [error]
+            with mock.patch("builtins.print") as out:
+                self.assertEqual(post(inquiry.handle, VALID).status, 201)
+            self.assertTrue(out.called)
+            self.assertNotIn("secret", str(out.call_args_list))
+
+    def test_follows_group_to_its_new_id(self):
+        self.errors = [self.http_error(400, {"ok": False, "parameters": {"migrate_to_chat_id": -200}})]
+        post(inquiry.handle, VALID)
+        self.assertEqual([m["chat_id"] for _, m in self.calls], ["-100", -200])
 
 
 class HealthTests(unittest.TestCase):
