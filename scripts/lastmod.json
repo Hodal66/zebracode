@@ -1,690 +1,674 @@
 {
   "/": {
-    "hash": "12b7fed91e9ff304",
+    "hash": "e5ed6319a757c3e4",
     "date": "2026-12-30"
   },
   "/services/": {
-    "hash": "00b21244705e0015",
+    "hash": "667929125a89db38",
     "date": "2026-12-30"
   },
   "/services/website-development/": {
-    "hash": "af9a8a84afa85da2",
+    "hash": "311bc1e71903829e",
     "date": "2026-12-30"
   },
   "/services/mobile-app-development/": {
-    "hash": "a4c8c38c148d5dc4",
+    "hash": "ba8cec9599b0fc26",
     "date": "2026-12-30"
   },
   "/services/web-application-development/": {
-    "hash": "5bb649a3892d81ce",
+    "hash": "366a0830f5e78328",
     "date": "2026-12-30"
   },
   "/services/ui-ux-design/": {
-    "hash": "71eb36d61b9f5523",
+    "hash": "662c2e2abab68f54",
     "date": "2026-12-30"
   },
   "/services/software-development/": {
-    "hash": "e06385396bfdbe5a",
+    "hash": "fe70daa25db86daf",
     "date": "2026-12-30"
   },
   "/services/digital-marketing/": {
-    "hash": "ce899e0a1a2930ad",
+    "hash": "bb8c6691da239967",
     "date": "2026-12-30"
   },
   "/services/ai-training-monitoring/": {
-    "hash": "ec78034de718a9ab",
+    "hash": "edd0e4a504bcf381",
     "date": "2026-12-30"
   },
   "/services/technology-training/": {
-    "hash": "055931db29ac27b9",
+    "hash": "d36eca12c4b37659",
     "date": "2026-12-30"
   },
   "/services/flight-ticket-services/": {
-    "hash": "5edb7cad4bb7bf18",
+    "hash": "c0cc38428fc5256c",
     "date": "2026-12-30"
   },
   "/services/study-abroad-assistance/": {
-    "hash": "3097f4935687aabb",
+    "hash": "38c2229167aa62da",
     "date": "2026-12-30"
   },
   "/services/visa-application-assistance/": {
-    "hash": "f0cd70e28f819820",
-    "date": "2026-12-30"
-  },
-  "/services/ready-made-products/": {
-    "hash": "4b6a09293e37bbe8",
+    "hash": "359bc0f8d50ee27e",
     "date": "2026-12-30"
   },
   "/services/business-digitalization/": {
-    "hash": "aaef997bd4b692d9",
+    "hash": "ee7f46dfeaeeb109",
     "date": "2026-12-30"
   },
   "/work/": {
-    "hash": "07e81d02966d38fb",
+    "hash": "7cc5314a7b8b9943",
     "date": "2026-12-30"
   },
   "/work/hotel-booking-concept/": {
-    "hash": "52f145aa0ce85121",
+    "hash": "ad2aee557f9717f0",
     "date": "2026-12-30"
   },
   "/work/delivery-tracking-concept/": {
-    "hash": "abc1f81973aab525",
+    "hash": "c2422c2371bfe774",
     "date": "2026-12-30"
   },
   "/work/payments-dashboard-concept/": {
-    "hash": "227d5ca5db9bfdf8",
+    "hash": "5716ce261a2a5d32",
     "date": "2026-12-30"
   },
   "/academy/": {
-    "hash": "f250b5fedbe5665e",
+    "hash": "a7cd74ef2a4a7ff3",
     "date": "2026-12-30"
   },
   "/academy/courses/": {
-    "hash": "d67d74e895295d35",
+    "hash": "4d467cdbf1f0c9e4",
     "date": "2026-12-30"
   },
   "/academy/courses/web-development/": {
-    "hash": "2767a683499eed67",
+    "hash": "511bc6c6eca32e0b",
     "date": "2026-12-30"
   },
   "/academy/courses/mobile-app-development/": {
-    "hash": "2985d55b7c7cb512",
+    "hash": "065c1fb7c09e3312",
     "date": "2026-12-30"
   },
   "/academy/courses/ui-ux-design/": {
-    "hash": "c762ffbb90b8346b",
+    "hash": "ecb9b99317b09bac",
     "date": "2026-12-30"
   },
   "/academy/courses/programming/": {
-    "hash": "c987d85329771f2a",
+    "hash": "edd88b0c77a98056",
     "date": "2026-12-30"
   },
   "/academy/courses/digital-marketing/": {
-    "hash": "0a53d3b32bd8e331",
+    "hash": "99c5c7d3be6bcdf0",
     "date": "2026-12-30"
   },
   "/academy/courses/ai-for-business/": {
-    "hash": "43127f88acf9e5fd",
+    "hash": "a66ca67f16936794",
     "date": "2026-12-30"
   },
   "/insights/": {
-    "hash": "1fbf8a68cd95f573",
+    "hash": "1573371623698af7",
     "date": "2026-12-30"
   },
   "/insights/website-data-protection-rwanda/": {
-    "hash": "75a0e987a8424664",
+    "hash": "2c36c91674f2bd5a",
     "date": "2026-12-30"
   },
   "/insights/rwanda-young-coders-prizes-2026/": {
-    "hash": "b1293f22fd3d7b91",
+    "hash": "181b1862752ae7f2",
     "date": "2026-12-30"
   },
   "/insights/choosing-a-website-developer-in-rwanda/": {
-    "hash": "7c882f1feaba3573",
+    "hash": "a1db16851590707b",
     "date": "2026-12-30"
   },
   "/insights/what-a-small-business-website-needs/": {
-    "hash": "8e855bdb0169e1e7",
+    "hash": "b6e2fa3b55bfd232",
     "date": "2026-12-30"
   },
   "/insights/website-or-social-media-page/": {
-    "hash": "ef17fdf1fa8b0d84",
+    "hash": "f2bb8e6f971380a2",
     "date": "2026-12-30"
   },
   "/website-developer-kigali/": {
-    "hash": "835a9159ce840255",
+    "hash": "0475b77863b6ba79",
     "date": "2026-12-30"
   },
   "/ecommerce-website-rwanda/": {
-    "hash": "2b24c608c56c3fb1",
+    "hash": "984102b6f173a0bc",
     "date": "2026-12-30"
   },
   "/mobile-app-developer-rwanda/": {
-    "hash": "32c0286994a8c54c",
+    "hash": "ea3114fc30d4f87b",
     "date": "2026-12-30"
   },
   "/business-software-rwanda/": {
-    "hash": "22439fc52787c88f",
+    "hash": "f137992f2fe1dd77",
     "date": "2026-12-30"
   },
   "/pricing/": {
-    "hash": "702bae9ce72f10f6",
+    "hash": "d32282e27dae7093",
     "date": "2026-12-30"
   },
   "/about/": {
-    "hash": "25dc068b9a09b9cb",
+    "hash": "7cd653f526b1236b",
     "date": "2026-12-30"
   },
   "/contact/": {
-    "hash": "c9046ccab3e09599",
+    "hash": "d6bf3f422301e994",
     "date": "2026-12-30"
   },
   "/start-a-project/": {
-    "hash": "3a8e7c58d87345bb",
+    "hash": "716a0732f60b89f9",
     "date": "2026-12-30"
   },
   "/privacy/": {
-    "hash": "327dd6eddf580b0e",
+    "hash": "f53ff960b5083702",
     "date": "2026-12-30"
   },
   "/terms/": {
-    "hash": "aac2a7058df4762a",
+    "hash": "a6932deca5f626da",
     "date": "2026-12-30"
   },
   "/fr/": {
-    "hash": "4874531d8a626dd3",
+    "hash": "4afd7b4167388948",
     "date": "2026-12-30"
   },
   "/fr/services/": {
-    "hash": "361960be3e3f388e",
+    "hash": "2ecf0297cc1dbd1e",
     "date": "2026-12-30"
   },
   "/fr/services/website-development/": {
-    "hash": "45b1809be4e67624",
+    "hash": "35159e45b659e1eb",
     "date": "2026-12-30"
   },
   "/fr/services/mobile-app-development/": {
-    "hash": "7d7fbb81fcb78f64",
+    "hash": "3e731356268f0441",
     "date": "2026-12-30"
   },
   "/fr/services/web-application-development/": {
-    "hash": "ed8c6878d321dfc1",
+    "hash": "61fe0a14ba7f6bda",
     "date": "2026-12-30"
   },
   "/fr/services/ui-ux-design/": {
-    "hash": "7f6f7e26118ae616",
+    "hash": "a70f9b754c38562d",
     "date": "2026-12-30"
   },
   "/fr/services/software-development/": {
-    "hash": "1ad3246ff41a24c7",
+    "hash": "5736282e43f61136",
     "date": "2026-12-30"
   },
   "/fr/services/digital-marketing/": {
-    "hash": "5cad04b9dccf4d4c",
+    "hash": "92398bd9b1eb35ae",
     "date": "2026-12-30"
   },
   "/fr/services/ai-training-monitoring/": {
-    "hash": "e4d3c2b298ca17fd",
+    "hash": "6b6c9204ef9a2cbb",
     "date": "2026-12-30"
   },
   "/fr/services/technology-training/": {
-    "hash": "e2f1515f94a2de01",
+    "hash": "757cc0f240db01d5",
     "date": "2026-12-30"
   },
   "/fr/services/flight-ticket-services/": {
-    "hash": "817b50c93474077f",
+    "hash": "83670fa4acd36678",
     "date": "2026-12-30"
   },
   "/fr/services/study-abroad-assistance/": {
-    "hash": "c10a06a2fdfed2bf",
+    "hash": "89a1cb51a881fd4d",
     "date": "2026-12-30"
   },
   "/fr/services/visa-application-assistance/": {
-    "hash": "9d7afdb755c817c8",
-    "date": "2026-12-30"
-  },
-  "/fr/services/ready-made-products/": {
-    "hash": "91787af0af4eaa00",
+    "hash": "eca622bb849eb58b",
     "date": "2026-12-30"
   },
   "/fr/services/business-digitalization/": {
-    "hash": "f83120352e1545b8",
+    "hash": "49905aa5fc1565f6",
     "date": "2026-12-30"
   },
   "/fr/work/": {
-    "hash": "d471e4c96187f32b",
+    "hash": "8ff6f5de5526f89f",
     "date": "2026-12-30"
   },
   "/fr/work/hotel-booking-concept/": {
-    "hash": "f23bf0dd5687aa14",
+    "hash": "2f225373cf356b11",
     "date": "2026-12-30"
   },
   "/fr/work/delivery-tracking-concept/": {
-    "hash": "aa7f74b9620d80a2",
+    "hash": "a73eec93bc54400f",
     "date": "2026-12-30"
   },
   "/fr/work/payments-dashboard-concept/": {
-    "hash": "605965675933b770",
+    "hash": "f0deb16396c07878",
     "date": "2026-12-30"
   },
   "/fr/academy/": {
-    "hash": "86588cadae167d3b",
+    "hash": "97475c37291e0407",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/": {
-    "hash": "39cf994e65a3e94b",
+    "hash": "2f42ae6ffe3eff28",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/web-development/": {
-    "hash": "087412e29356884e",
+    "hash": "a078888131104fc2",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/mobile-app-development/": {
-    "hash": "a0649c21e11488b5",
+    "hash": "b2dd26e94d28881f",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/ui-ux-design/": {
-    "hash": "2484990883380c24",
+    "hash": "782743eb6ee8f662",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/programming/": {
-    "hash": "019f0e5f0792a741",
+    "hash": "99f316aa5f49fba7",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/digital-marketing/": {
-    "hash": "f2894c3b4b169ef2",
+    "hash": "a61d3abffe644789",
     "date": "2026-12-30"
   },
   "/fr/academy/courses/ai-for-business/": {
-    "hash": "6fb9000d370c9289",
+    "hash": "5de7981ca376bc4f",
     "date": "2026-12-30"
   },
   "/fr/insights/": {
-    "hash": "b470ce11d649c38b",
+    "hash": "1be7791a1d925aa7",
     "date": "2026-12-30"
   },
   "/fr/insights/website-data-protection-rwanda/": {
-    "hash": "85f0ff4561b93e8f",
+    "hash": "894ce7c628cd4c57",
     "date": "2026-12-30"
   },
   "/fr/insights/rwanda-young-coders-prizes-2026/": {
-    "hash": "34d588cc70f50d35",
+    "hash": "23b0210be08612a6",
     "date": "2026-12-30"
   },
   "/fr/insights/choosing-a-website-developer-in-rwanda/": {
-    "hash": "cef9048b40f8ec00",
+    "hash": "7697a6ffcfeff3e4",
     "date": "2026-12-30"
   },
   "/fr/insights/what-a-small-business-website-needs/": {
-    "hash": "9685a828b4374928",
+    "hash": "4c72314929e47d22",
     "date": "2026-12-30"
   },
   "/fr/insights/website-or-social-media-page/": {
-    "hash": "76edf8a09f61e1a6",
+    "hash": "28b66025fb0f6de3",
     "date": "2026-12-30"
   },
   "/fr/website-developer-kigali/": {
-    "hash": "de0eaf531d7383b2",
+    "hash": "c2cf28dd6dbf735a",
     "date": "2026-12-30"
   },
   "/fr/ecommerce-website-rwanda/": {
-    "hash": "11542588a497858d",
+    "hash": "0117708df8c993ee",
     "date": "2026-12-30"
   },
   "/fr/mobile-app-developer-rwanda/": {
-    "hash": "da0acd48c443d98e",
+    "hash": "ae804704b37cd437",
     "date": "2026-12-30"
   },
   "/fr/business-software-rwanda/": {
-    "hash": "23b2581d5db11ce0",
+    "hash": "5c4d213c0e66bda3",
     "date": "2026-12-30"
   },
   "/fr/pricing/": {
-    "hash": "f834aeaa0f54fe9e",
+    "hash": "6651d2aee08e9f38",
     "date": "2026-12-30"
   },
   "/fr/about/": {
-    "hash": "7d08681b57e0b4df",
+    "hash": "d160a72d08265435",
     "date": "2026-12-30"
   },
   "/fr/contact/": {
-    "hash": "7f4bcee3ac18a3d4",
+    "hash": "ffa1b52383f25caf",
     "date": "2026-12-30"
   },
   "/fr/start-a-project/": {
-    "hash": "e22d3fc1a8327d2d",
+    "hash": "02f1ef9005852b80",
     "date": "2026-12-30"
   },
   "/fr/privacy/": {
-    "hash": "27b1d9eea94a7785",
+    "hash": "8469c5a97990fd76",
     "date": "2026-12-30"
   },
   "/fr/terms/": {
-    "hash": "d94204f9b2508189",
+    "hash": "b687087b11e86522",
     "date": "2026-12-30"
   },
   "/sw/": {
-    "hash": "d849e972e995ce09",
+    "hash": "996497c4039efd39",
     "date": "2026-12-30"
   },
   "/sw/services/": {
-    "hash": "cc6e3860a9598a18",
+    "hash": "6fc26b95ccbd0dc5",
     "date": "2026-12-30"
   },
   "/sw/services/website-development/": {
-    "hash": "40740e74e5721ac6",
+    "hash": "cdfd3913f794c3fa",
     "date": "2026-12-30"
   },
   "/sw/services/mobile-app-development/": {
-    "hash": "e67218e74cb43169",
+    "hash": "c1456d12cab59de5",
     "date": "2026-12-30"
   },
   "/sw/services/web-application-development/": {
-    "hash": "8501337238fab8d6",
+    "hash": "a177eb5fd972a9b7",
     "date": "2026-12-30"
   },
   "/sw/services/ui-ux-design/": {
-    "hash": "4dc350ca083dbe2f",
+    "hash": "c4e4fe726abd5a94",
     "date": "2026-12-30"
   },
   "/sw/services/software-development/": {
-    "hash": "9469249f4180829a",
+    "hash": "5ca4435ab11708ac",
     "date": "2026-12-30"
   },
   "/sw/services/digital-marketing/": {
-    "hash": "4974144c24cde80c",
+    "hash": "80de3a1e88df9d12",
     "date": "2026-12-30"
   },
   "/sw/services/ai-training-monitoring/": {
-    "hash": "7560a12c68918cae",
+    "hash": "0379e721b2747545",
     "date": "2026-12-30"
   },
   "/sw/services/technology-training/": {
-    "hash": "194f5d003dc04b62",
+    "hash": "b2299ae26a7efeaf",
     "date": "2026-12-30"
   },
   "/sw/services/flight-ticket-services/": {
-    "hash": "cb33d98474786905",
+    "hash": "ccc20d56e0495c21",
     "date": "2026-12-30"
   },
   "/sw/services/study-abroad-assistance/": {
-    "hash": "68bdbdd0578d2028",
+    "hash": "74801bac33a0b188",
     "date": "2026-12-30"
   },
   "/sw/services/visa-application-assistance/": {
-    "hash": "59583800358c0a63",
-    "date": "2026-12-30"
-  },
-  "/sw/services/ready-made-products/": {
-    "hash": "5e4a5161a7a7976c",
+    "hash": "454d5f55c96a0566",
     "date": "2026-12-30"
   },
   "/sw/services/business-digitalization/": {
-    "hash": "dd0ed8268aefedc8",
+    "hash": "815d8c3b83a24ce1",
     "date": "2026-12-30"
   },
   "/sw/work/": {
-    "hash": "26a5b0a10a0e4b19",
+    "hash": "f57427e97fbdf335",
     "date": "2026-12-30"
   },
   "/sw/work/hotel-booking-concept/": {
-    "hash": "01aec09dede6bb3f",
+    "hash": "ba7d88b9ca3c5159",
     "date": "2026-12-30"
   },
   "/sw/work/delivery-tracking-concept/": {
-    "hash": "400bb42c88b5a818",
+    "hash": "54b52cc528d5fb1f",
     "date": "2026-12-30"
   },
   "/sw/work/payments-dashboard-concept/": {
-    "hash": "6dc629f368bb1bdd",
+    "hash": "ba7ade749effb55a",
     "date": "2026-12-30"
   },
   "/sw/academy/": {
-    "hash": "4562071849412bcb",
+    "hash": "cc63035b296a1456",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/": {
-    "hash": "944ecbf288388e8f",
+    "hash": "a00fba57d1d888ec",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/web-development/": {
-    "hash": "ea88f0c73195203f",
+    "hash": "5e2ab175684bbdef",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/mobile-app-development/": {
-    "hash": "967fd00784cc0b0c",
+    "hash": "e77d7ef8bf06cfd7",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/ui-ux-design/": {
-    "hash": "13aa069d549c939d",
+    "hash": "122b1aa593c33503",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/programming/": {
-    "hash": "51918247da73e3d1",
+    "hash": "9c64b542641dc7e3",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/digital-marketing/": {
-    "hash": "73984983db098e7b",
+    "hash": "21ed8863f1355372",
     "date": "2026-12-30"
   },
   "/sw/academy/courses/ai-for-business/": {
-    "hash": "ec0ae975d645d917",
+    "hash": "4c9d64ac04167729",
     "date": "2026-12-30"
   },
   "/sw/insights/": {
-    "hash": "46e2b521f71fce60",
+    "hash": "a471d8e88af9bd8a",
     "date": "2026-12-30"
   },
   "/sw/insights/website-data-protection-rwanda/": {
-    "hash": "0ac6272240fb917a",
+    "hash": "83f74f992e2c0a5a",
     "date": "2026-12-30"
   },
   "/sw/insights/rwanda-young-coders-prizes-2026/": {
-    "hash": "daeecf1272f30c06",
+    "hash": "89650fdd828ca9a6",
     "date": "2026-12-30"
   },
   "/sw/insights/choosing-a-website-developer-in-rwanda/": {
-    "hash": "eb81919bbcbf54aa",
+    "hash": "b838a0dab874a144",
     "date": "2026-12-30"
   },
   "/sw/insights/what-a-small-business-website-needs/": {
-    "hash": "8dd4c2d987ec0261",
+    "hash": "8795ef661bf7a5ae",
     "date": "2026-12-30"
   },
   "/sw/insights/website-or-social-media-page/": {
-    "hash": "11d42f82a87d3e4f",
+    "hash": "ae41a5cd0ad4e5ff",
     "date": "2026-12-30"
   },
   "/sw/website-developer-kigali/": {
-    "hash": "c829a1686ccf3e1f",
+    "hash": "cdf835f6063cf49f",
     "date": "2026-12-30"
   },
   "/sw/ecommerce-website-rwanda/": {
-    "hash": "e5f6048c8a7ed2cd",
+    "hash": "8b38cb8cbbd6ec8d",
     "date": "2026-12-30"
   },
   "/sw/mobile-app-developer-rwanda/": {
-    "hash": "1c65d89b65eed468",
+    "hash": "fd7bab1b0623279e",
     "date": "2026-12-30"
   },
   "/sw/business-software-rwanda/": {
-    "hash": "0dc05cd94e0454b9",
+    "hash": "71c3f70c3270dab4",
     "date": "2026-12-30"
   },
   "/sw/pricing/": {
-    "hash": "fce89a7dbf026b23",
+    "hash": "f9a88a96705ea3d3",
     "date": "2026-12-30"
   },
   "/sw/about/": {
-    "hash": "659a2796109c0dd6",
+    "hash": "4c0e776822668ac8",
     "date": "2026-12-30"
   },
   "/sw/contact/": {
-    "hash": "0bd31d2d9c148ac7",
+    "hash": "3d5d0ffeb8371c93",
     "date": "2026-12-30"
   },
   "/sw/start-a-project/": {
-    "hash": "a8be4c7059be6144",
+    "hash": "9dc96d70afbb7796",
     "date": "2026-12-30"
   },
   "/sw/privacy/": {
-    "hash": "41e9d1c609e4c758",
+    "hash": "09733c0d5c3f4e47",
     "date": "2026-12-30"
   },
   "/sw/terms/": {
-    "hash": "2032e5dc07df95cb",
+    "hash": "6c59d234eb149ebf",
     "date": "2026-12-30"
   },
   "/rw/": {
-    "hash": "1594c472d7929232",
+    "hash": "eb50436bd500bd79",
     "date": "2026-12-30"
   },
   "/rw/services/": {
-    "hash": "e07a6e8ceff24186",
+    "hash": "c92fe76364da4c6f",
     "date": "2026-12-30"
   },
   "/rw/services/website-development/": {
-    "hash": "ca3521d0d0e0a63d",
+    "hash": "4784d1899d93fd1d",
     "date": "2026-12-30"
   },
   "/rw/services/mobile-app-development/": {
-    "hash": "1f941f5299c59e0a",
+    "hash": "85be5195bfbd67cf",
     "date": "2026-12-30"
   },
   "/rw/services/web-application-development/": {
-    "hash": "286f4a95c0aee67f",
+    "hash": "89a1d1d464b249dd",
     "date": "2026-12-30"
   },
   "/rw/services/ui-ux-design/": {
-    "hash": "6264a2c8b884ed4d",
+    "hash": "3c7884cb712af1a5",
     "date": "2026-12-30"
   },
   "/rw/services/software-development/": {
-    "hash": "5391d1261c426556",
+    "hash": "ea1e6ea49e11b3ef",
     "date": "2026-12-30"
   },
   "/rw/services/digital-marketing/": {
-    "hash": "a764754120171e8b",
+    "hash": "94b2ab2a26967fba",
     "date": "2026-12-30"
   },
   "/rw/services/ai-training-monitoring/": {
-    "hash": "d97b00f254eb0aa4",
+    "hash": "83b8ae7ca87a0c26",
     "date": "2026-12-30"
   },
   "/rw/services/technology-training/": {
-    "hash": "2cf4c1bd72471ae8",
+    "hash": "1cde468e66f41014",
     "date": "2026-12-30"
   },
   "/rw/services/flight-ticket-services/": {
-    "hash": "f3b20dca0d70fb61",
+    "hash": "d00644508b79f099",
     "date": "2026-12-30"
   },
   "/rw/services/study-abroad-assistance/": {
-    "hash": "b7e7e8bb1361a814",
+    "hash": "308579c43603b00e",
     "date": "2026-12-30"
   },
   "/rw/services/visa-application-assistance/": {
-    "hash": "08e317db2f90a34f",
-    "date": "2026-12-30"
-  },
-  "/rw/services/ready-made-products/": {
-    "hash": "2ca0617deded37fe",
+    "hash": "a4fe36fb2390371e",
     "date": "2026-12-30"
   },
   "/rw/services/business-digitalization/": {
-    "hash": "69cd5714e814e548",
+    "hash": "5dd5c4e0e45deb55",
     "date": "2026-12-30"
   },
   "/rw/work/": {
-    "hash": "990ebb6ea0d75729",
+    "hash": "da4539e4f37e8777",
     "date": "2026-12-30"
   },
   "/rw/work/hotel-booking-concept/": {
-    "hash": "ddec0032868485df",
+    "hash": "584f7dd6bd3d26ff",
     "date": "2026-12-30"
   },
   "/rw/work/delivery-tracking-concept/": {
-    "hash": "5460a5e0f16b4a38",
+    "hash": "894924642c0a9b0b",
     "date": "2026-12-30"
   },
   "/rw/work/payments-dashboard-concept/": {
-    "hash": "16a3a0ef7e0e7731",
+    "hash": "3686a6aa8beac8ab",
     "date": "2026-12-30"
   },
   "/rw/academy/": {
-    "hash": "b543f6a1b64eff28",
+    "hash": "bcaabef8272a760f",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/": {
-    "hash": "76e5e112dd5dfd3b",
+    "hash": "476f71d5281803e7",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/web-development/": {
-    "hash": "9cf4030903675b52",
+    "hash": "dfd1d45ddfe5e6d4",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/mobile-app-development/": {
-    "hash": "c95739dbf920775c",
+    "hash": "6ed6b1071be3a533",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/ui-ux-design/": {
-    "hash": "d887a23727aa96f1",
+    "hash": "cef0240c55fd2049",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/programming/": {
-    "hash": "e9e031d12407b8e0",
+    "hash": "2ba4506ef62d3e34",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/digital-marketing/": {
-    "hash": "ef598187d993079b",
+    "hash": "b4b9a1420c65e24c",
     "date": "2026-12-30"
   },
   "/rw/academy/courses/ai-for-business/": {
-    "hash": "933f0e8807a6e56f",
+    "hash": "7460aaad5216acee",
     "date": "2026-12-30"
   },
   "/rw/insights/": {
-    "hash": "126439f0e251223c",
+    "hash": "e95dc01b645177db",
     "date": "2026-12-30"
   },
   "/rw/insights/website-data-protection-rwanda/": {
-    "hash": "8c03ca7a061ce0b4",
+    "hash": "deb6654291bad4a4",
     "date": "2026-12-30"
   },
   "/rw/insights/rwanda-young-coders-prizes-2026/": {
-    "hash": "1e74b494f23f862d",
+    "hash": "ec76cb2a3eaaf61f",
     "date": "2026-12-30"
   },
   "/rw/insights/choosing-a-website-developer-in-rwanda/": {
-    "hash": "a0dd6b53f968b703",
+    "hash": "9ec0d6565b515a57",
     "date": "2026-12-30"
   },
   "/rw/insights/what-a-small-business-website-needs/": {
-    "hash": "d2d84f03a567b443",
+    "hash": "ddbd3418adb4ca55",
     "date": "2026-12-30"
   },
   "/rw/insights/website-or-social-media-page/": {
-    "hash": "557744ba6be950f5",
+    "hash": "137401ada3998631",
     "date": "2026-12-30"
   },
   "/rw/website-developer-kigali/": {
-    "hash": "121267b0169f6534",
+    "hash": "1cdb800a513d5f0e",
     "date": "2026-12-30"
   },
   "/rw/ecommerce-website-rwanda/": {
-    "hash": "e875fbc2103629f9",
+    "hash": "1039f0b87e63f516",
     "date": "2026-12-30"
   },
   "/rw/mobile-app-developer-rwanda/": {
-    "hash": "4765c96ccccd0279",
+    "hash": "91bdbb9ec3a5efe0",
     "date": "2026-12-30"
   },
   "/rw/business-software-rwanda/": {
-    "hash": "242bd2806528e50f",
+    "hash": "6ecb2d5c457c33db",
     "date": "2026-12-30"
   },
   "/rw/pricing/": {
-    "hash": "3844c75a99294952",
+    "hash": "76240ba2a8d79d27",
     "date": "2026-12-30"
   },
   "/rw/about/": {
-    "hash": "017707ee04b89a64",
+    "hash": "b5948d533f50d10b",
     "date": "2026-12-30"
   },
   "/rw/contact/": {
-    "hash": "adcc746d8c539f58",
+    "hash": "fbb5d65fb0296427",
     "date": "2026-12-30"
   },
   "/rw/start-a-project/": {
-    "hash": "088de4147eea8bc6",
+    "hash": "1a0abd44c10f99ad",
     "date": "2026-12-30"
   },
   "/rw/privacy/": {
-    "hash": "b5569ad971ce3be7",
+    "hash": "f2a6a6ca6b1392c0",
     "date": "2026-12-30"
   },
   "/rw/terms/": {
-    "hash": "7875d56c58eadbef",
+    "hash": "5bc0b16cdb75902a",
     "date": "2026-12-30"
   }
 }

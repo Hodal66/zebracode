@@ -22,6 +22,7 @@ NAV = [
     {'href': '/academy/', 'label': 'Academy'},
 ] + ([{'href': '/swiftmarket/', 'label': 'SwiftMarket'}] if LAUNCHED['swiftmarket'] else []) + [
     {'href': '/pricing/', 'label': 'Pricing'},
+    {'href': '/insights/', 'label': 'Insights'},
     {'href': '/about/', 'label': 'About'},
     {'href': '/contact/', 'label': 'Contact'},
 ]

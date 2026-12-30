@@ -68,16 +68,13 @@ PROCESS6 = [
 # ============================================================ HOME
 def home():
     t = SITE['testimonials']
+    testimonials = ''  # no section at all until there is a real, approved quote
     if t:
         quotes = ''.join(
             '<figure class="quote" data-reveal><blockquote>“%s”</blockquote><figcaption><b>%s</b>%s</figcaption></figure>'
             % (esc(q['quote']), esc(q['name']), '<span>%s</span>' % esc(', '.join(x for x in [q.get('role'), q.get('company')] if x)) if (q.get('role') or q.get('company')) else '')
             for q in t)
-        testimonials = '<div class="quotes">%s</div>' % quotes
-    else:
-        testimonials = ('<div class="quote-empty" data-reveal>%s<div><h3>Client stories are coming</h3><p>We only publish feedback from real clients, with their permission. '
-                        'As projects complete, verified testimonials will appear here. Want to be one of the first? Start a project with us.</p></div>%s</div>'
-                        % (icon('heart'), btn('/start-a-project/', 'Start a Project')))
+        testimonials = sec(head('Testimonials', 'What clients say', '', True) + '<div class="quotes">%s</div>' % quotes) + '\n\n'
     chip_b = '<div class="chip-float b"><small>Flagship product</small><b>SwiftMarket</b></div>' if SM else ''
     n = len(SERVICES)
     why = why_cards([
@@ -135,8 +132,7 @@ def home():
               + '<div class="hero-ctas">' + btn('/academy/', 'Explore the Academy') + btn('/academy/courses/', 'See all courses', 'btn-ghost') + '</div></div>\n'
               + '<div class="mini-list">' + ''.join('<a href="/academy/courses/%s/">%s<span>%s</span>%s</a>' % (c['slug'], icon(c['icon']), c['name'], icon('arrow', 'go')) for c in COURSES) + '</div></div>')
         + '\n\n' + sm_section + '\n\n'
-        + sec(head('Testimonials', 'What clients say', '', True) + testimonials)
-        + '\n\n'
+        + testimonials
         + sec(head('FAQ', 'Questions we often hear', '', True) + faq(GENERAL_FAQS), 'sec-soft narrow')
         + '\n\n'
         + cta_band('Have an idea? Let’s turn it into something meaningful.', 'Tell us what you want to build. We’ll come back to you with honest next steps.',

@@ -1160,6 +1160,12 @@
   },
   {
    "slug": "ready-made-products",
+   "hidden": {
+    "$swiftmarket": {
+     "on": false,
+     "off": true
+    }
+   },
    "name": "Ready-Made Products",
    "icon": "box",
    "visual": "product",
