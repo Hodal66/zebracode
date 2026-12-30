@@ -1,0 +1,19 @@
+  .period{ display:flex; align-items:center; gap:10px; margin:0; } .period select{ width:auto; padding:8px 12px; font-size:.84rem; text-transform:none; letter-spacing:0; font-weight:600; color:var(--text); }
+  .rep-charts{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:18px; }
+  .rep-charts .num{ font:600 2rem/1.15 "Space Grotesk",sans-serif; color:var(--head); margin:8px 0 2px; overflow-wrap:anywhere; } .rep-charts .sub{ min-height:2.7em; margin-bottom:10px; }
+  .cols{ position:relative; display:flex; height:130px; border-bottom:1px solid var(--line-2); margin-bottom:22px; }
+  .cols button{ position:relative; flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; justify-content:center; padding:0 1px; border:0; border-radius:6px 6px 0 0; background:none; } .cols button:hover{ background:var(--blue-soft); }
+  .cols i{ display:block; width:100%; max-width:22px; border-radius:4px 4px 0 0; background:var(--blue); } .cols.picked i{ opacity:.45; } .cols.picked .on i{ opacity:1; }
+  .cols small{ position:absolute; top:calc(100% + 5px); left:50%; transform:translateX(-50%); font-size:.64rem; color:var(--soft); } .cols .on small{ color:var(--head); font-weight:700; }
+  .cols .tip{ position:absolute; bottom:calc(100% + 4px); left:50%; transform:translateX(-50%); z-index:5; display:none; white-space:nowrap; padding:5px 10px; border-radius:8px; background:var(--head); color:var(--bg); font-size:.76rem; font-weight:700; } .cols button:hover .tip,.cols button:focus-visible .tip{ display:block; }
+  .cols button:nth-child(-n+3) .tip{ left:0; transform:none; } .cols button:nth-last-child(-n+3) .tip{ left:auto; right:0; transform:none; }
+  .rep-table{ margin-bottom:18px; padding:20px 0 6px; overflow-x:auto; } .rep-table h2,.rep-table > .sub{ padding:0 20px; } .rep-table > .sub{ max-width:80ch; margin-bottom:12px; }
+  .rep-table table{ width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums; } .rep-table th,.rep-table td{ padding:11px 20px; text-align:right; border-top:1px solid var(--line); white-space:nowrap; }
+  .rep-table thead th{ font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--soft); } .rep-table th:first-child{ text-align:left; } .rep-table tbody th{ font-weight:600; color:var(--head); white-space:normal; overflow-wrap:anywhere; }
+  .rep-table tr.on{ background:var(--blue-soft); } .rep-table td.zero{ color:var(--soft); }
+  @media (max-width:1080px){ .rep-charts{ grid-template-columns:minmax(0,1fr); } .rep-charts .sub{ min-height:0; } }
+  /* On a phone the name gets its own line, with the numbers below it. */
+  @media (max-width:600px){
+    .rep-table tr{ display:flex; flex-wrap:wrap; border-top:1px solid var(--line); padding:9px 16px; } .rep-table th,.rep-table td{ flex:1 1 0; padding:3px 0; border:0; font-size:.8rem; } .rep-table th:last-child,.rep-table td:last-child{ flex-grow:1.8; }
+    .rep-table tbody th{ flex:0 0 100%; font-size:.9rem; } .rep-table thead th{ font-size:.58rem; letter-spacing:0; } .rep-table thead th:first-child{ display:none; }
+  }

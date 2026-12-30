@@ -53,6 +53,23 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in db.list_inquiries(archived=None)], [2])
         self.assertTrue(db.ping().startswith("PostgreSQL"))
 
+    def test_reports(self):
+        from api._lib import academy_store as store, reports
+        store._ready = False
+        store.init()
+        self.db._query("TRUNCATE academy_registrations RESTART IDENTITY", fetch="none")
+        ticket = dict(source="contact", name="A", email="a@b.co", phone="", company="", country="", service="", message="m",
+                      project_type="", complexity="", timeline="", ip_hash="h", user_agent="", page="/contact/")
+        self.db.insert_inquiry({**ticket, "came_from": "/pricing/"})
+        tid = self.db.insert_inquiry(ticket)["id"]
+        reg = store.add_registration({"tx_ref": "ZCA-r", "inquiry_id": tid, "course_slug": "ai", "course_name": "AI", "name": "A",
+                                      "email": "a@b.co", "phone": "", "amount": 5000, "status": "unpaid", "test": False, "lang": "en"})
+        store.set_status(reg["id"], "paid")
+        out = reports.monthly()
+        last = out["months"][-1]
+        self.assertEqual([last[k] for k in reports.COUNTS], [1, 0, 1, 1, 5000])
+        self.assertEqual([p["page"] for p in out["pages"]], ["/academy/courses/ai/", "/pricing/"])
+
     def test_subscribers(self):
         from api._lib import subscribers as subs
         subs._ready = False

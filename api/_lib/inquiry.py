@@ -13,12 +13,19 @@ from .tickets import next_assignee, ticket_id
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+PATH_RE = re.compile(r"^/(?!/)[A-Za-z0-9/_-]{0,199}$")
 SOURCES = ("contact", "quote", "service", "academy", "call")
 
 
 def clean(value, limit):
     s = "" if value is None else str(value)
     return CONTROL_RE.sub("", s).strip()[:limit]
+
+
+def our_path(value):
+    """An address on our own website without anything after it (?, #), or ''."""
+    path = clean(value, 201)
+    return path if PATH_RE.match(path) else ""
 
 
 def num(value):
@@ -70,6 +77,7 @@ def handle(req):
         "timeline": clean(b.get("timeline"), 40),
         "budget": clean(b.get("budget"), 40),
         "page": clean(b.get("page"), 200),
+        "came_from": our_path(b.get("came_from")),
         "estimate_low": num(b.get("estimate_low")),
         "estimate_high": num(b.get("estimate_high")),
         "user_agent": clean(req.headers.get("user-agent"), 300),
