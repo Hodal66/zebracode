@@ -66,6 +66,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/admin/logout",
+      "destination": "/api/admin/login?do=logout"
+    },
+    {
       "source": "/api/payments/flutterwave",
       "destination": "/api/academy?do=webhook"
     },
@@ -142,5 +146,21 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/reminders.py": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "reminders": {
+      "schedule": "*/30 7-17 * * *",
+      "timezone": "Africa/Kigali",
+      "function": "api/reminders"
+    }
+  }
 }

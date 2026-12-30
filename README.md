@@ -69,6 +69,7 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
 | `/api/admin/inquiries` | GET, PATCH, DELETE | list/search (also by ticket ID; `archived=1` lists the archive), update status, notes and assignee, archive or restore, delete for good |
 | `/api/admin/inquiries?view=calendar&month=2027-01` | GET | the dashboard calendar: calls booked on the website and on Cal.com. POST `{id, add_to_cal: true}` to `/api/admin/inquiries` puts a call on Cal.com |
+| `/api/admin/inquiries?do=reminders` | GET, PATCH | which automatic reminders are on, and how many went out |
 | `/api/admin/calcom` | GET, POST, PATCH, DELETE | Cal.com connection (a rewrite to `/api/admin/inquiries`) |
 | `/api/admin/academy` | GET, POST, PATCH, DELETE | courses, registrations and confirming payments |
 | `/api/admin/payments` | GET, POST, PATCH, DELETE | Flutterwave connection and other ways to pay (a rewrite to `/api/admin/academy`) |
@@ -82,6 +83,16 @@ Run the Postgres integration test against any scratch database with `TEST_DATABA
 Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. `#ZC00000042`. As soon as the form is sent, the ticket is assigned to the next person in `TICKET_TEAM` and these emails go out: "Ticket created" (with a copy of the message) and "assigned" to the customer, the ticket to the assigned person, and the usual alert to `NOTIFY_EMAIL`. A customer address gets emails for at most 3 tickets per hour. Changing **Assigned to** in the dashboard emails the customer and the new person. Emails never block saving. Wording: `api/_lib/ticket_emails.py`; IDs, team and turns: `api/_lib/tickets.py`.
 
 **Telegram group alerts** (`api/_lib/telegram.py`): create a bot with [@BotFather](https://t.me/BotFather), add it to the team's group and send `/start` there. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the group's `"chat":{"id":...}` (a negative number). Set both variables in Vercel and redeploy. Only the ticket ID, assignee, customer name and service are sent.
+
+## Automatic reminders
+
+`api/_lib/reminders.py` sends three kinds of email. The team switches each one on or off at `/admin/integrations/#reminders`.
+
+- **Booked calls:** the customer the day before (not if they booked less than 36 hours ahead), and the customer and the assigned person 55 to 100 minutes before. Bookings made on Cal.com itself are left to Cal.com.
+- **Course start:** each student once, in the last 3 days before the course's start date, with a note if the fee is not paid. Cancelled and refunded registrations, and archived or deleted courses, are left out. A new start date means a new reminder.
+- **Unanswered requests:** every working day from 9:00, each team member gets one list of their requests that are still **New** after 24 hours. Changing the status takes a request off the list. After 14 days a request is only counted. Requests without an assigned person go to `NOTIFY_EMAIL`, if that is set. Calls and Academy registrations are not in this list.
+
+[Vercel Schedules](https://vercel.com/docs/schedules) runs `api/reminders.py` every half hour from 07:00 to 18:00 Kigali time (`schedules` in `vercel.json`). The function has no public address. Runs and errors are in Vercel under Observability, Schedules. Every email is recorded in the `reminders` table before it is sent, so nobody gets it twice; a failed one is tried 5 times. Course reminders stop at 30 in 24 hours, because Resend's free plan allows 100 emails a day for everything together. Previews never send reminders.
 
 ## Newsletter
 

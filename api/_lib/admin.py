@@ -34,6 +34,8 @@ def _authed(req):
 
 
 def login(req):
+    if req.query.get("do") == "logout" or req.path.endswith("/admin/logout"):  # one function file for both
+        return logout(req)
     if req.method != "POST":
         return json_response(405, {"ok": False}, [("Allow", "POST")])
     if not auth.same_origin_json(req):
@@ -141,6 +143,9 @@ def inquiries(req):
     try:
         if req.query.get("do") == "calcom" or req.path.endswith("/admin/calcom"):
             return calcom.admin(req, calls.MINUTES)
+        if req.query.get("do") == "reminders":
+            from . import reminders  # here, because it needs the Academy, which needs this module
+            return reminders.admin(req)
         if req.method == "POST":
             body, inquiry_id = _body_with_id(req)
             if body is None or body.get("add_to_cal") is not True:
