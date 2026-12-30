@@ -1,4 +1,4 @@
-"""Wording of the confirmation email and the confirm / unsubscribe pages, in the four site languages."""
+"""Wording of the confirmation email, the newsletter footer and the confirm / unsubscribe pages, in the four site languages."""
 
 TEXT = {
     "en": {
@@ -12,6 +12,7 @@ TEXT = {
         "confirm_b": "Yes, subscribe me",
         "confirmed": "You are subscribed",
         "confirmed_p": "Thank you. The newsletter will come to {email}. You can unsubscribe at any time.",
+        "why": "You receive this email because you signed up for the newsletter on zebracode.app.",
         "leave_q": "Unsubscribe",
         "leave_p": "Stop sending the Zebra Code newsletter to {email}?",
         "leave_b": "Unsubscribe",
@@ -34,6 +35,7 @@ TEXT = {
         "confirm_b": "Oui, je m’abonne",
         "confirmed": "Vous êtes abonné(e)",
         "confirmed_p": "Merci. La newsletter sera envoyée à {email}. Vous pouvez vous désabonner à tout moment.",
+        "why": "Vous recevez cet e-mail parce que vous vous êtes inscrit(e) à la newsletter sur zebracode.app.",
         "leave_q": "Se désabonner",
         "leave_p": "Ne plus envoyer la newsletter de Zebra Code à {email} ?",
         "leave_b": "Me désabonner",
@@ -56,6 +58,7 @@ TEXT = {
         "confirm_b": "Ndiyo, nisajili",
         "confirmed": "Umesajiliwa",
         "confirmed_p": "Asante. Jarida litatumwa kwa {email}. Unaweza kujiondoa wakati wowote.",
+        "why": "Unapokea barua pepe hii kwa sababu ulijisajili kupokea jarida kwenye zebracode.app.",
         "leave_q": "Jiondoe",
         "leave_p": "Tuache kutuma jarida la Zebra Code kwa {email}?",
         "leave_b": "Niondoe",
@@ -78,6 +81,7 @@ TEXT = {
         "confirm_b": "Yego, nyandika",
         "confirmed": "Wiyandikishije",
         "confirmed_p": "Murakoze. Amakuru azoherezwa kuri {email}. Ushobora kwiyandukuza igihe icyo ari cyo cyose.",
+        "why": "Wakiriye iyi imeri kuko wiyandikishije ku makuru yacu kuri zebracode.app.",
         "leave_q": "Iyandukuze",
         "leave_p": "Duhagarike kohereza amakuru ya Zebra Code kuri {email}?",
         "leave_b": "Nyandukura",

@@ -248,6 +248,9 @@ def subscriber_list(req):
     if not ok:
         return err
     try:
+        if req.query.get("do") == "newsletters":
+            from .newsletter_send import dashboard  # writing and sending
+            return dashboard(req)
         if req.method == "GET":
             rows = subscribers.everyone()
             if req.query.get("format") == "csv":

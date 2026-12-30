@@ -98,7 +98,12 @@ Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. 
 
 The footer of every page has a signup form. An address counts as subscribed only after its owner opens the confirmation email and presses the button (`pending` → `confirmed`). The email and those pages are in the visitor's language: `api/_lib/newsletter_text.py`. Confirmation emails need `RESEND_API_KEY` and `NOTIFY_FROM`; without them signup says it could not send. Limits: 3 confirmation emails per address and 40 in total per 24 hours (`MAX_PER_DAY` in `api/_lib/newsletter.py`), because Resend's free plan allows 100 emails a day and tickets need the rest.
 
-The list is in the dashboard at `/admin/#newsletter`. The site does not send the newsletter itself. **Export subscribers** gives a CSV for a mailing tool, with a personal unsubscribe link per person: include it in every newsletter, and export again before each one so people who left are not written to.
+Newsletters are written and sent at `/admin/#newsletter`: subject, who gets it (everyone, or one language), text with headings, bold, lists and links, a preview, and a test email. Every email has a personal unsubscribe link, in the footer and for the mail app's own unsubscribe button. The code is `api/_lib/newsletter_send.py` and `newsletter_store.py`.
+
+- **Daily limit:** at most 40 newsletter emails a day, and 50 together with signup confirmations, so tickets and reminders keep room in Resend's free 100 a day. Sending also stops for the day once Resend counts 60 emails of any kind. A longer list gets the issue over several days: `daily()` goes on from the scheduled job, or press "Send the next part". After moving to a paid Resend plan, set `NEWSLETTER_PER_DAY`; it replaces these limits.
+- **Nobody gets an issue twice:** each person is recorded before their email goes out, and a repeated request carries the same idempotency key. One issue is sent at a time; it can be stopped and continued. People who unsubscribe meanwhile are left out.
+
+**Export subscribers** gives a CSV for another mailing tool, with a personal unsubscribe link per person: include it in every newsletter sent that way, and export again before each one.
 
 ## Website care plans
 
@@ -140,6 +145,7 @@ The API has 12 function files, the most a Vercel Hobby deployment may have. Add 
 | `NOTIFY_FROM` | for ticket emails | sender on a domain verified in Resend, e.g. `Zebra Code <no-reply@zebracode.app>`. Without it only the team alert is attempted |
 | `TICKET_TEAM` | for automatic assignment | who takes tickets, in turn: `Name <address>, Name <address>`. Without it tickets are not assigned automatically. Never commit the addresses: this repository is public |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | no | posts each new or reassigned ticket in the team's Telegram group. The token is a password: never commit it |
+| `NEWSLETTER_PER_DAY` | no | newsletter emails a day, for a paid Resend plan. Without it: 40 |
 | `NOTIFY_EMAIL` | no | who gets the alert for every new inquiry |
 
 If the database is unreachable the forms fall back to opening the visitor's email app and say so; they never show a false success message.

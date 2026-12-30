@@ -73,15 +73,20 @@
   <main id="newsView" hidden>
     <header class="topbar">
       <button type="button" class="menu-btn" id="newsMenuBtn" aria-label="Open menu" aria-controls="side"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <div><h1>Newsletter</h1><p class="sub">People who signed up on your website</p></div>
+      <div><h1>Newsletter</h1><p class="sub">Write to the people who signed up on your website</p></div>
       <span class="grow"></span>
-      <a class="btn sm" href="/api/admin/subscribers?format=csv">Export subscribers</a>
+      <button type="button" class="btn sm" id="newsWrite">Write newsletter</button>
+      <a class="btn ghost sm" href="/api/admin/subscribers?format=csv">Export subscribers</a>
       <button type="button" class="btn ghost sm" id="newsRefresh">Refresh</button>
     </header>
     <div class="page">
-      <div class="toolbar"><div class="tabs" id="newsTabs" role="group" aria-label="Status"></div></div>
-      <p class="sub news-note">The export holds only subscribed people, each with a personal unsubscribe link. Put that link in every newsletter you send.</p>
-      <div class="table" id="newsTable" aria-live="polite"></div>
+      <div class="toolbar"><div class="tabs" id="newsPanes" role="group" aria-label="Show"></div></div>
+      <section id="issuesPane" aria-label="Newsletters"></section>
+      <section id="subsPane" aria-label="Subscribers" hidden>
+        <div class="toolbar"><div class="tabs" id="newsTabs" role="group" aria-label="Status"></div></div>
+        <p class="sub news-note">Newsletters go only to subscribed people, each with a personal unsubscribe link. The export is for use in another mailing tool.</p>
+        <div class="table" id="newsTable" aria-live="polite"></div>
+      </section>
     </div>
   </main>
 </div>
