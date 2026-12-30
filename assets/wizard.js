@@ -73,7 +73,8 @@
       body.appendChild(summary()); body.appendChild(h('p', { 'class': 'wiz-note' }, T('Nothing has been sent yet. “Submit Request” sends these details to our team and we will reply to {email}.', { email: state.email })));
     } else {
       hd = h('h3', { tabindex: '-1' }, T('Request received. Thank you, {name}!', { name: state.name.split(' ')[0] })); body.appendChild(hd);
-      body.appendChild(h('p', { 'class': 'wiz-note', role: 'status' }, T('Our team will review your requirements and reply to {email} within one business day with a confirmed quote.', { email: state.email }))); body.appendChild(summary());
+      body.appendChild(h('p', { 'class': 'wiz-note', role: 'status' }, T('Our team will review your requirements and reply to {email} within one business day with a confirmed quote.', { email: state.email }))); if (state.ticket) body.appendChild(h('p', { 'class': 'wiz-note' }, T('Your ticket ID is {ticket}.', { ticket: '#' + state.ticket })));
+      body.appendChild(summary());
     }
     body.appendChild(h('div', { id: 'wizardError', 'class': 'wizard-error', role: 'alert' }));
     if (focus && hd) hd.focus();
@@ -99,7 +100,7 @@
     window.zcPostInquiry({ source: 'quote', name: state.name, email: state.email, phone: state.phone, company: state.company, country: state.country, message: state.idea, project_type: state.type, complexity: state.complexity, timeline: state.timeline, estimate_low: e.low, estimate_high: e.high, page: '/start-a-project/' })
       .then(function (r) {
         sending = false;
-        if (r.ok) { step = 6; render(true); return; }
+        if (r.ok) { state.ticket = r.data.ticket; step = 6; render(true); return; }
         next.disabled = false; next.textContent = T('Submit Request');
         if (r.status === 429) { err(T(r.data.error || 'Too many requests. Please try again in a few minutes.')); return; }
         fail();

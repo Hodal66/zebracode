@@ -7,7 +7,8 @@ from .auth import client_ip_hash, same_origin_json
 from .core import json_response
 from .messages import (BAD_REQUEST, EMAIL_INVALID, EMAIL_REQUIRED, MESSAGE_SHORT, METHOD_NOT_ALLOWED,
                        NAME_REQUIRED, PROJECT_TYPE_REQUIRED, RATE_LIMITED, SAVE_FAILED, VALIDATION_FAILED)
-from .notify import notify_new_inquiry
+from .ticket_emails import ticket_opened
+from .tickets import next_assignee, ticket_id
 
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
@@ -27,6 +28,16 @@ def num(value):
     if isinstance(value, bool) or not math.isfinite(n) or n < 0 or n >= 10_000_000:
         return None
     return int(math.floor(n + 0.5))
+
+
+def auto_assign(row):
+    """Give a new ticket to the next team member. The inquiry is already saved, so failing here is harmless."""
+    try:
+        name = next_assignee(row["id"])
+        return (db.assign_inquiry(row["id"], name) if name else None) or row
+    except Exception as exc:  # noqa: BLE001
+        print("auto-assign failed:", type(exc).__name__, exc)
+        return row
 
 
 def handle(req):
@@ -81,9 +92,9 @@ def handle(req):
         data["ip_hash"] = client_ip_hash(req)
         if db.recent_count_by_ip(data["ip_hash"], 10) >= 5:
             return json_response(429, {"ok": False, "error": RATE_LIMITED})
-        row = db.insert_inquiry(data)
-        notify_new_inquiry(row)  # never blocks success: failures are swallowed inside
-        return json_response(201, {"ok": True, "id": row["id"]})
+        row = auto_assign(db.insert_inquiry(data))
+        ticket_opened(row)  # never blocks success: failures are swallowed inside
+        return json_response(201, {"ok": True, "id": row["id"], "ticket": ticket_id(row["id"])})
     except Exception as exc:  # noqa: BLE001
         print("inquiry failed:", type(exc).__name__, exc)
         return json_response(500, {"ok": False, "error": SAVE_FAILED})

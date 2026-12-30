@@ -1737,5 +1737,8 @@
  "yourbusiness.com": "yourbusiness.com",
  "~/project": "~/project",
  "· billed annually": "· facturé annuellement",
- "YouTube": "YouTube"
+ "YouTube": "YouTube",
+ "Emails about your request, including a copy of your message, are sent through our email provider, Resend.": "Les e-mails concernant votre demande, y compris une copie de votre message, sont envoyés par notre prestataire d’e-mail, Resend.",
+ "Your ticket ID is {ticket}.": "Votre numéro de ticket est {ticket}.",
+ "Last updated: 2026-12-30. This document is a plain-language draft and should be reviewed by a qualified legal adviser before being relied on.": "Dernière mise à jour : 2026-12-30. Ce document est une version rédigée en langage simple et doit être relu par un conseiller juridique qualifié avant d’être utilisé comme référence."
 }

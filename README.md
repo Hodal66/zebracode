@@ -58,10 +58,14 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | `/api/inquiries` | POST | public contact / quote / academy forms (validation, honeypot, 5 per 10 min per IP) |
 | `/api/health` | GET | is the API up and the database reachable (no secrets) |
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
-| `/api/admin/inquiries` | GET, PATCH | list/search, update status and notes |
+| `/api/admin/inquiries` | GET, PATCH | list/search (also by ticket ID), update status, notes and assignee |
 | `/api/admin/export` | GET | CSV export (formula-injection safe) |
 
 Run the Postgres integration test against any scratch database with `TEST_DATABASE_URL=postgresql://... python3 -m unittest discover -s tests -t .`.
+
+## Tickets
+
+Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. `#ZC00000042`. As soon as the form is sent, the ticket is assigned to the next person in `TICKET_TEAM` and these emails go out: "Ticket created" (with a copy of the message) and "assigned" to the customer, the ticket to the assigned person, and the usual alert to `NOTIFY_EMAIL`. A customer address gets emails for at most 3 tickets per hour. Changing **Assigned to** in the dashboard emails the customer and the new person. Emails never block saving. Wording: `api/_lib/ticket_emails.py`; IDs, team and turns: `api/_lib/tickets.py`.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 
@@ -70,8 +74,10 @@ Run the Postgres integration test against any scratch database with `TEST_DATABA
 | `DATABASE_URL` | yes | Neon connection string (added by the Vercel ↔ Neon integration) |
 | `SESSION_SECRET` | yes | 24+ random characters; signs the admin session cookie |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | admin dashboard login |
-| `RESEND_API_KEY` | no | email alert for every new inquiry |
-| `NOTIFY_EMAIL` / `NOTIFY_FROM` | no | alert recipient / verified sender |
+| `RESEND_API_KEY` | for emails | turns on all emails: team alert, "ticket created", "ticket assigned" |
+| `NOTIFY_FROM` | for ticket emails | sender on a domain verified in Resend, e.g. `Zebra Code <no-reply@zebracode.app>`. Without it only the team alert is attempted |
+| `TICKET_TEAM` | for automatic assignment | who takes tickets, in turn: `Name <address>, Name <address>`. Without it tickets are not assigned automatically. Never commit the addresses: this repository is public |
+| `NOTIFY_EMAIL` | no | who gets the alert for every new inquiry |
 
 If the database is unreachable the forms fall back to opening the visitor's email app and say so; they never show a false success message.
 

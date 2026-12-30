@@ -184,7 +184,7 @@
         budget: f.budget ? f.budget.value : '', timeline: f.timeline ? f.timeline.value : '', website: f.website.value
       }).then(function (r) {
         busy = false; btn.disabled = false; btn.textContent = label;
-        if (r.ok) { form.reset(); if (svc && svc.getAttribute('data-default')) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].value === svc.getAttribute('data-default')) svc.selectedIndex = i; } say(T('Thank you, {name}. We received your request and will reply to {email} within one business day.', { name: name.split(' ')[0], email: email }), 'ok'); return; }
+        if (r.ok) { form.reset(); if (svc && svc.getAttribute('data-default')) { for (var i = 0; i < svc.options.length; i++) if (svc.options[i].value === svc.getAttribute('data-default')) svc.selectedIndex = i; } say(T('Thank you, {name}. We received your request and will reply to {email} within one business day.', { name: name.split(' ')[0], email: email }) + (r.data.ticket ? ' ' + T('Your ticket ID is {ticket}.', { ticket: '#' + r.data.ticket }) : ''), 'ok'); return; }
         if (r.status === 422 && r.data.errors) { Object.keys(r.data.errors).forEach(function (k) { if (f[k]) setErr(k, T(r.data.errors[k])); }); say(T('Please fix the highlighted fields.'), 'bad'); return; }
         if (r.status === 429) { say(T(r.data.error || 'Too many requests. Please try again in a few minutes.'), 'bad'); return; }
         fallback();
