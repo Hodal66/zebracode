@@ -15,7 +15,7 @@ for _k in ("RESEND_API_KEY", "NOTIFY_FROM", "NOTIFY_EMAIL", "TICKET_TEAM",
            "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
     os.environ.pop(_k, None)
 
-from api._lib import admin, auth, db, inquiry, ticket_emails, tickets  # noqa: E402
+from api._lib import admin, auth, care_plans, db, inquiry, ticket_emails, tickets  # noqa: E402
 from api._lib.core import Request  # noqa: E402
 
 HOST = "zebracode.test"
@@ -375,6 +375,55 @@ class TelegramTests(unittest.TestCase):
         self.assertEqual([m["chat_id"] for _, m in self.calls], ["-100", -200])
 
 
+class CarePlanTests(unittest.TestCase):
+    PLAN = {"name": "Standard", "summary": "For shops", "price": 25000, "popular": True, "visible": True, "items": ["Hosting", " ", "Backups"]}
+
+    def setUp(self):
+        care_plans.reset_memory()
+        r = post(admin.login, {"email": "admin@example.com", "password": "correct horse battery"})
+        self.cookie = {"cookie": r.get("set-cookie").split(";")[0]}
+
+    def get(self, query="", cookie=None):
+        return care_plans.handle(Request("GET", "/api/plans" + query, {"host": HOST, **(cookie or {})}))
+
+    def put(self, *plans, **extra):
+        return post(care_plans.handle, {"currency": "RWF", "plans": list(plans), **extra}, self.cookie, method="PUT")
+
+    def test_drafts_are_never_public(self):
+        self.assertEqual(self.get().json_body()["plans"], [])
+        body = self.get("?all=1", self.cookie).json_body()
+        self.assertFalse(body["saved"])
+        self.assertEqual(len(body["plans"]), 3)
+        self.assertTrue(all(p["price"] is None and not p["visible"] for p in body["plans"]))
+        care_plans.validate(body)  # the drafts can be saved as they are
+
+    def test_save_and_publish(self):
+        r = self.put(self.PLAN, {**self.PLAN, "name": "Hidden", "visible": False, "price": None})
+        self.assertEqual(r.status, 200)
+        body = self.get().json_body()
+        self.assertEqual(body, {"ok": True, "currency": "RWF", "plans": [
+            {"name": "Standard", "summary": "For shops", "price": 25000, "popular": True, "items": ["Hosting", "Backups"]}]})
+        self.assertEqual([p["name"] for p in self.get("?all=1", self.cookie).json_body()["plans"]], ["Standard", "Hidden"])
+        self.assertEqual(self.put().status, 200)  # removing every plan does not bring the drafts back
+        self.assertEqual(self.get("?all=1", self.cookie).json_body()["plans"], [])
+
+    def test_admin_only(self):
+        self.assertEqual(self.get("?all=1").status, 401)
+        self.assertEqual(post(care_plans.handle, {"currency": "RWF", "plans": []}, method="PUT").status, 401)
+        self.assertEqual(post(care_plans.handle, {"currency": "RWF", "plans": []}, {**self.cookie, "origin": "https://evil.example"}, method="PUT").status, 400)
+        self.assertEqual(post(care_plans.handle, {}, self.cookie).status, 405)
+
+    def test_rejects_bad_plans_and_keeps_the_old_ones(self):
+        self.put(self.PLAN)
+        bad = [{"name": ""}, {"name": "x" * 31}, {"price": 0}, {"price": -5}, {"price": 9.5}, {"price": "25000"}, {"price": True}, {"items": []}, {"items": ["y" * 121]}]
+        for change in bad:
+            self.assertEqual(self.put({**self.PLAN, **change}).status, 422, change)
+        self.assertEqual(self.put(self.PLAN, {**self.PLAN, "name": "standard"}).status, 422)
+        self.assertEqual(self.put(*[{**self.PLAN, "name": str(i)} for i in range(5)]).status, 422)
+        self.assertEqual(self.put(self.PLAN, currency="EUR").status, 422)
+        self.assertEqual(self.get().json_body()["plans"][0]["price"], 25000)
+
+
 class HealthTests(unittest.TestCase):
     def test_health_memory(self):
         r = admin.health(Request("GET", "/api/health"))
@@ -424,7 +473,7 @@ class HttpEntrypointTests(unittest.TestCase):
         import re
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         files = glob.glob(os.path.join(root, "api", "*.py")) + glob.glob(os.path.join(root, "api", "admin", "*.py"))
-        self.assertEqual(len(files), 6)
+        self.assertEqual(len(files), 7)
         for f in files:  # Vercel's entrypoint detection needs this exact shape
             self.assertRegex(open(f).read(), r"(?m)^class handler\(BaseHTTPRequestHandler\):")
 

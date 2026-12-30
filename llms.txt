@@ -60,5 +60,6 @@
 
 - [About](https://zebracode.app/about/): Who ZEBRACODE is, mission and team
 - [Pricing](https://zebracode.app/pricing/): How quotes work
+- [Website care plans](https://zebracode.app/care-plans/): Monthly plans for hosting, updates, backups and support
 - [Contact](https://zebracode.app/contact/): Ways to reach the team
 - [Start a project](https://zebracode.app/start-a-project/): Request a quote

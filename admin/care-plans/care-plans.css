@@ -1,0 +1,13 @@
+/* Care plans editor. Shared dashboard styles are in /admin/admin.css. */
+.note{ background:var(--blue-soft); border:1px solid var(--line-2); border-radius:10px; padding:12px 16px; margin:0 0 4px; max-width:80ch; }
+#formMsg{ margin:12px 0; }
+.cur{ max-width:280px; margin-bottom:20px; } .cur label{ margin-top:0; }
+.plans{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-bottom:16px; }
+.p-card{ display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:6px 20px 18px; }
+.p-card.live{ border-color:var(--won); }
+.p-card textarea{ resize:vertical; }
+.p-card .hint{ color:var(--soft); font-size:.8rem; margin:4px 0 0; }
+.p-card .check{ display:flex; align-items:center; gap:10px; margin:14px 0 0; font-size:.9rem; font-weight:600; text-transform:none; letter-spacing:0; color:var(--text); }
+.p-card .check input{ width:18px; height:18px; flex:0 0 auto; accent-color:var(--blue); }
+.p-acts{ display:flex; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); } .p-acts .del{ margin-left:auto; }
+a.btn.ghost{ white-space:nowrap; }

@@ -53,6 +53,16 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual([r["id"] for r in db.list_inquiries(archived=None)], [2])
         self.assertTrue(db.ping().startswith("PostgreSQL"))
 
+    def test_care_plans(self):
+        from api._lib import care_plans
+        care_plans._ready = False
+        self.db._query("DROP TABLE IF EXISTS care_plans", fetch="none")
+        self.assertEqual(care_plans.load(), (care_plans.DEFAULTS, False))
+        for name in ("Écoles", "Second"):  # insert, then update
+            doc = {"currency": "USD", "plans": [{"name": name, "price": 20}]}
+            care_plans.save(doc)
+            self.assertEqual(care_plans.load(), (doc, True))
+
     def test_full_endpoint(self):
         from api._lib import inquiry
         from api._lib.core import Request

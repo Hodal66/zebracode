@@ -56,6 +56,7 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
 | `/api/inquiries` | POST | public contact / quote / academy forms (validation, honeypot, 5 per 10 min per IP) |
+| `/api/plans` | GET, PUT | published website care plans; `?all=1` and PUT are for the signed-in admin |
 | `/api/health` | GET | is the API up and the database reachable (no secrets) |
 | `/api/admin/login`, `/logout` | POST | admin session (HMAC-signed HttpOnly cookie, 12 h) |
 | `/api/admin/inquiries` | GET, PATCH, DELETE | list/search (also by ticket ID; `archived=1` lists the archive), update status, notes and assignee, archive or restore, delete for good |
@@ -68,6 +69,10 @@ Run the Postgres integration test against any scratch database with `TEST_DATABA
 Every form submission is a ticket. Its ID is `ZC` plus the inquiry number, e.g. `#ZC00000042`. As soon as the form is sent, the ticket is assigned to the next person in `TICKET_TEAM` and these emails go out: "Ticket created" (with a copy of the message) and "assigned" to the customer, the ticket to the assigned person, and the usual alert to `NOTIFY_EMAIL`. A customer address gets emails for at most 3 tickets per hour. Changing **Assigned to** in the dashboard emails the customer and the new person. Emails never block saving. Wording: `api/_lib/ticket_emails.py`; IDs, team and turns: `api/_lib/tickets.py`.
 
 **Telegram group alerts** (`api/_lib/telegram.py`): create a bot with [@BotFather](https://t.me/BotFather), add it to the team's group and send `/start` there. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy the group's `"chat":{"id":...}` (a negative number). Set both variables in Vercel and redeploy. Only the ticket ID, assignee, customer name and service are sent.
+
+## Website care plans
+
+The plans on `/care-plans/` are edited at `/admin/care-plans/`: name, price, currency, what is included, order, and whether each one shows on the website. Changes are live as soon as they are saved, with no rebuild. Until someone publishes a plan, the page invites visitors to ask for one. The starting drafts are in `api/_lib/care_plans.py` and are translated; text typed in the dashboard is shown as typed in every language. "Choose" opens the request form, which creates a normal ticket. No payment is taken.
 
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 

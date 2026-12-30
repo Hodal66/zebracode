@@ -148,8 +148,12 @@
     "date": "2026-12-21"
   },
   "/pricing/": {
-    "hash": "62ed10303314e6b2",
-    "date": "2026-12-21"
+    "hash": "08f6d76c457e230d",
+    "date": "2026-12-30"
+  },
+  "/care-plans/": {
+    "hash": "3975a923ff6ced51",
+    "date": "2026-12-30"
   },
   "/about/": {
     "hash": "ee21ae4db53b578c",
@@ -320,8 +324,12 @@
     "date": "2026-12-21"
   },
   "/fr/pricing/": {
-    "hash": "03bb96cd1e7c2d4f",
-    "date": "2026-12-21"
+    "hash": "7af0ae74d54e274e",
+    "date": "2026-12-30"
+  },
+  "/fr/care-plans/": {
+    "hash": "df751e323b1ddf79",
+    "date": "2026-12-30"
   },
   "/fr/about/": {
     "hash": "f5b937a9d7442704",
@@ -492,8 +500,12 @@
     "date": "2026-12-21"
   },
   "/sw/pricing/": {
-    "hash": "cd5be3d4ae1279d5",
-    "date": "2026-12-21"
+    "hash": "437e4a8c7c1305d4",
+    "date": "2026-12-30"
+  },
+  "/sw/care-plans/": {
+    "hash": "9375af729c8c02fd",
+    "date": "2026-12-30"
   },
   "/sw/about/": {
     "hash": "bb4a90dd094b3c64",
@@ -664,8 +676,12 @@
     "date": "2026-12-21"
   },
   "/rw/pricing/": {
-    "hash": "dc3d15f2ccebaf22",
-    "date": "2026-12-21"
+    "hash": "277737f58e569eda",
+    "date": "2026-12-30"
+  },
+  "/rw/care-plans/": {
+    "hash": "1c1885f53b1cd35b",
+    "date": "2026-12-30"
   },
   "/rw/about/": {
     "hash": "0d5faf74ea418095",
