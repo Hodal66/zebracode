@@ -4,7 +4,7 @@ import datetime
 
 from .data import CATEGORIES, COURSES, KINDS, LOCAL, POSTS, PROJECTS, SERVICES, project_by_slug, service_by_slug
 from .site import LAUNCHED, SITE, wa
-from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, contact_aside, course_card, crumb_schema, crumbs, cta_band,
+from .templates import (COURSE_OPTIONS, GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, crumb_schema, crumbs, cta_band,
                         faq, faq_schema, head, inquiry_form, org_schema, page, project_card, service_card, steps, website_schema)
 from .ui import WA_ICON, icon, visual
 from .util import enc, esc, trim_desc
@@ -434,6 +434,16 @@ def contact_page():
     return page('Contact', 'Contact ZEBRACODE in Kigali, Rwanda by form, email, phone or WhatsApp. We reply within one business day.', '/contact/', body, [crumb_schema(c)])
 
 
+def call_page():
+    c = [['/', 'Home'], ['/book-a-call/', 'Book a free call']]
+    body = (
+        phero(crumb=crumbs(c), tag='Free call', title='Book a free call with our team', lead='Choose a day and time that suits you. We call you for up to 30 minutes to hear what you need and suggest next steps.') + '\n'
+        '<section class="sec sec-contact"><div class="wrap"><div class="req-grid light"><div>' + head('Free call', 'Choose a day and time') + booking_form()
+        + '</div>' + contact_aside('Hello ZEBRACODE, I would like to book a free call.', call=False) + '</div></div></section>')
+    return page('Book a Free Call', 'Book a free call with ZEBRACODE in Kigali. Pick a day and time in the calendar and we call you by phone or WhatsApp to talk about your project.',
+                '/book-a-call/', body, [crumb_schema(c)], extra_js='\n<script src="/assets/booking.js" defer></script>')
+
+
 def start_page():
     c = [['/', 'Home'], ['/start-a-project/', 'Start a Project']]
     body = (
@@ -469,6 +479,7 @@ def privacy_page():
         ['Who we are', ['ZEBRACODE is a technology and digital solutions company based at %s. Contact: %s.' % (SITE['address'], mail)]],
         ['Information we collect', ['When you use a form on this site we collect what you type: your name, email address, phone or WhatsApp number, company, the service or course you are interested in, your message, and optional budget and timeline.',
                                     'The project estimate form also sends us your country if you give it, the type, size and timeline of your project, and the estimate you were shown.',
+                                    'When you book a free call we also keep the day and time you choose, so that we can call you.',
                                     'To protect the forms from abuse we also keep a one-way hashed version of your IP address (not the address itself) and your browser type.',
                                     'If you sign up for our newsletter we keep your email address, your language, the page you signed up on and the dates you signed up, confirmed or unsubscribed.',
                                     'If you message us on WhatsApp or email, that communication happens on those services under their own policies.']],
@@ -477,7 +488,7 @@ def privacy_page():
         ['Where it is stored and who processes it', ['Enquiries are stored in a database hosted by our infrastructure providers (including Vercel and Neon). The site uses a video player from Cloudinary, which may receive your IP address when that resource loads.',
                                                      'Emails about your request, including a copy of your message, are sent through our email provider, Resend.',
                                                      'Newsletter addresses are kept in the same database, and the confirmation email is also sent through Resend.',
-                                                     'Our team is alerted about new requests through Telegram, which receives your name and the service you asked about.',
+                                                     'Our team is alerted about new requests through Telegram, which receives your name, the service you asked about and, if you book a call, its day and time.',
                                                      'If you pay for a course online, we keep a record of the course, the fee and the payment status. Your name, email address, phone number and the amount go to our payment provider, Flutterwave, which collects your card or mobile money details on its own page. We never see or store your card number.',
                                                      'These providers may store or process data on servers outside Rwanda.']],
         ['Analytics', ['If you accept analytics, we load Microsoft Clarity and Google Tag Manager. Google Tag Manager is a tool that loads other tools, and we use it to load Google Analytics.',
