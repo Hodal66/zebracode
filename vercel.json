@@ -52,6 +52,16 @@
       "source": "/:lang(fr|sw|rw)/services/ready-made-products/",
       "destination": "/:lang/services/",
       "permanent": false
+    },
+    {
+      "source": "/admin/payments",
+      "destination": "/admin/integrations/",
+      "permanent": false
+    },
+    {
+      "source": "/admin/payments/",
+      "destination": "/admin/integrations/",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -62,6 +72,10 @@
     {
       "source": "/api/admin/payments",
       "destination": "/api/admin/academy?do=payments"
+    },
+    {
+      "source": "/api/admin/calcom",
+      "destination": "/api/admin/inquiries?do=calcom"
     },
     {
       "source": "/academy/courses/:slug",

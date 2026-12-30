@@ -81,6 +81,15 @@ class PostgresTests(unittest.TestCase):
         self.assertTrue(subs.delete(1))
         self.assertFalse(subs.delete(1))
 
+    def test_integrations(self):
+        from api._lib import integrations
+        integrations._ready = False
+        integrations.save("x", {"key": "one"})
+        integrations.save("x", {"key": "two"})
+        self.assertEqual(integrations.load("x"), ({"key": "two"}, True))
+        integrations.remove("x")
+        self.assertEqual(integrations.load("x"), (None, False))
+
     def test_one_call_per_time(self):
         from datetime import datetime, timedelta, timezone
         db = self.db
@@ -88,6 +97,10 @@ class PostgresTests(unittest.TestCase):
         call = {**{c: "" for c in db.COLS}, "source": "call", "name": "Ada", "email": "a@b.co", "estimate_low": None, "estimate_high": None, "call_at": at}
         db.insert_inquiry(call)
         self.assertEqual(db.booked_calls(), {at})
+        db.set_call(1, at, "uid1")
+        self.assertEqual([r["cal_uid"] for r in db.calls_between(at, at + timedelta(minutes=1))], ["uid1"])
+        self.assertEqual(db.calls_between(at - timedelta(days=1), at), [])
+        self.assertEqual((db.get_inquiry(1)["cal_uid"], db.get_inquiry(99)), ("uid1", None))
         with self.assertRaises(db.TimeTaken):
             db.insert_inquiry(call)
         db.update_inquiry(1, status="lost")

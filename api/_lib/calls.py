@@ -5,7 +5,7 @@ emails, assignment, Telegram alert and dashboard as every other request. One cal
 """
 from datetime import datetime, timedelta, timezone
 
-from . import db
+from . import calcom, db
 from .core import json_response
 from .messages import METHOD_NOT_ALLOWED
 
@@ -45,6 +45,11 @@ def open_times(now=None):
     return out
 
 
+def clashes(t, busy):
+    """Does a call at this time overlap one of the busy periods?"""
+    return any(start < t + timedelta(minutes=MINUTES) and end > t for start, end in busy)
+
+
 def parse_time(text, now=None):
     """The UTC time for "2027-01-04T09:00" (Kigali time), or None if it is not a time we offer."""
     try:
@@ -66,6 +71,7 @@ def handle(req):
     """GET /api/calls - the free times, grouped by day, in Kigali time."""
     if req.method != "GET":
         return json_response(405, {"ok": False, "error": METHOD_NOT_ALLOWED}, [("Allow", "GET")])
+    busy = calcom.busy()  # first: it also updates calls that were moved or cancelled on Cal.com
     try:
         taken = db.booked_calls()
     except Exception as exc:  # noqa: BLE001
@@ -73,7 +79,7 @@ def handle(req):
         return json_response(500, {"ok": False})
     days = {}
     for t in open_times():
-        if t not in taken:
+        if t not in taken and not clashes(t, busy):
             local = t.astimezone(KIGALI)
             days.setdefault(local.date().isoformat(), []).append(f"{local:%H:%M}")
     return json_response(200, {"ok": True, "days": days})

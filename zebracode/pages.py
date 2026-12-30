@@ -528,6 +528,7 @@ def privacy_page():
                                                      'Emails about your request, including a copy of your message, are sent through our email provider, Resend.',
                                                      'Newsletter addresses are kept in the same database, and the confirmation email is also sent through Resend.',
                                                      'Our team is alerted about new requests through Telegram, which receives your name, the service you asked about and, if you book a call, its day and time.',
+                                                     'If you book a free call, your name, email address, phone number and the time of the call may also be kept in Cal.com, the scheduling service we use, which may email you about the booking.',
                                                      'If you pay for a course online, we keep a record of the course, the fee and the payment status. Your name, email address, phone number and the amount go to our payment provider, Flutterwave, which collects your card or mobile money details on its own page. We never see or store your card number.',
                                                      'These providers may store or process data on servers outside Rwanda.']],
         ['Analytics', ['If you accept analytics, we load Microsoft Clarity and Google Tag Manager. Google Tag Manager is a tool that loads other tools, and we use it to load Google Analytics.',

@@ -31,7 +31,7 @@
     [['navStudents', st], ['navCourses', !st]].forEach(function (x) { $(x[0]).classList.toggle('on', x[1]); if (x[1]) $(x[0]).setAttribute('aria-current', 'page'); else $(x[0]).removeAttribute('aria-current'); });
     $('addBtn').hidden = st; cards(st);
     var n = $('payNotice'); n.textContent = ''; n.hidden = (state.online && !state.test) || state.direct > 0;
-    if (!n.hidden) { n.appendChild(document.createTextNode('Customers can register, but they have no way to pay yet. Set one up under ')); var a = el('a', null, 'Payment methods'); a.href = '/admin/payments/'; n.appendChild(a); n.appendChild(document.createTextNode('.')); }
+    if (!n.hidden) { n.appendChild(document.createTextNode('Customers can register, but they have no way to pay yet. Set one up under ')); var a = el('a', null, 'Integrations'); a.href = '/admin/integrations/'; n.appendChild(a); n.appendChild(document.createTextNode('.')); }
     $('table').textContent = ''; if (tab === 'regs') regs(); else courses();
   }
   function cards(on) {
