@@ -27,6 +27,8 @@
 
 ## Work
 
+- [Vuga Live Interpreter](https://zebracode.app/work/vuga/): A web app for interpreters: it writes down what the speaker says and shows the translation beside it, live.
+- [SwiftMarket](https://zebracode.app/work/swiftmarket/): A commerce platform for African businesses: online store, WhatsApp orders, Mobile Money, stock and delivery in one place. In development.
 - [Hotel booking website](https://zebracode.app/work/hotel-booking-concept/): A design demonstration of a booking-focused hotel website with a simple search and clear room options. (concept design, not client work)
 - [Delivery tracking app](https://zebracode.app/work/delivery-tracking-concept/): A design demonstration of live delivery tracking: route map, courier details and a clear arrival time. (concept design, not client work)
 - [Payments dashboard](https://zebracode.app/work/payments-dashboard-concept/): A design demonstration of a merchant payments dashboard built for clarity at a glance. (concept design, not client work)
