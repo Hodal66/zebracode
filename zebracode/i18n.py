@@ -332,6 +332,8 @@ def _js_strings():
     found += list(CLIENT_MESSAGES)
     from api._lib.care_plans import default_strings  # draft plans; edited text is shown as typed
     found += default_strings()
+    from api._lib.course_choices import strings
+    found += strings()
     seen = []
     for s in found:
         if s not in seen:

@@ -29,15 +29,16 @@
   function newCard(like, c) {
     var card = like.cloneNode(true);
     card.setAttribute('data-course', c.slug); card.href = base + '/academy/courses/' + c.slug + '/'; card.classList.add('in');
-    $('h3', card).textContent = c.name; $('p', card).textContent = c.short; $('.meta', card).textContent = c.level;
+    $('h3', card).textContent = c.name; $('p', card).textContent = c.short; $('.meta', card).textContent = T(c.level);
     return card;
   }
 
   var form = $('[data-course-form]');
+  var q = new URLSearchParams(location.search);
   function showCourse(c, ways, direct) {
     if (c.price) $('[data-cf=price]').textContent = money(c.price);
     if (upcoming(c.start_date)) $('[data-cf=start_date]').textContent = day(c.start_date);
-    ['duration', 'schedule', 'format'].forEach(function (k) { if (c[k]) $('[data-cf=' + k + ']').textContent = c[k]; });
+    ['duration', 'schedule', 'format'].forEach(function (k) { if (c[k]) $('[data-cf=' + k + ']').textContent = T(c[k]); });
     if (c.status !== 'open') { closeForm(); return; }
     if (c.price && ways.length) {
       var v = { amount: money(c.price) };
@@ -72,14 +73,13 @@
       var h = $('.svc-card[data-course="' + slug + '"] h3'); if (!h) return;
       $$('option', sel).forEach(function (o) { if (o.textContent === h.textContent) o.remove(); });
     });
-    if (form) { var c = by[form.getAttribute('data-course-form')]; if (c) showCourse(c, r.data.pay, r.data.direct); else closeForm(); }
+    if (form) { var c = by[form.getAttribute('data-course-form')]; if (c) showCourse(c, r.data.pay, r.data.direct); else if (r.data.hidden.indexOf(form.getAttribute('data-course-form')) > -1 && !q.get('tx_ref')) location.replace(base + '/academy/courses/'); else closeForm(); }
   }).catch(function () {});
 
   if (!form) return;
 
   // ---- where a payment stands. ?tx_ref= is in the address after Flutterwave, and in the "how to pay" email.
   // Our server is asked what really happened; the rest of the address is never trusted.
-  var q = new URLSearchParams(location.search);
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
   function showPayment(ref, cancelled) {
     var old = $('.pay-result'); if (old) old.remove();

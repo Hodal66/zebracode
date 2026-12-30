@@ -128,8 +128,6 @@ class PostgresTests(unittest.TestCase):
         self.assertFalse(store.save_course(course, new=True))
         self.assertTrue(store.save_course({**course, "price": None}))
         self.assertEqual(store.courses(), {"apps": {**course, "price": None}})
-        self.assertTrue(store.delete_course("apps"))
-        self.assertFalse(store.delete_course("apps"))
         reg = store.add_registration({"tx_ref": "ZCA-1", "inquiry_id": 1, "course_slug": "apps", "course_name": "Apps", "name": "Ada",
                                       "email": "a@b.co", "phone": "", "amount": 90000, "status": "pending", "test": False, "lang": "en"})
         self.assertIsNone(store.set_status(reg["id"], "paid", only_from=("review",)))

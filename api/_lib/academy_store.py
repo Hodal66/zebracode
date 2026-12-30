@@ -111,14 +111,6 @@ def save_course(course, new=False):
     return db._query(sql, tuple(row[c] for c in COURSE_COLS), fetch="one") is not None
 
 
-def delete_course(slug):
-    init()
-    if db.use_memory():
-        with _lock:
-            return _courses.pop(slug, None) is not None
-    return db._query("DELETE FROM academy_courses WHERE slug = %s RETURNING slug", (slug,), fetch="one") is not None
-
-
 # ---------- registrations
 def add_registration(d):
     init()

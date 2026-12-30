@@ -1,6 +1,6 @@
 (function () {
   var Z = window.ZA, $ = Z.$, el = Z.el, URL_ = '/api/admin/academy', state = null, tab = location.hash === '#registrations' ? 'regs' : 'courses';
-  var COURSE = { open: 'Open', closed: 'Closed', hidden: 'Hidden' };
+  var COURSE = { open: 'Open', closed: 'Closed', hidden: 'Archived' };
   var REG = { unpaid: 'Not paid', pending: 'Paying online', reported: 'To confirm', review: 'Check amount', paid: 'Paid', failed: 'Failed', refunded: 'Refunded', cancelled: 'Cancelled' };
   function money(n) { return n ? 'RWF ' + String(n).replace(/\B(?=(\d{3})+$)/g, ',') : ''; }
   function day(d) { return d ? new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
@@ -10,31 +10,44 @@
 
   function render() {
     var t = $('tabs'); t.textContent = '';
-    [['courses', 'Courses'], ['regs', 'Registrations' + (toConfirm() ? ' (' + toConfirm() + ' to confirm)' : '')]].forEach(function (x) {
+    [['courses', 'Courses'], ['archive', 'Archived' + (archived().length ? ' (' + archived().length + ')' : '')], ['regs', 'Registrations' + (toConfirm() ? ' (' + toConfirm() + ' to confirm)' : '')]].forEach(function (x) {
       var b = Z.button('tab' + (tab === x[0] ? ' on' : ''), x[1], function () { tab = x[0]; render(); }); b.setAttribute('aria-pressed', tab === x[0]); t.appendChild(b);
     });
     var n = $('payNotice'); n.textContent = ''; n.hidden = (state.online && !state.test) || state.direct > 0;
     if (!n.hidden) { n.appendChild(document.createTextNode('Customers can register, but they have no way to pay yet. Set one up under ')); var a = el('a', null, 'Payment methods'); a.href = '/admin/payments/'; n.appendChild(a); n.appendChild(document.createTextNode('.')); }
-    $('table').textContent = ''; if (tab === 'courses') courses(); else regs();
+    $('table').textContent = ''; if (tab === 'regs') regs(); else courses();
   }
   function head(cls, names) { var h = el('div', 'row head ' + cls); names.forEach(function (x) { h.appendChild(el('span', null, x)); }); var l = el('div', 'line'); l.appendChild(h); $('table').appendChild(l); }
   function row(cls, cells, go) { var r = Z.button('row ' + cls, null, go); cells.forEach(function (c) { r.appendChild(c); }); var l = el('div', 'line'); l.appendChild(r); $('table').appendChild(l); }
+  function empty(title, text) { var e = el('div', 'empty'); e.appendChild(el('b', null, title)); e.appendChild(document.createTextNode(text)); $('table').appendChild(e); }
   function two(a, b) { var w = el('div', 'what'); w.appendChild(el('b', null, a)); w.appendChild(el('span', null, b)); return w; }
 
+  function archived() { return state.courses.filter(function (c) { return c.status === 'hidden'; }); }
   function courses() {
+    var old = tab === 'archive', list = old ? archived() : state.courses.filter(function (c) { return c.status !== 'hidden'; });
+    $('hint').textContent = old ? 'Archived courses are not on the website. Open one to restore or delete it.' : 'Changes appear on the website within a minute.';
+    if (!list.length) { empty(old ? 'Nothing archived' : 'No courses', old ? 'Courses you archive will appear here.' : 'Add a course, or restore one under Archived.'); return; }
     head('course-row', ['Course', 'Fee', 'Starts', 'Duration', 'Status']);
-    state.courses.forEach(function (c) {
+    list.forEach(function (c) {
       row('course-row', [two(c.name, c.short), el('span', 'cell strong wide', money(c.price) || 'Not set'), el('span', 'cell muted wide', day(c.start_date) || 'Not set'), el('span', 'cell muted wide', c.duration || 'Not set'), el('span', 'badge s-' + c.status, COURSE[c.status])], function () { edit(c); });
     });
-    $('hint').textContent = 'Changes appear on the website within a minute.';
   }
   function regs() {
     $('hint').textContent = '';
-    if (!state.registrations.length) { var e = el('div', 'empty'); e.appendChild(el('b', null, 'No registrations yet')); e.appendChild(document.createTextNode('People who register on a course page will appear here.')); $('table').appendChild(e); return; }
+    if (!state.registrations.length) { empty('No registrations yet', 'People who register on a course page will appear here.'); return; }
     head('reg-row', ['Person', 'Course', 'Fee', 'Date', 'Payment']);
     state.registrations.forEach(function (r) {
       row('reg-row', [two(r.name, r.email), el('span', 'cell wide', r.course_name), el('span', 'cell strong wide', money(r.amount) || 'No fee set'), el('span', 'cell muted wide', day(r.created_at)), el('span', 'badge s-' + r.status, REG[r.status] + (r.test ? ' (test)' : ''))], function () { reg(r); });
     });
+  }
+
+  // A list of ready answers, plus "Something else…" with a text box.
+  function pick(label, name, value, blank) {
+    var list = state.choices[name], other = value && list.indexOf(value) < 0;
+    var w = Z.field({ label: label, name: name, type: 'select', value: other ? '…' : value || (blank ? '' : list[0]), options: (blank ? [['', blank]] : []).concat(list.map(function (x) { return [x, x]; }), [['…', 'Something else…']]) });
+    var i = el('input', 'other'); i.type = 'text'; i.maxLength = name === 'level' ? 60 : 120; i.name = name + '_other'; i.value = other ? value : ''; i.placeholder = 'Type it here'; i.setAttribute('aria-label', label + ', something else');
+    function fit() { i.hidden = w.input.value !== '…'; }
+    w.input.addEventListener('change', function () { fit(); if (!i.hidden) i.focus(); }); fit(); w.insertBefore(i, w.input.nextSibling); return w;
   }
 
   function edit(c) {
@@ -42,27 +55,38 @@
       var own = !c || c.custom, d = c || { status: 'open', learn: [], audience: [], requirements: [] };
       var f = Z.form(b, 'Save', function (v) {
         var o = {}; Array.prototype.forEach.call(v, function (i) { if (i.name) o[i.name] = i.value; });
+        Object.keys(state.choices).forEach(function (k) { if (o[k] === '…') o[k] = o[k + '_other']; delete o[k + '_other']; });
         o.price = o.price.trim() === '' ? null : Number(o.price); if (c) o.slug = c.slug; return Z.api(URL_, 'POST', o);
       }, function () { Z.close(); Z.toast('Saved'); load(); });
       function add(o, to) { o.value = d[o.name]; var x = Z.field(o); (to || f).appendChild(x); }
       if (own) {
         add({ label: 'Course name', name: 'name', max: 60, help: c ? '' : 'The web address is made from this name and stays the same if you rename the course later.' });
-        add({ label: 'In one sentence', name: 'short', max: 200 });
         add({ label: 'Description', name: 'intro', type: 'textarea', max: 1500 });
-        add({ label: 'What people learn (one per line)', name: 'learn', type: 'textarea', rows: 6 });
-        add({ label: 'Who it is for (one per line, optional)', name: 'audience', type: 'textarea', rows: 3 });
-        add({ label: 'What people need (one per line, optional)', name: 'requirements', type: 'textarea', rows: 3 });
-        add({ label: 'Level', name: 'level', max: 60, placeholder: 'Beginner friendly' });
-      } else f.appendChild(el('p', 'help', 'The name and description of this course are part of the website in four languages, so they are not edited here.'));
+        f.appendChild(pick('Level', 'level', d.level));
+      } else f.appendChild(el('p', 'help', 'The name, description and level of this course are part of the website in four languages, so they are not edited here.'));
       var g = el('div', 'two'); f.appendChild(g);
       add({ label: 'Fee in RWF', name: 'price', type: 'number', help: 'Leave empty if it is not decided.' }, g); add({ label: 'Start date', name: 'start_date', type: 'date', help: 'Hidden from the website once it has passed.' }, g);
-      add({ label: 'Duration', name: 'duration', max: 120, placeholder: '8 weeks' }, g); add({ label: 'Format', name: 'format', max: 120, placeholder: 'In person, Kigali' }, g);
-      add({ label: 'Schedule', name: 'schedule', max: 120, placeholder: 'Monday and Wednesday, 18:00 to 20:00' });
-      add({ label: 'Registration', name: 'status', type: 'select', options: [['open', 'Open: people can register'], ['closed', 'Closed: shown, but nobody can register'], ['hidden', 'Hidden: not listed on the website']] });
+      g.appendChild(pick('Duration', 'duration', d.duration, 'Not decided yet')); g.appendChild(pick('Schedule', 'schedule', d.schedule, 'Not decided yet'));
+      f.appendChild(pick('Format', 'format', d.format, 'Not decided yet'));
+      if (d.status !== 'hidden') add({ label: 'Registration', name: 'status', type: 'select', options: [['open', 'Open: people can register'], ['closed', 'Closed: shown, but nobody can register']] });
+      if (own) {
+        var more = el('details', 'more-fields'); more.appendChild(el('summary', null, 'More details (optional)')); f.appendChild(more);
+        add({ label: 'What people learn (one per line)', name: 'learn', type: 'textarea', rows: 5 }, more);
+        add({ label: 'Who it is for (one per line)', name: 'audience', type: 'textarea', rows: 3 }, more);
+        add({ label: 'What people need (one per line)', name: 'requirements', type: 'textarea', rows: 3 }, more);
+        add({ label: 'Short text for the course list', name: 'short', max: 200, help: 'Leave empty to use the first sentence of the description.' }, more);
+        more.open = !!(c && (d.learn.length || d.audience.length || d.requirements.length));
+      }
       f.finish();
       if (c) {
-        var end = el('div', 'd-end'), v = el('a', 'btn ghost sm', 'View page'); v.href = '/academy/courses/' + c.slug + '/'; v.target = '_blank'; v.rel = 'noopener'; end.appendChild(v);
-        if (c.custom) end.appendChild(Z.button('btn ghost sm del', 'Delete', function () { Z.ask('Delete ' + c.name + '?', 'Its page disappears from the website. Registrations stay in your records.', 'Delete', function () { Z.api(URL_, 'DELETE', { slug: c.slug }).then(function (r) { if (!r.ok) return Z.toast(r.error); Z.close(); Z.toast('Deleted'); load(); }); }); }));
+        var end = el('div', 'd-end'), off = c.status === 'hidden';
+        var act = function (method, body, said) { Z.api(URL_, method, body).then(function (r) { if (!r.ok) return Z.toast(r.error); Z.close(); Z.toast(said); load(); }); };
+        if (!off) { var v = el('a', 'btn ghost sm', 'View page'); v.href = '/academy/courses/' + c.slug + '/'; v.target = '_blank'; v.rel = 'noopener'; end.appendChild(v); }
+        end.appendChild(Z.button('btn ghost sm', off ? 'Restore' : 'Archive', function () { act('PATCH', { course: c.slug, archived: !off }, off ? 'Restored. People can register again' : 'Archived'); }));
+        end.appendChild(Z.button('btn ghost sm del', 'Delete', function () {
+          var n = state.registrations.filter(function (r) { return r.course_slug === c.slug; }).length;
+          Z.ask('Delete ' + c.name + '?', 'It is removed from the website and from this list. This cannot be undone. ' + (n ? (n === 1 ? 'Its 1 registration stays' : 'Its ' + n + ' registrations stay') + ' under Registrations, with the payments. ' : '') + (off ? '' : 'Archive it instead if you may need it later.'), 'Delete', function () { act('DELETE', { slug: c.slug }, 'Deleted'); });
+        }));
         b.appendChild(end);
       }
     });

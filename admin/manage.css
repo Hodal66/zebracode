@@ -21,3 +21,4 @@
   @media (max-width:900px){ .course-row,.reg-row{ grid-template-columns:1fr auto; } .row .wide{ display:none; } }
   @media (max-width:520px){ .two{ grid-template-columns:1fr; } }
   .copyline .btn{ white-space:nowrap; } .drawer .d-actions{ margin-bottom:16px; }
+  .fld .other{ margin-top:8px; } .more-fields{ margin-top:20px; border-top:1px solid var(--line); padding-top:14px; } .more-fields summary{ cursor:pointer; font-weight:600; font-size:.92rem; color:var(--head); }

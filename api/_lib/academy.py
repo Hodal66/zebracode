@@ -22,13 +22,16 @@ from . import db, flutterwave, payments, telegram
 from .admin import _authed
 from .auth import client_ip_hash, same_origin_json
 from .core import json_response, text_response
+from .course_choices import CHOICES
 from .inquiry import EMAIL_RE, auto_assign, clean
 from .messages import (BAD_REQUEST, COURSE_CLOSED, EMAIL_INVALID, EMAIL_REQUIRED, METHOD_NOT_ALLOWED, NAME_REQUIRED,
                        RATE_LIMITED, REPORT_NEEDED, SAVE_FAILED, VALIDATION_FAILED)
 from .ticket_emails import ADMIN_URL, SIGNATURE, _may_email_customer, _one_line, _send, ticket_opened
 from .tickets import team, ticket_id
 
-COURSE_STATUSES = ("open", "closed", "hidden")
+COURSE_STATUSES = ("open", "closed")  # what the course form may set
+GONE = ("hidden", "deleted")  # archived or deleted. A deleted course keeps its row: people may still have to pay for it,
+# and a course that is part of the website would otherwise come back.
 MANUAL_STATUSES = ("unpaid", "paid", "refunded", "cancelled")  # what the dashboard may set by hand
 UNSETTLED = ("pending", "failed", "review", "reported")  # Flutterwave may still change these
 OWING = ("unpaid", "pending", "failed", "reported")  # may be paid directly, or reported again with a corrected ID
@@ -46,8 +49,8 @@ def _site():
     return COURSES
 
 
-def all_courses():
-    """Website courses first, then the ones made in the dashboard."""
+def _every_course():
+    """Website courses first, then the ones made in the dashboard. Deleted ones too."""
     saved = store.courses()
     out = []
     for c in _site():
@@ -56,8 +59,12 @@ def all_courses():
     return out + [{**c, "icon": "cap", "custom": True} for c in saved.values()]
 
 
-def find_course(slug):
-    return next((c for c in all_courses() if c["slug"] == slug), None)
+def all_courses():
+    return [c for c in _every_course() if c["status"] != "deleted"]
+
+
+def find_course(slug, deleted=False):
+    return next((c for c in (_every_course() if deleted else all_courses()) if c["slug"] == slug), None)
 
 
 def _cached(resp, seconds):
@@ -80,12 +87,12 @@ def public(req):
         return payment(req)
     try:
         keys = ("slug", "name", "short", "level", "custom", *DETAILS)
-        courses = all_courses()
-        items = [{k: c[k] for k in keys} for c in courses if c["status"] != "hidden"]
+        courses = _every_course()
+        items = [{k: c[k] for k in keys} for c in courses if c["status"] not in GONE]
         gate = payments.gateway()
         resp = json_response(200, {"ok": True, "courses": items, "pay": payments.ways_to_pay(gate, req),
                                    "direct": [m["name"] for m in payments.methods(visible_only=True)],
-                                   "hidden": [c["slug"] for c in courses if c["status"] == "hidden"]})
+                                   "hidden": [c["slug"] for c in courses if c["status"] in GONE]})
         return resp if gate and gate["test"] else _cached(resp, 30)  # in test mode the answer depends on who asks
     except Exception as exc:  # noqa: BLE001 - the pages keep their standard text
         print("academy catalog failed:", type(exc).__name__, exc)
@@ -99,8 +106,11 @@ def course_page(req):
     lang = req.query.get("lang") or (m.group(1) if m else "") or "en"
     slug = req.query.get("slug") or (m.group(2) if m else "")
     lang = lang if lang in LANGS else "en"
-    course = find_course(slug) if SLUG_RE.match(slug) else None
-    if not course or not course["custom"] or course["status"] == "hidden":
+    course = find_course(slug, deleted=True) if SLUG_RE.match(slug) else None
+    if course and course["status"] in GONE:  # only for people who registered and come back to pay
+        row = store.registration(tx_ref=req.query.get("tx_ref", "")[:60] or "-")
+        course = course if row and row["course_slug"] == slug else None
+    if not course or not course["custom"]:
         return text_response(404, dynamic.not_found(lang), "text/html; charset=utf-8")
     return _cached(text_response(200, dynamic.course(course, lang), "text/html; charset=utf-8"), 30)
 
@@ -327,7 +337,7 @@ def _details(b, errors):
     out = {k: clean(b.get(k), 120) for k in ("duration", "schedule", "format")}
     out["status"] = b.get("status") or "open"
     if out["status"] not in COURSE_STATUSES:
-        errors["status"] = "Choose open, closed or hidden."
+        errors["status"] = "Choose open or closed."
     price = b.get("price")
     if price in (None, ""):
         out["price"] = None
@@ -344,31 +354,53 @@ def _details(b, errors):
     return out
 
 
+def _first_sentence(text):
+    first = re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0]
+    return first if len(first) <= 200 else first[:199].rsplit(" ", 1)[0] + "…"
+
+
+def _set_course_status(b):
+    """Archive, restore or delete. Registrations and payments are separate records and always stay."""
+    course = find_course(str(b.get("course") or b.get("slug") or ""))
+    if not course:
+        return json_response(404, {"ok": False, "error": "This course no longer exists."})
+    status = "deleted" if "course" not in b else "hidden" if b["archived"] else "open" if course["status"] == "hidden" else course["status"]
+    text = {} if course["custom"] else {k: "" for k in ("name", "level", "short", "intro")} | {k: [] for k in store.LISTS}
+    store.save_course({**course, **text, "status": status})
+    return json_response(200, {"ok": True})
+
+
 def _save_course(b):
     errors, slug = {}, clean(b.get("slug"), 80)
     old = find_course(slug) if slug else None
     if slug and not old:
         return json_response(404, {"ok": False, "error": "This course no longer exists."})
     details = _details(b, errors)
+    if old and old["status"] == "hidden":
+        details["status"] = "hidden"  # saving an archived course does not put it back on the website
+    replace = bool(old)
     if old and not old["custom"]:  # its name and text live, translated, in the website files
         text = {k: "" for k in ("name", "level", "short", "intro")} | {k: [] for k in store.LISTS}
     else:
-        text = {"name": clean(b.get("name"), 60), "level": clean(b.get("level"), 60) or "Beginner friendly",
-                "short": clean(b.get("short"), 200), "intro": clean(b.get("intro"), 1500),
+        text = {"name": clean(b.get("name"), 60), "level": clean(b.get("level"), 60) or CHOICES["level"][0],
+                "short": clean(b.get("short"), 200) or _first_sentence(clean(b.get("intro"), 1500)), "intro": clean(b.get("intro"), 1500),
                 **{k: _lines(b.get(k)) for k in store.LISTS}}
-        for k, message in (("name", "Enter the course name."), ("short", "Write one sentence about the course."),
-                           ("intro", "Describe the course."), ("learn", "List at least one thing people will learn.")):
+        for k, message in (("name", "Enter the course name."), ("intro", "Describe the course in a few words.")):
             if not text[k]:
                 errors[k] = message
         if not old and text["name"]:
             slug = _slug(text["name"])
             if not slug:
                 errors["name"] = "Use at least one letter from A to Z, so the course can have a web address."
-            elif find_course(slug):
-                errors["name"] = "There is already a course with this name."
+            else:
+                same = find_course(slug, deleted=True)
+                replace = bool(same and same["custom"] and same["status"] == "deleted")
+                if same and not replace:
+                    errors["name"] = "This name is already used by another course" + (
+                        ", which is archived." if same["status"] == "hidden" else " on the website." if same["status"] == "deleted" else ".")
     if errors:
         return json_response(422, {"ok": False, "error": "Please fix the highlighted fields.", "errors": errors})
-    if not store.save_course({"slug": slug, **text, **details}, new=not old):
+    if not store.save_course({"slug": slug, **text, **details}, new=not replace):
         return json_response(422, {"ok": False, "error": "There is already a course with this name."})
     return json_response(200, {"ok": True, "course": find_course(slug)})
 
@@ -410,7 +442,7 @@ def admin(req):
             gate = payments.gateway()
             return json_response(200, {
                 "ok": True, "courses": all_courses(), "registrations": [_admin_reg(r) for r in store.registrations()],
-                "online": bool(gate), "test": bool(gate and gate["test"]), "direct": len(payments.methods(visible_only=True))})
+                "choices": CHOICES, "online": bool(gate), "test": bool(gate and gate["test"]), "direct": len(payments.methods(visible_only=True))})
         if req.method not in ("POST", "PATCH", "DELETE"):
             return json_response(405, {"ok": False}, [("Allow", "GET, POST, PATCH, DELETE")])
         if not same_origin_json(req):
@@ -422,14 +454,11 @@ def admin(req):
         if req.method == "POST":
             return _save_course(b)
         if req.method == "DELETE":
-            course = find_course(str(b.get("slug") or ""))
-            if course and not course["custom"]:
-                return json_response(409, {"ok": False, "error": "This course is part of the website. Hide it instead."})
-            if not course or not store.delete_course(course["slug"]):
-                return json_response(404, {"ok": False, "error": "Not found"})
-            return json_response(200, {"ok": True})
+            return _set_course_status({"slug": b.get("slug")})
         if "registration" in b:
             return _change_registration(b)
+        if "course" in b and isinstance(b.get("archived"), bool):
+            return _set_course_status(b)
         return json_response(422, {"ok": False, "error": "Nothing to update"})
     except Exception as exc:  # noqa: BLE001
         print("admin academy failed:", type(exc).__name__, exc)
