@@ -118,7 +118,7 @@
       var f = Z.form(b, 'Save', function (v) {
         var o = {}; Array.prototype.forEach.call(v, function (i) { if (i.name) o[i.name] = i.value; });
         Object.keys(state.choices).forEach(function (k) { if (o[k] === '…') o[k] = o[k + '_other']; delete o[k + '_other']; });
-        o.price = o.price.trim() === '' ? null : Number(o.price); if (c) o.slug = c.slug;
+        o.needs_assignments = needs.input.checked; o.price = o.price.trim() === '' ? null : Number(o.price); if (c) o.slug = c.slug;
         return Promise.resolve(pic.busy).then(function () { if (pic.value !== undefined) o.image = pic.value; return Z.api(URL_, 'POST', o); });
       }, function () { Z.close(); Z.toast('Saved'); load(); });
       function add(o, to) { o.value = d[o.name]; var x = Z.field(o); (to || f).appendChild(x); }
@@ -133,6 +133,8 @@
       g.appendChild(pick('Duration', 'duration', d.duration, 'Not decided yet')); g.appendChild(pick('Schedule', 'schedule', d.schedule, 'Not decided yet'));
       f.appendChild(pick('Format', 'format', d.format, 'Not decided yet'));
       if (d.status !== 'hidden') add({ label: 'Registration', name: 'status', type: 'select', options: [['open', 'Open: people can register'], ['closed', 'Closed: shown, but nobody can register']] });
+      var needs = Z.checkbox('Students must finish their assignments to get a certificate', 'needs_assignments', !!d.needs_assignments); f.appendChild(needs);
+      f.appendChild(el('p', 'help', 'You give assignments in the academy. If this is not ticked, the certificate does not wait for them.'));
       if (own) {
         var more = el('details', 'more-fields'); more.appendChild(el('summary', null, 'More details (optional)')); f.appendChild(more);
         add({ label: 'What people learn (one per line)', name: 'learn', type: 'textarea', rows: 5 }, more);

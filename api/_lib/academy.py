@@ -45,8 +45,8 @@ MAX_PRICE = 100_000_000
 MAX_IMAGE = 500_000
 JPEG = "data:image/jpeg;base64,"
 OUR_HOST = re.compile(r"^(www\.)?zebracode\.app$|^zebracode-[a-z0-9-]+\.vercel\.app$")
-DETAILS = ("price", "start_date", "duration", "schedule", "format", "status")
-BLANK = {"price": None, "start_date": None, "duration": "", "schedule": "", "format": "", "status": "open"}
+DETAILS = ("price", "start_date", "duration", "schedule", "format", "status", "needs_assignments")
+BLANK = {"price": None, "start_date": None, "duration": "", "schedule": "", "format": "", "status": "open", "needs_assignments": False}
 
 
 def _site():
@@ -417,6 +417,7 @@ def _save_course(b):
     if slug and not old:
         return json_response(404, {"ok": False, "error": "This course no longer exists."})
     details = _details(b, errors)
+    details["needs_assignments"] = b.get("needs_assignments", (old or BLANK)["needs_assignments"]) is True
     picture = _picture(b["image"], errors) if b.get("image") else None
     if old and old["status"] == "hidden":
         details["status"] = "hidden"  # saving an archived course does not put it back on the website

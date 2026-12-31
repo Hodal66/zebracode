@@ -144,6 +144,19 @@ class CourseTests(Base):
         self.assertEqual(self.get(f"/api/academy?do=page&slug={slug}").status, 404)
         self.assertEqual(self.last()["course_name"], CUSTOM["name"])  # registrations outlive the course
 
+    def test_assignments_for_the_certificate(self):
+        """The academy reads this tick. A page opened before it existed must not take it away."""
+        c = self.admin({"name": "Excel", "intro": "Learn Excel."}).json_body()["course"]
+        self.assertIs(c["needs_assignments"], False)
+        same = {"slug": "excel", "name": "Excel", "intro": "Learn Excel."}
+        self.assertIs(self.admin({**same, "needs_assignments": True}).json_body()["course"]["needs_assignments"], True)
+        self.assertIs(self.admin(same).json_body()["course"]["needs_assignments"], True)
+        self.assertEqual(self.admin({"course": "excel", "archived": True}, "PATCH").status, 200)
+        self.assertEqual(self.admin({"course": "excel", "archived": False}, "PATCH").status, 200)
+        self.assertIs(self.admin({**same, "needs_assignments": "no"}).json_body()["course"]["needs_assignments"], False)
+        web = {"slug": COURSE, "needs_assignments": True}  # a course from the website's own files
+        self.assertIs(self.admin(web).json_body()["course"]["needs_assignments"], True)
+
     def test_few_fields_are_enough(self):
         self.assertEqual(sorted(self.admin({"name": ""}).json_body()["errors"]), ["intro", "name"])
         c = self.admin({"name": "Excel", "intro": "Learn Excel. Then more."}).json_body()["course"]
