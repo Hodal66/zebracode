@@ -226,7 +226,7 @@ class PostgresTests(unittest.TestCase):
         self.db._query("TRUNCATE academy_courses, academy_registrations, payment_gateway, payment_methods RESTART IDENTITY", fetch="none")
         course = {"slug": "apps", "name": "Apps", "level": "", "short": "s", "intro": "i", "learn": ["a", "é"], "audience": [],
                   "requirements": [], "price": 90000, "start_date": "2027-02-01", "duration": "", "schedule": "", "format": "",
-                  "status": "open"}
+                  "status": "open", "needs_assignments": True}
         self.assertTrue(store.save_course(course, new=True))
         self.assertFalse(store.save_course(course, new=True))
         self.assertTrue(store.save_course({**course, "price": None}))

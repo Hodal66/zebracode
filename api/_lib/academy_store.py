@@ -11,7 +11,7 @@ from datetime import date, datetime, timezone
 from . import db
 
 COURSE_COLS = ("slug", "name", "level", "short", "intro", "learn", "audience", "requirements",
-               "price", "start_date", "duration", "schedule", "format", "status")
+               "price", "start_date", "duration", "schedule", "format", "status", "needs_assignments")
 LISTS = ("learn", "audience", "requirements")
 ENROL_COLS = ("tx_ref", "inquiry_id", "course_slug", "course_name", "name", "email", "phone", "amount", "status", "test", "lang")
 
@@ -53,6 +53,8 @@ SCHEMA = [
         paid_at     TIMESTAMPTZ
     )""",
     "ALTER TABLE academy_registrations ADD COLUMN IF NOT EXISTS reported_at TIMESTAMPTZ",
+    # read by the academy: whether the certificate waits until every assignment is marked
+    "ALTER TABLE academy_courses ADD COLUMN IF NOT EXISTS needs_assignments BOOLEAN NOT NULL DEFAULT false",
     "CREATE INDEX IF NOT EXISTS academy_registrations_created_idx ON academy_registrations (created_at DESC)",
     """CREATE TABLE IF NOT EXISTS academy_course_images (
         slug       TEXT PRIMARY KEY,
@@ -105,7 +107,7 @@ def courses():
 def save_course(course, new=False):
     """Insert or replace. With new=True returns False, changing nothing, if the address is taken."""
     init()
-    row = {**course, **{c: json.dumps(course[c], ensure_ascii=False) for c in LISTS}}
+    row = {"needs_assignments": False, **course, **{c: json.dumps(course[c], ensure_ascii=False) for c in LISTS}}
     if db.use_memory():
         with _lock:
             if new and row["slug"] in _courses:
