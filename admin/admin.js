@@ -34,6 +34,7 @@
   function tint(n){ var h = 0; for(var i = 0; i < n.length; i++) h = (h*31 + n.charCodeAt(i)) >>> 0; return PALETTE[h % PALETTE.length]; }
   function avatar(n, cls){ var a = el('span','av' + (cls ? ' ' + cls : ''), initials(n)); a.style.background = tint(n||'?'); return a; }
   function badge(s){ return el('span','badge s-' + s, STATUS[s] || s); }
+  function askCode(yes){ $('passwordPart').hidden = yes; $('codePart').hidden = !yes; $('loginBack').hidden = !yes; $('code').value = ''; $('setupLink').hidden = true; if(yes) $('code').focus(); }
   function showLogin(){ $('app').hidden = true; $('login').hidden = false; closeDrawer(); }
   function showApp(){ $('login').hidden = true; $('app').hidden = false; }
 
@@ -264,13 +265,19 @@
   // ---------- events
   $('loginForm').addEventListener('submit', function(e){
     e.preventDefault(); var btn = $('loginBtn'), msg = $('loginMsg'); msg.textContent = '';
+    var coded = !$('codePart').hidden;
+    if(coded && !$('code').value.trim()){ msg.textContent = 'Type the code from your phone.'; $('code').focus(); return; }
     if(!$('email').value.trim() || !$('password').value){ msg.textContent = 'Enter your email and password.'; return; }
     btn.disabled = true; btn.textContent = 'Signing in…';
-    api('/api/admin/login', {method:'POST', body:{email:$('email').value, password:$('password').value}}).then(function(r){
+    api('/api/admin/login', {method:'POST', body:{email:$('email').value, password:$('password').value, code:$('code').value, remember:$('remember').checked}}).then(function(r){
       btn.disabled = false; btn.textContent = 'Sign in';
-      if(r.data.ok){ $('password').value = ''; load(); } else msg.textContent = r.data.error || 'Sign in failed.';
+      if(r.data.ok){ $('password').value = ''; askCode(false); load(); return; }
+      if(r.data.needs === 'code') askCode(true); else if(coded && r.data.needs !== 'wait' && r.data.needs !== 'down') askCode(false);
+      $('setupLink').hidden = r.data.needs !== 'setup';
+      msg.textContent = r.data.error || (r.data.needs === 'code' ? '' : 'Sign in failed.');
     }).catch(function(){ btn.disabled = false; btn.textContent = 'Sign in'; msg.textContent = 'Network error. Try again.'; });
   });
+  $('loginBack').addEventListener('click', function(){ askCode(false); $('loginMsg').textContent = ''; $('password').focus(); });
   $('logoutBtn').addEventListener('click', function(){ api('/api/admin/logout', {method:'POST'}).then(function(){ state.loaded = false; showLogin(); }); });
   $('refreshBtn').addEventListener('click', function(){ load().then(function(){ toast('Updated'); }); });
   $('menuBtn').addEventListener('click', function(){ $('side').classList.toggle('open'); });

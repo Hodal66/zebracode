@@ -70,6 +70,24 @@ class PostgresTests(unittest.TestCase):
         self.assertEqual([last[k] for k in reports.COUNTS], [1, 0, 1, 1, 5000])
         self.assertEqual([p["page"] for p in out["pages"]], ["/academy/courses/ai/", "/pricing/"])
 
+    def test_whether_the_phone_code_is_on(self):
+        """The academy makes these two tables in the same database (app/db.py there)."""
+        from api._lib import second
+        run = lambda sql: self.db._query(sql, fetch="none")  # noqa: E731
+        run("DROP TABLE IF EXISTS portal_seconds, portal_settings")
+        self.assertFalse(second.on())  # the academy was never opened
+        self.addCleanup(run, "DROP TABLE IF EXISTS portal_seconds, portal_settings")
+        run("CREATE TABLE portal_seconds (who TEXT PRIMARY KEY)")
+        run("CREATE TABLE portal_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        run("INSERT INTO portal_seconds VALUES ('iris@example.com')")
+        run("INSERT INTO portal_settings VALUES ('second_must', '0')")
+        self.assertFalse(second.on())  # somebody else on the team has it
+        run("UPDATE portal_settings SET value = '1'")
+        self.assertTrue(second.on())
+        run("DELETE FROM portal_settings")
+        run("INSERT INTO portal_seconds VALUES ('')")
+        self.assertTrue(second.on())
+
     def test_subscribers(self):
         from api._lib import subscribers as subs
         subs._ready = False

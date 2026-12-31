@@ -57,9 +57,16 @@ def _insecure_cookie():
 
 def create_session_cookie(now=None):
     payload = _b64u(json.dumps({"exp": int((now or time.time())) + MAX_AGE}, separators=(",", ":")).encode())
-    token = payload + "." + _hmac(payload)
+    return cookie(COOKIE, payload + "." + _hmac(payload), MAX_AGE)
+
+
+def cookie(name, value, age):
     secure = "" if _insecure_cookie() else "; Secure"
-    return f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={MAX_AGE}{secure}"
+    return f"{name}={value}; HttpOnly; SameSite=Strict; Path=/; Max-Age={age}{secure}"
+
+
+def cookie_value(req, name):
+    return next((c.strip()[len(name) + 1:] for c in req.headers.get("cookie", "").split(";") if c.strip().startswith(name + "=")), "")
 
 
 def clear_session_cookie():
@@ -67,11 +74,7 @@ def clear_session_cookie():
 
 
 def is_authed(req, now=None):
-    raw = req.headers.get("cookie", "")
-    mine = next((c.strip() for c in raw.split(";") if c.strip().startswith(COOKIE + "=")), None)
-    if not mine:
-        return False
-    parts = mine[len(COOKIE) + 1:].split(".")
+    parts = cookie_value(req, COOKIE).split(".")
     if len(parts) != 2 or not parts[0] or not parts[1]:
         return False
     payload, sig = parts

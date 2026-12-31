@@ -30,6 +30,8 @@
   #login{ min-height:100vh; display:grid; place-items:center; padding:24px; background:radial-gradient(70% 60% at 15% 0%, rgba(47,111,237,.22), transparent 70%), var(--bg); }
   .card{ width:100%; max-width:400px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:34px; box-shadow:var(--shadow); }
   .card h1{ font-size:1.5rem; margin:16px 0 6px; } .card p{ color:var(--soft); margin:0 0 6px; font-size:.9rem; }
+  .card .tick{ display:flex; gap:9px; align-items:center; margin:14px 0 0; font-size:.9rem; font-weight:500; text-transform:none; letter-spacing:0; } .card .tick input{ width:18px; height:18px; flex:none; }
+  .card #codeHelp{ margin-top:8px; } .card a{ color:inherit; } .card .back{ background:none; border:0; padding:8px 0; color:var(--soft); font:inherit; font-size:.9rem; text-decoration:underline; cursor:pointer; }
   .card .btn{ width:100%; justify-content:center; margin-top:22px; padding:12px; }
 
   /* shell */

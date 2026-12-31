@@ -145,13 +145,17 @@ The plans on `/care-plans/` are edited at `/admin/care-plans/`: name, price, cur
 
 The API has 12 function files, the most a Vercel Hobby deployment may have. Add new endpoints to an existing file with a rewrite in `vercel.json`, as `/api/admin/payments` does.
 
+## Signing in to the dashboard
+
+The admin signs in at `/admin/` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`. If the phone code is turned on at the academy, the dashboard asks for it too (`api/_lib/second.py`). The academy checks it, because it looks after the code, the recovery codes and lost phones. So both Vercel projects need the same `ADMIN_EMAIL` and `ADMIN_PASSWORD`: change them together and redeploy both. While the code is on and the academy does not answer, nobody can sign in here; people who are signed in already stay in. Previews don't ask for it.
+
 ## Environment variables (Vercel → Project → Settings → Environment Variables)
 
 | Name | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Neon connection string (added by the Vercel ↔ Neon integration) |
 | `SESSION_SECRET` | yes | 24+ random characters; signs the admin session cookie and encrypts the saved Flutterwave and Cal.com keys |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | admin dashboard login |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | yes | admin dashboard login. The academy's Vercel project must have the same two |
 | `RESEND_API_KEY` | for emails | turns on all emails: team alert, "ticket created", "ticket assigned" |
 | `NOTIFY_FROM` | for ticket emails | sender on a domain verified in Resend, e.g. `Zebra Code <no-reply@zebracode.app>`. Without it only the team alert is attempted |
 | `TICKET_TEAM` | for automatic assignment | who takes tickets, in turn: `Name <address>, Name <address>`. Without it tickets are not assigned automatically. Never commit the addresses: this repository is public |

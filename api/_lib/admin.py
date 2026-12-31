@@ -5,7 +5,7 @@ import re
 import time
 from datetime import date, datetime, timezone
 
-from . import academy_store, auth, bookings, calcom, calls, db, subscribers
+from . import academy_store, auth, bookings, calcom, calls, db, second, subscribers
 from .core import json_response, text_response
 from .newsletter import link
 from .ticket_emails import ticket_reassigned
@@ -49,7 +49,10 @@ def login(req):
         if not ok:
             time.sleep(0.7)  # slow down password guessing
             return json_response(401, {"ok": False, "error": "Incorrect email or password."})
-        return json_response(200, {"ok": True}, [("Set-Cookie", auth.create_session_cookie())])
+        cookies, wrong = second.check(req, body)
+        if wrong:
+            return json_response(401, {"ok": False, **wrong})
+        return json_response(200, {"ok": True}, [("Set-Cookie", auth.create_session_cookie()), *cookies])
     except auth.ConfigError as exc:
         print("login misconfigured:", exc)
         return json_response(500, {"ok": False, "error": "Admin login is not configured yet."})
