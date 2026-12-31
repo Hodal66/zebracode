@@ -15,12 +15,22 @@
     <div class="logo">ZEBRA<i>●</i>CODE</div>
     <h1>Admin sign in</h1>
     <p>Inquiries from the website appear here.</p>
+    <div id="passwordPart">
     <label for="email">Email</label>
     <input id="email" type="email" autocomplete="username" required>
     <label for="password">Password</label>
     <input id="password" type="password" autocomplete="current-password" required>
+    </div>
+    <div id="codePart" hidden>
+    <label for="code">Code from your phone</label>
+    <input id="code" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="codeHelp">
+    <p id="codeHelp">Open your authenticator app and type the 6 numbers for Zebra Code Academy. No phone? Type one of your recovery codes.</p>
+    <label class="tick"><input type="checkbox" id="remember"> Don't ask on this device for 30 days</label>
+    </div>
     <button class="btn" id="loginBtn" type="submit">Sign in</button>
     <div class="msg" id="loginMsg" role="alert"></div>
+    <p id="setupLink" hidden><a href="https://academy.zebracode.app/signin?as=team">Open the academy</a></p>
+    <button class="back" id="loginBack" type="button" hidden>Back</button>
   </form>
 </section>
 
