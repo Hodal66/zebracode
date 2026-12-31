@@ -76,6 +76,8 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | `/api/admin/subscribers` | GET, DELETE | newsletter subscribers; `format=csv` exports the confirmed ones with their unsubscribe links |
 | `/api/admin/export` | GET | CSV export (formula-injection safe) |
 
+Vercel's previews never open the live database. They start empty, and what is entered there is gone after a short while.
+
 Run the Postgres integration test against any scratch database with `TEST_DATABASE_URL=postgresql://... python3 -m unittest discover -s tests -t .`.
 
 ## Reports
