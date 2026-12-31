@@ -1,6 +1,7 @@
 """Inquiry storage on Neon Postgres (DATABASE_URL, set by the Vercel <-> Neon integration).
 
 INQUIRY_STORE=memory is an explicit, test-only in-memory store; never set it in production.
+Vercel's previews use it too, so what is entered there is gone after a short while.
 A fresh connection per call is the right model for serverless; ``prepare_threshold=None`` keeps
 it compatible with Neon's pooled (pgbouncer) endpoints.
 """
@@ -57,7 +58,8 @@ SCHEMA = [
 
 
 def use_memory():
-    return os.environ.get("INQUIRY_STORE") == "memory"
+    """Also on Vercel's previews: they carry the live DATABASE_URL, and trying out a change must never touch real people's data."""
+    return os.environ.get("INQUIRY_STORE") == "memory" or os.environ.get("VERCEL_ENV") == "preview"
 
 
 def configured():
@@ -76,6 +78,8 @@ def _connect():
     import psycopg  # imported lazily so the memory store (and the page build) need no dependency
     from psycopg.rows import dict_row
 
+    if use_memory():
+        raise RuntimeError("This copy must not open the database")
     url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
     if not url:
         raise RuntimeError("DATABASE_URL is not configured")
