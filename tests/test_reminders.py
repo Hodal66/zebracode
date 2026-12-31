@@ -185,8 +185,28 @@ class ReminderTests(unittest.TestCase):
                 self.assertEqual(reminders.run(kigali(3, 10)), {})
         self.assertEqual((self.mails, reminders._memory), ([], {}))
 
+    def test_the_office_hears_once_a_day_that_the_academy_does_not_open(self):
+        for opens, told in (([True], 0), ([False, True], 0), ([False, False], 1), ([False, False], 1)):
+            with mock.patch.object(reminders, "_academy_opens", side_effect=opens):
+                reminders.watch_academy(kigali(3, 10))
+            self.assertEqual(self.to(), ["office@example.com"] * told)
+        with mock.patch.object(reminders, "_academy_opens", return_value=False):
+            reminders.watch_academy(kigali(4, 10))
+            self.assertEqual(len(self.mails), 2)
+            for change in ({"VERCEL_ENV": "preview"}, {"NOTIFY_EMAIL": ""}):
+                with mock.patch.dict(os.environ, change):
+                    self.assertFalse(reminders.watch_academy(kigali(5, 10)))
+        self.assertEqual(len(self.mails), 2)
+
+    def test_opening_the_academy(self):
+        with mock.patch.object(reminders.urllib.request, "urlopen", side_effect=OSError) as ask:
+            self.assertFalse(reminders._academy_opens())
+            self.assertEqual(ask.call_args[0][0].full_url, "https://academy.zebracode.app/signin")
+            with mock.patch.dict(os.environ, ACADEMY_URL=""):
+                self.assertTrue(reminders._academy_opens())
+
     def test_only_the_scheduler_starts_it(self):
-        with mock.patch.object(reminders, "run", return_value={}) as run:
+        with mock.patch.object(reminders, "run", return_value={}) as run, mock.patch.object(reminders, "watch_academy", side_effect=RuntimeError):
             self.assertEqual(reminders.scheduled(Request("GET", "/api/reminders")).status, 404)
             self.assertEqual(reminders.scheduled(Request("POST", "/api/reminders")).status, 404)
             run.assert_not_called()

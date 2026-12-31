@@ -12,6 +12,7 @@ import hashlib
 import os
 import threading
 import time
+import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
 from . import academy, academy_store, auth, calcom, calls, db, integrations, payments
@@ -282,12 +283,47 @@ def run(now=None):
     return out
 
 
+def _academy_opens():
+    address = academy.portal_url()
+    if not address.startswith("https://"):
+        return True  # nothing to watch
+    try:
+        ask = urllib.request.Request(address + "/signin", headers={"User-Agent": "zebracode-watch/1.0"})
+        with urllib.request.urlopen(ask, timeout=20) as r:
+            return r.status == 200
+    except (OSError, ValueError):
+        return False
+
+
+def watch_academy(now=None):
+    """Tell the office once a day when students can't open the academy. It can't tell anybody itself when it does not start."""
+    now = now or datetime.now(timezone.utc)
+    if not db.configured() or not ready() or not os.environ.get("NOTIFY_EMAIL") or _academy_opens():
+        return False
+    time.sleep(PAUSE * 20)
+    if _academy_opens():  # it was only a moment
+        return False
+    print("the academy does not open")
+    address = academy.portal_url()
+    try:
+        return _deliver(now, f"academy-{now.astimezone(calls.KIGALI).date().isoformat()}", "academy", os.environ["NOTIFY_EMAIL"], "The academy does not open", [
+            "Hello,", f"The website tried to open {address}/signin twice, and it did not work. Students can't study at the moment.",
+            "Open the address yourself. If it does not open, go to the academy's project in Vercel, choose Deployments, and press Instant Rollback on the last version that worked.",
+            "You get this email at most once a day.", SIGNATURE])
+    except Stop:
+        return False
+
+
 def scheduled(req):
     """What Vercel's scheduler calls. The function has no public address; the header check is a second lock."""
     if req.method != "POST" or req.headers.get("ce-type") != "com.vercel.schedule.v1beta":
         return json_response(404, {"ok": False})
     sent = run()
     print("reminders sent:", sent)
+    try:
+        watch_academy()
+    except Exception as exc:  # noqa: BLE001 - it must not hold up the newsletter
+        print("watching the academy failed:", type(exc).__name__)
     try:
         from . import newsletter_send  # the rest of a long newsletter, after the reminders
     except ImportError:

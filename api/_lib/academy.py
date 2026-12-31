@@ -116,10 +116,15 @@ def image(req):
                                 ("Cache-Control", "public, max-age=31536000, immutable")])  # a new picture gets a new address
 
 
+def portal_url():
+    """The address of the learning platform, which has its own Vercel project. Empty when ACADEMY_URL is set to nothing."""
+    return os.environ.get("ACADEMY_URL", "https://academy.zebracode.app").strip().rstrip("/")
+
+
 def start_url(row):
     """Where a student who paid starts an online course: the learning platform, which lets them in by itself.
     Empty for courses taught in person, and for test payments."""
-    url = os.environ.get("ACADEMY_URL", "https://academy.zebracode.app").strip().rstrip("/")
+    url = portal_url()
     if not url or row["status"] != "paid" or row["test"]:
         return ""
     course = find_course(row["course_slug"], deleted=True)
