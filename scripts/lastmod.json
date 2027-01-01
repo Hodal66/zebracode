@@ -80,7 +80,7 @@
     "date": "2027-01-01"
   },
   "/academy/": {
-    "hash": "9065b470710dc8eb",
+    "hash": "24c417ae2f7fd814",
     "date": "2027-01-01"
   },
   "/academy/courses/": {
@@ -88,27 +88,27 @@
     "date": "2027-01-01"
   },
   "/academy/courses/web-development/": {
-    "hash": "f2aa3caa4b6e3856",
+    "hash": "faa8c0614934d981",
     "date": "2027-01-01"
   },
   "/academy/courses/mobile-app-development/": {
-    "hash": "f98f776e673bc724",
+    "hash": "3f4fab65f6a6d5ce",
     "date": "2027-01-01"
   },
   "/academy/courses/ui-ux-design/": {
-    "hash": "f8c46d7d74913552",
+    "hash": "05e198a1a3291070",
     "date": "2027-01-01"
   },
   "/academy/courses/programming/": {
-    "hash": "e5d8f8040512f14d",
+    "hash": "fcafa3339fe5660e",
     "date": "2027-01-01"
   },
   "/academy/courses/digital-marketing/": {
-    "hash": "097809e76739258a",
+    "hash": "66261a8d2669cd6e",
     "date": "2027-01-01"
   },
   "/academy/courses/ai-for-business/": {
-    "hash": "15acf54079227510",
+    "hash": "fa22393f88ee2e15",
     "date": "2027-01-01"
   },
   "/insights/": {
@@ -176,7 +176,7 @@
     "date": "2027-01-01"
   },
   "/privacy/": {
-    "hash": "73ea277fc7c31f3e",
+    "hash": "eb3d43dca0818595",
     "date": "2027-01-01"
   },
   "/terms/": {
@@ -264,7 +264,7 @@
     "date": "2027-01-01"
   },
   "/fr/academy/": {
-    "hash": "93c0fe64de29177a",
+    "hash": "0b6f0b2bdefc0806",
     "date": "2027-01-01"
   },
   "/fr/academy/courses/": {
@@ -272,27 +272,27 @@
     "date": "2027-01-01"
   },
   "/fr/academy/courses/web-development/": {
-    "hash": "118ba7ced75dfff3",
+    "hash": "68c1e74c0a3b1359",
     "date": "2027-01-01"
   },
   "/fr/academy/courses/mobile-app-development/": {
-    "hash": "c329c836cbc1b6a2",
+    "hash": "5f01881f760ed16b",
     "date": "2027-01-01"
   },
   "/fr/academy/courses/ui-ux-design/": {
-    "hash": "ea0c05a628b53dd2",
+    "hash": "b9addfaf757d7f08",
     "date": "2027-01-01"
   },
   "/fr/academy/courses/programming/": {
-    "hash": "eeec9f98d06c8c2e",
+    "hash": "b1eecb5156d32e99",
     "date": "2027-01-01"
   },
   "/fr/academy/courses/digital-marketing/": {
-    "hash": "d1f8c46afe001567",
+    "hash": "74f813e0f6109417",
     "date": "2027-01-01"
   },
   "/fr/academy/courses/ai-for-business/": {
-    "hash": "0627581d94b4c38f",
+    "hash": "5578a0fb853ec9ba",
     "date": "2027-01-01"
   },
   "/fr/insights/": {
@@ -360,7 +360,7 @@
     "date": "2027-01-01"
   },
   "/fr/privacy/": {
-    "hash": "57deede4fcdc91c9",
+    "hash": "ed6ea49ae12a6a63",
     "date": "2027-01-01"
   },
   "/fr/terms/": {
@@ -448,7 +448,7 @@
     "date": "2027-01-01"
   },
   "/sw/academy/": {
-    "hash": "23dae7f867ea3a9f",
+    "hash": "38c0b9669106456b",
     "date": "2027-01-01"
   },
   "/sw/academy/courses/": {
@@ -456,27 +456,27 @@
     "date": "2027-01-01"
   },
   "/sw/academy/courses/web-development/": {
-    "hash": "2a9591c5541767f3",
+    "hash": "72d6c7f36315af0e",
     "date": "2027-01-01"
   },
   "/sw/academy/courses/mobile-app-development/": {
-    "hash": "ad31eb6d2076023a",
+    "hash": "49f86eb4fa188c84",
     "date": "2027-01-01"
   },
   "/sw/academy/courses/ui-ux-design/": {
-    "hash": "28c4a75b86f2b786",
+    "hash": "878ce8f075522450",
     "date": "2027-01-01"
   },
   "/sw/academy/courses/programming/": {
-    "hash": "5c6d605e355be7c6",
+    "hash": "7673e9cb76ccd5f8",
     "date": "2027-01-01"
   },
   "/sw/academy/courses/digital-marketing/": {
-    "hash": "f2a8c589484ee26e",
+    "hash": "137779fa9cf6bf39",
     "date": "2027-01-01"
   },
   "/sw/academy/courses/ai-for-business/": {
-    "hash": "64f327d351fae8a0",
+    "hash": "d827023d46e27190",
     "date": "2027-01-01"
   },
   "/sw/insights/": {
@@ -544,7 +544,7 @@
     "date": "2027-01-01"
   },
   "/sw/privacy/": {
-    "hash": "345edecd11becc80",
+    "hash": "d6b73835f8b19b49",
     "date": "2027-01-01"
   },
   "/sw/terms/": {
@@ -632,7 +632,7 @@
     "date": "2027-01-01"
   },
   "/rw/academy/": {
-    "hash": "32ed2779111979c9",
+    "hash": "b3e5b255b55e198d",
     "date": "2027-01-01"
   },
   "/rw/academy/courses/": {
@@ -640,27 +640,27 @@
     "date": "2027-01-01"
   },
   "/rw/academy/courses/web-development/": {
-    "hash": "7f4a330e8f99c589",
+    "hash": "580ed10efa024a55",
     "date": "2027-01-01"
   },
   "/rw/academy/courses/mobile-app-development/": {
-    "hash": "64ec51f315f7c7d4",
+    "hash": "c8d67ce90c66e9a1",
     "date": "2027-01-01"
   },
   "/rw/academy/courses/ui-ux-design/": {
-    "hash": "18aff0c12cc5d77d",
+    "hash": "f1e169fa0d2bcb27",
     "date": "2027-01-01"
   },
   "/rw/academy/courses/programming/": {
-    "hash": "fa7967c2d06b5128",
+    "hash": "d7a241af079fb40c",
     "date": "2027-01-01"
   },
   "/rw/academy/courses/digital-marketing/": {
-    "hash": "6f7bc8296caad15b",
+    "hash": "10bc82fd8032263d",
     "date": "2027-01-01"
   },
   "/rw/academy/courses/ai-for-business/": {
-    "hash": "0896b0137f06788d",
+    "hash": "d2d29f0cd47ff700",
     "date": "2027-01-01"
   },
   "/rw/insights/": {
@@ -728,7 +728,7 @@
     "date": "2027-01-01"
   },
   "/rw/privacy/": {
-    "hash": "273f463846816b5c",
+    "hash": "f0ff3e03365386a3",
     "date": "2027-01-01"
   },
   "/rw/terms/": {

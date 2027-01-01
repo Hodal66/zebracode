@@ -548,6 +548,7 @@ def privacy_page():
                      'Google Analytics sets _ga and a second cookie that starts with _ga_. They tell visitors apart and last up to two years.',
                      'Microsoft Clarity sets _clck and _clsk to recognise your browser and link the pages of one visit. Microsoft may also set its own cookies, such as MUID, which it uses across its sites for purposes that include advertising.',
                      'You can change your choice at any time with the Cookie settings link at the bottom of every page. Cookies that are already set stay until they expire or you clear them in your browser. Your browser also stores your choice so we do not ask again.',
+                     'When you register for a course, your browser keeps the reference of your payment, so that the course page can take you to our learning platform instead of asking you to register again. If you are signed in there, the course page also asks it which courses you have.',
                      'We do not show adverts on this site. Third-party content such as the video player may set its own technical cookies.']],
         ['Changes', ['We may update this policy and will change the date above when we do.']],
     ], '2027-01-01')

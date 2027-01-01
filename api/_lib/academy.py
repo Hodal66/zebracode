@@ -40,6 +40,7 @@ UNSETTLED = ("pending", "failed", "review", "reported")  # Flutterwave may still
 OWING = ("unpaid", "pending", "failed", "reported")  # may be paid directly, or reported again with a corrected ID
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PAGE_RE = re.compile(r"^(?:/(fr|sw|rw))?/academy/courses/([^/]+)/?$")
+IN_PERSON_RE = re.compile(r" *in.?person", re.I)
 LANGS = ("fr", "sw", "rw")
 MAX_PRICE = 100_000_000
 MAX_IMAGE = 500_000
@@ -122,13 +123,16 @@ def portal_url():
 
 
 def start_url(row):
-    """Where a student who paid starts an online course: the learning platform, which lets them in by itself.
-    Empty for courses taught in person, and for test payments."""
+    """Where a student who paid studies: the learning platform, which lets them in by itself.
+    Empty for test payments, and for courses taught only in person. This is the academy's own rule (IN_CLASS in its app/records.py):
+    a course without a format counts as online, and its team can open a course in person there too."""
     url = portal_url()
     if not url or row["status"] != "paid" or row["test"]:
         return ""
     course = find_course(row["course_slug"], deleted=True)
-    return url + "/signin" if course and course["format"].lower().startswith("online") else ""
+    if not course or (IN_PERSON_RE.match(course["format"]) and "online" not in course["format"].lower() and not store.opened_online(course["slug"])):
+        return ""
+    return url + "/signin"
 
 
 def course_page(req):
@@ -264,22 +268,28 @@ def _tell_team(row, title, lines):
 
 
 def announce_paid(row, by_hand=False):
-    """Tell the customer, and the team unless they confirmed it themselves. Neither may undo a saved payment."""
+    """Tell the customer, and the team unless they confirmed it themselves. Neither may undo a saved payment.
+    Returns whether the email to the customer went out."""
+    sent = False
     try:
         tid, paid = ticket_id(row["inquiry_id"]), _money(row["amount"])
         test = "TEST payment, no real money. " if row["test"] else ""
         start = start_url(row)
-        what_next = (f"Your course is online, and you can start now:\n{start}\nIf this is your first course with us, choose \"Create an account\" there and "
-                     "use the email address this message was sent to." if start else "We will write to you with the practical details before the course starts.")
-        _send("payment received", row["email"], f"Payment received for {_one_line(row['course_name'])} #{tid}", [
+        what_next = (f"You can start now. Sign in to the academy with this email address, {_one_line(row['email'])}. The first time, we email you a link "
+                     "to choose your password." if start else "We will write to you with the practical details before the course starts.")
+        subject = f"Payment confirmed: start {_one_line(row['course_name'])}" if start else f"Payment received for {_one_line(row['course_name'])}"
+        result = _send("payment received", row["email"], f"{subject} #{tid}", [
             f"Dear {_one_line(row['name'])},",
             f"{test}We received your payment of {paid} for the {_one_line(row['course_name'])} course. Your place is confirmed.",
-            what_next, SIGNATURE])
+            what_next, *([] if start else [SIGNATURE])],
+            **({"link": ("Sign in and start learning", start), "closing": [SIGNATURE]} if start else {}))
+        sent = result["sent"]
         if not by_hand:
             _tell_team(row, f"{test}Course fee paid online",
                        [f"{_one_line(row['name'])} paid {paid} for {_one_line(row['course_name'])}.", f"Payment reference: {row['tx_ref']}"])
     except Exception as exc:  # noqa: BLE001
         print("payment announcement failed:", type(exc).__name__)
+    return sent
 
 
 def _payment_view(row):
@@ -475,10 +485,9 @@ def _change_registration(b):
     if b.get("status") not in MANUAL_STATUSES:
         return json_response(422, {"ok": False, "error": "Invalid status"})
     changed = store.set_status(row["id"], b["status"], method="" if row["method"] or b["status"] != "paid" else "Recorded by hand")
-    if changed and b["status"] == "paid" and row["amount"]:
-        announce_paid(changed, by_hand=True)
+    told = {"emailed": announce_paid(changed, by_hand=True)} if changed and b["status"] == "paid" and row["amount"] else {}
     row = changed or row
-    return json_response(200, {"ok": True, "registration": _admin_reg(row)})
+    return json_response(200, {"ok": True, "registration": _admin_reg(row), **told})
 
 
 def admin(req):

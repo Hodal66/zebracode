@@ -2033,5 +2033,12 @@
  "We also count visits ourselves, without cookies and without storing anything on your device. For each page you open we keep the page, the time, the website that led you to us, your country and city (estimated from your IP address), your type of device and your browser.": "Natwe ubwacu tubara abasura urubuga, tudakoresheje cookies kandi nta kintu tubitse ku gikoresho cyawe. Kuri buri paji ufunguye tubika iyo paji, isaha, urubuga rwakuzanye iwacu, igihugu n’umujyi urimo (bigereranywa hashingiwe kuri aderesi yawe ya IP), ubwoko bw’igikoresho cyawe na porogaramu ukoresha ureba urubuga.",
  "We delete our own records of visits after 90 days. Backup copies can hold them for up to 30 days more.": "Dusiba amakuru yacu y’abasuye urubuga nyuma y’iminsi 90. Kopi z’ububiko bw’ingoboka zishobora kuyagumana indi minsi igera kuri 30.",
  "We do not keep your IP address for this count. It is turned into a code that changes every day, so we cannot follow you from one day to the next.": "Ntitubika aderesi yawe ya IP muri uku kubara. Ihindurwamo kode ihinduka buri munsi, bityo ntidushobora kugukurikirana kuva ku munsi umwe ujya ku wundi.",
- "We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.": "Ni ko tubigenza no ku rubuga rwacu rwo kwigiraho, academy.zebracode.app, aho twandika kandi niba umunyeshuri yinjiye, ariko ntitwandike uwo ari we."
+ "We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.": "Ni ko tubigenza no ku rubuga rwacu rwo kwigiraho, academy.zebracode.app, aho twandika kandi niba umunyeshuri yinjiye, ariko ntitwandike uwo ari we.",
+ "Continue to the academy": "Komeza ku ishuri",
+ "You are already registered": "Wamaze kwiyandikisha",
+ "Your payment for this course is confirmed.": "Ubwishyu bwawe bw’iri somo bwemejwe.",
+ "We will write to you with the practical details before the course starts.": "Tuzakwandikira amakuru akenewe mbere y’uko isomo ritangira.",
+ "Already paid for a course?": "Wamaze kwishyura isomo?",
+ "Sign in to the academy": "Injira ku ishuri",
+ "When you register for a course, your browser keeps the reference of your payment, so that the course page can take you to our learning platform instead of asking you to register again. If you are signed in there, the course page also asks it which courses you have.": "Iyo wiyandikishije mu isomo, mushakisha yawe ibika nomero iranga ubwishyu bwawe, kugira ngo urupapuro rw’isomo rukujyane ku rubuga rwacu rwo kwigiraho aho kugusaba kongera kwiyandikisha. Iyo winjiyeyo, urupapuro rw’isomo runarubaza amasomo ufite."
 }

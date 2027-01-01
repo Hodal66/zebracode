@@ -105,6 +105,38 @@
   }
   if (pick) { wanted(); label(); pick.addEventListener('change', function () { ['course', 'message'].forEach(function (k) { setErr(k, ''); }); say(''); label(); }); }
 
+  // ---- someone who already paid: the page leads to the academy instead of asking them to register again.
+  // Known from this browser, which remembers the payment reference of each course, or from the academy when they are signed in there.
+  var ACADEMY = 'https://academy.zebracode.app', KEPT = 'zc_courses', here = pick ? '' : form.getAttribute('data-course-form');
+  function kept() { try { return JSON.parse(localStorage.getItem(KEPT)) || {}; } catch (e) { return {}; } }
+  function keep(ref) { // no reference: forget this course
+    if (!here) return;
+    var k = kept(); if (ref) k[here] = ref; else delete k[here];
+    try { localStorage.setItem(KEPT, JSON.stringify(k)); } catch (e) {}
+  }
+  function paid(url) { // url is empty for a course in person
+    if (!here) return;
+    var text = T('Continue to the academy'), old = $('.owned'), box = el('div', 'owned'), title = $('#register h2'), lead = title && title.nextElementSibling;
+    if (old) { if (!url) return; old.remove(); }
+    $$('#main a[href="#register"], #main a[data-owned]').forEach(function (a) {
+      if (url) { a.href = url; a.textContent = text; a.setAttribute('data-owned', ''); } else a.hidden = true;
+    });
+    if (title) title.textContent = T('You are already registered');
+    if (lead && lead.tagName === 'P') lead.textContent = T('Your payment for this course is confirmed.');
+    if (url) { var go = el('a', 'btn btn-solid', text); go.href = url; box.appendChild(go); } else box.appendChild(el('p', '', T('We will write to you with the practical details before the course starts.')));
+    form.hidden = true; form.parentNode.insertBefore(box, form);
+  }
+  if (here) {
+    var was = kept()[here];
+    if (was && !q.get('tx_ref')) fetch('/api/academy?do=payment&ref=' + encodeURIComponent(was)).then(json).then(function (r) {
+      if (r.data.status === 'paid') paid(r.data.start);
+      else if (r.status === 404 || r.data.status === 'refunded' || r.data.status === 'cancelled') keep('');
+    }).catch(function () {});
+    if (location.hostname === 'zebracode.app' || location.hostname === 'www.zebracode.app') fetch(ACADEMY + '/mine', { credentials: 'include' }).then(json).then(function (r) {
+      var path = r.data.courses && r.data.courses[here]; if (path) paid(ACADEMY + path);
+    }).catch(function () {});
+  }
+
   // ---- where a payment stands. ?tx_ref= is in the address after Flutterwave, and in the "how to pay" email.
   // Our server is asked what really happened; the rest of the address is never trusted.
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
@@ -117,13 +149,14 @@
       head.textContent = text; box.className = 'pay-result ' + cls;
       var was = $('.pay-direct', box); if (was) was.remove();
       was = $('.pay-start', box); if (was) was.remove();
-      if (d && d.start) { var go = el('a', 'btn btn-solid pay-start', T('Start your course')); go.href = d.start; wrap.appendChild(go); }
+      if (d && d.start) { var go = el('a', 'btn btn-solid pay-start', T('Continue to the academy')); go.href = d.start; wrap.appendChild(go); }
       if (d && d.direct && d.direct.length) wrap.appendChild(directBox(ref, d, draw));
     }
     var trouble = T('We could not check this payment. If you paid, contact us and we will confirm it.');
     function check() {
       return fetch('/api/academy?do=payment&ref=' + encodeURIComponent(ref)).then(json).then(function (r) {
         var d = r.data; if (!d.ok) return draw(trouble, 'wait');
+        keep(d.status === 'refunded' || d.status === 'cancelled' ? '' : ref); if (d.status === 'paid') paid(d.start);
         if (d.status === 'pending' && !cancelled && ++tries < 10) { setTimeout(check, 6000); return; }
         stateOf(d, cancelled, draw);
       }).catch(function () { draw(trouble, 'wait'); });
