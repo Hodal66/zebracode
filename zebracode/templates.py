@@ -291,6 +291,7 @@ def course_form(k=None):
         '    </fieldset>\n'
         '    <button class="btn btn-solid" type="submit">Register</button>\n'
         '    <p class="form-note">We reply %(reply)s. See our <a href="/privacy/">Privacy Policy</a>.</p>\n'
+        '    <p class="form-note">Already paid for a course? <a href="https://academy.zebracode.app/signin" target="_blank" rel="noopener">Sign in to the academy</a></p>\n'
         '    <div class="status" role="status" aria-live="polite"></div>\n'
         '  </form>'
     ) % {'slug': esc(k['slug']) if k else '', 'choose': choose, 'reply': SITE['reply']}

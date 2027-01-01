@@ -153,6 +153,18 @@ def save_image(slug, data):
         db._query("DELETE FROM academy_course_images WHERE slug = %s", (slug,), fetch="none")
 
 
+def opened_online(slug):
+    """Whether the academy's team lets students study a course online that is taught in person. The academy owns this table."""
+    if db.use_memory():
+        return False
+    try:
+        row = db._query("SELECT online FROM portal_courses WHERE slug = %s", (slug,), fetch="one")
+        return bool(row and row["online"])
+    except Exception as exc:  # noqa: BLE001 - a database without the academy
+        print("academy course not read:", type(exc).__name__)
+        return False
+
+
 # ---------- registrations
 def add_registration(d):
     init()

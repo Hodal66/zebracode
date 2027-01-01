@@ -2033,5 +2033,12 @@
  "We also count visits ourselves, without cookies and without storing anything on your device. For each page you open we keep the page, the time, the website that led you to us, your country and city (estimated from your IP address), your type of device and your browser.": "Pia tunahesabu matembezi sisi wenyewe, bila vidakuzi na bila kuhifadhi chochote kwenye kifaa chako. Kwa kila ukurasa unaofungua tunahifadhi ukurasa huo, saa, tovuti iliyokuleta kwetu, nchi na jiji lako (yanayokadiriwa kutokana na anwani yako ya IP), aina ya kifaa chako na kivinjari chako.",
  "We delete our own records of visits after 90 days. Backup copies can hold them for up to 30 days more.": "Tunafuta kumbukumbu zetu za matembezi baada ya siku 90. Nakala za akiba zinaweza kuwa nazo kwa hadi siku 30 zaidi.",
  "We do not keep your IP address for this count. It is turned into a code that changes every day, so we cannot follow you from one day to the next.": "Hatuhifadhi anwani yako ya IP kwa hesabu hii. Inageuzwa kuwa msimbo unaobadilika kila siku, kwa hivyo hatuwezi kukufuatilia kutoka siku moja hadi nyingine.",
- "We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.": "Tunafanya vivyo hivyo kwenye jukwaa letu la kujifunzia, academy.zebracode.app, ambapo pia tunaandika kama mwanafunzi ameingia, lakini si mwanafunzi gani."
+ "We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.": "Tunafanya vivyo hivyo kwenye jukwaa letu la kujifunzia, academy.zebracode.app, ambapo pia tunaandika kama mwanafunzi ameingia, lakini si mwanafunzi gani.",
+ "Continue to the academy": "Endelea kwenye akademia",
+ "You are already registered": "Tayari umejisajili",
+ "Your payment for this course is confirmed.": "Malipo yako ya kozi hii yamethibitishwa.",
+ "We will write to you with the practical details before the course starts.": "Tutakuandikia maelezo muhimu kabla ya kozi kuanza.",
+ "Already paid for a course?": "Tayari umelipia kozi?",
+ "Sign in to the academy": "Ingia kwenye akademia",
+ "When you register for a course, your browser keeps the reference of your payment, so that the course page can take you to our learning platform instead of asking you to register again. If you are signed in there, the course page also asks it which courses you have.": "Unapojisajili kwa kozi, kivinjari chako huhifadhi namba ya kumbukumbu ya malipo yako, ili ukurasa wa kozi uweze kukupeleka kwenye jukwaa letu la kujifunzia badala ya kukuomba ujisajili tena. Ikiwa umeingia huko, ukurasa wa kozi pia huliuliza una kozi zipi."
 }

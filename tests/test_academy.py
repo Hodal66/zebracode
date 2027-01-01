@@ -48,9 +48,9 @@ class Base(unittest.TestCase):
         for m in (db, academy_store, payments):
             m.reset_memory()
         self.flw = FakeFlutterwave()
-        self.mail, self.alerts = [], []
+        self.mail, self.alerts, self.mail_works = [], [], True
         for target, name, fake in ((flutterwave, "_http", self.flw),
-                                   (academy, "_send", lambda what, to, subject, paras, **k: self.mail.append((what, to, "\n".join(paras)))),
+                                   (academy, "_send", lambda what, to, subject, paras, **k: self.mail.append((what, to, "\n".join([*paras, *(k.get("link") or ()), *k.get("closing", ())]))) or {"sent": self.mail_works, "reason": ""}),
                                    (academy.telegram, "send", self.alerts.append)):
             p = mock.patch.object(target, name, fake)
             p.start()
@@ -247,6 +247,23 @@ class StartOnlineTests(Base):
             start, text = self.pay("In person, Kigali")
             self.assertEqual(start, "")
             self.assertIn("practical details", text)
+            for form in ("", "Partly in person, partly online"):  # the academy opens these too
+                start, text = self.pay(form)
+                self.assertEqual(start, "https://academy.zebracode.app/signin", form)
+                self.assertIn("with this email address, ada@example.com", text)
+            with mock.patch.object(academy_store, "opened_online", return_value=True):  # its team opened a course in person there
+                self.assertTrue(self.pay("In person, Kigali")[0])
+
+    def test_the_team_hears_when_the_email_fails(self):
+        self.price()
+        self.register()
+        pay = lambda status: self.admin({"registration": 1, "status": status}, "PATCH").json_body()
+        self.assertIs(pay("paid")["emailed"], True)
+        self.assertNotIn("emailed", pay("paid"))  # nothing changed
+        self.assertNotIn("emailed", pay("refunded"))
+        self.mail_works = False
+        said = pay("paid")
+        self.assertEqual((said["emailed"], said["registration"]["status"]), (False, "paid"))
 
     def test_goes_to_the_academy_unless_the_address_is_changed(self):
         self.assertEqual(self.pay("Online, live classes")[0], "https://academy.zebracode.app/signin")
