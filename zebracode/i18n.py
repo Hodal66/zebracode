@@ -27,6 +27,7 @@ LANGS = [
     {'code': 'sw', 'name': 'Kiswahili', 'short': 'SW'},
     {'code': 'rw', 'name': 'Ikinyarwanda', 'short': 'RW'},
 ]
+LOCALES = {'en': 'en_US', 'fr': 'fr_FR', 'sw': 'sw_KE', 'rw': 'rw_RW'}  # og:locale, for link previews
 EXTRA = [  # strings the build inserts itself
     'Language', 'Choose language',
     'This page is a translation for convenience. If anything differs, the English version applies.',
@@ -295,7 +296,8 @@ def decorate(html, lang, url_path, dic):
 
     alts = ''.join('<link rel="alternate" hreflang="%s" href="%s%s">' % (l['code'], SITE['url'], lang_url(l['code'])) for l in LANGS) + \
         '<link rel="alternate" hreflang="x-default" href="%s%s">' % (SITE['url'], url_path)
-    html = html.replace('</head>', alts + '\n</head>', 1)
+    locales = '<meta property="og:locale" content="%s">' % LOCALES[lang] + ''.join('<meta property="og:locale:alternate" content="%s">' % v for k, v in LOCALES.items() if k != lang)
+    html = html.replace('</head>', alts + '\n' + locales + '\n</head>', 1)
     cur = next(l for l in LANGS if l['code'] == lang)
     links = ''.join('<a href="%s" hreflang="%s" lang="%s"%s>%s</a>' % (lang_url(l['code']), l['code'], l['code'], ' aria-current="true"' if l['code'] == lang else '', l['name']) for l in LANGS)
     sw = ('<details class="lang-switch"><summary aria-label="%s"><span>%s</span><svg class="ic chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lang-menu" role="group" aria-label="%s">%s</div></details>'
@@ -419,7 +421,8 @@ def run_i18n(pages, today, lm):
 
     def xl(u):
         b = _strip_lang(u)
-        return ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>' % (l['code'], SITE['url'], _lang_url(b, l['code'])) for l in LANGS)
+        return ''.join('<xhtml:link rel="alternate" hreflang="%s" href="%s%s"/>' % (l['code'], SITE['url'], _lang_url(b, l['code'])) for l in LANGS) + \
+            '<xhtml:link rel="alternate" hreflang="x-default" href="%s%s"/>' % (SITE['url'], b)
 
     rows = '\n'.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority>%s</url>' % (SITE['url'], u, lm[u]['date'], prio(u), xl(u)) for u in all_urls)
     write_text(os.path.join(ROOT, 'sitemap.xml'),
