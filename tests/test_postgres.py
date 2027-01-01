@@ -276,6 +276,42 @@ class PostgresTests(unittest.TestCase):
         payments._disconnect()
         self.assertIsNone(payments.gateway())
 
+    def test_visits(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest import mock
+        from api._lib import visits
+        from tests.test_visits import ask  # importing it turns the memory store on
+        os.environ.pop("INQUIRY_STORE", None)
+        now = datetime.now(timezone.utc)
+        visits._ready = False
+        visits.init()
+        self.db._query("TRUNCATE site_visits", fetch="none")
+        self.db._query("DROP TABLE IF EXISTS portal_visits", fetch="none")
+
+        def add(path, at=now, **kw):
+            req = ask(path, **kw)
+            return visits.record(req, req.json(), at)
+        self.assertTrue(add("/"))
+        self.assertTrue(add("/services/"))
+        self.assertTrue(add("/", now - timedelta(days=91)))
+        with mock.patch.object(visits, "MAX_VISITOR", 2):
+            self.assertFalse(add("/"))
+            self.assertTrue(add("/", ip="5.5.5.5"))
+        with mock.patch.object(visits, "MAX_DAY", 3):
+            self.assertFalse(add("/", ip="6.6.6.6"))
+        out = visits.report(7)
+        self.assertEqual((out["academy_counts"], out["totals"]["visitors"], out["totals"]["views"]), (False, 2, 3))
+        self.assertEqual(visits.report(7, "academy")["totals"]["visitors"], 0)
+        # as the academy makes it: app/db.py there
+        self.db._query("""CREATE TABLE portal_visits (id BIGSERIAL PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now(), visitor TEXT NOT NULL, student BOOLEAN NOT NULL,
+            path TEXT NOT NULL, source TEXT NOT NULL, country TEXT NOT NULL, city TEXT NOT NULL, device TEXT NOT NULL, browser TEXT NOT NULL)""", fetch="none")
+        self.db._query("INSERT INTO portal_visits (visitor, student, path, source, country, city, device, browser) VALUES ('a', true, '/courses/…', '', 'RW', '', 'phone', 'Chrome')", fetch="none")
+        out = visits.report(7)
+        self.assertEqual((out["academy_counts"], out["totals"]["visitors"], out["recent"][0]["student"]), (True, 3, True))
+        self.assertEqual(visits.report(7, "website")["totals"]["visitors"], 2)
+        visits.clean_up()
+        self.assertEqual(self.db._query("SELECT count(*)::int AS n FROM site_visits", fetch="one")["n"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()

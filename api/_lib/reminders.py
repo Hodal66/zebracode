@@ -325,6 +325,11 @@ def scheduled(req):
     except Exception as exc:  # noqa: BLE001 - it must not hold up the newsletter
         print("watching the academy failed:", type(exc).__name__)
     try:
+        from . import visits
+        visits.clean_up()
+    except Exception as exc:  # noqa: BLE001 - the same
+        print("deleting old visits failed:", type(exc).__name__)
+    try:
         from . import newsletter_send  # the rest of a long newsletter, after the reminders
     except ImportError:
         newsletter_send = None

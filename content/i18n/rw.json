@@ -2027,5 +2027,11 @@
  "Pay the fee": "Ishyura amafaranga y’isomo",
  "Please choose a course.": "Hitamo isomo.",
  "Register for a course": "Iyandikishe mu isomo",
- "Send question": "Ohereza ikibazo"
+ "Send question": "Ohereza ikibazo",
+ "Last updated: 2027-01-01.": "Byavuguruwe bwa nyuma: 2027-01-01.",
+ "This website does not count you if you click Decline on the cookie banner. Neither website counts you if your browser sends the Global Privacy Control signal.": "Uru rubuga ntirukubara iyo ukanze Wanga ku itangazo rya cookies. Nta rubuga na rumwe muri izi zombi rukubara iyo porogaramu ukoresha ureba urubuga yohereje ikimenyetso cya Global Privacy Control.",
+ "We also count visits ourselves, without cookies and without storing anything on your device. For each page you open we keep the page, the time, the website that led you to us, your country and city (estimated from your IP address), your type of device and your browser.": "Natwe ubwacu tubara abasura urubuga, tudakoresheje cookies kandi nta kintu tubitse ku gikoresho cyawe. Kuri buri paji ufunguye tubika iyo paji, isaha, urubuga rwakuzanye iwacu, igihugu n’umujyi urimo (bigereranywa hashingiwe kuri aderesi yawe ya IP), ubwoko bw’igikoresho cyawe na porogaramu ukoresha ureba urubuga.",
+ "We delete our own records of visits after 90 days. Backup copies can hold them for up to 30 days more.": "Dusiba amakuru yacu y’abasuye urubuga nyuma y’iminsi 90. Kopi z’ububiko bw’ingoboka zishobora kuyagumana indi minsi igera kuri 30.",
+ "We do not keep your IP address for this count. It is turned into a code that changes every day, so we cannot follow you from one day to the next.": "Ntitubika aderesi yawe ya IP muri uku kubara. Ihindurwamo kode ihinduka buri munsi, bityo ntidushobora kugukurikirana kuva ku munsi umwe ujya ku wundi.",
+ "We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.": "Ni ko tubigenza no ku rubuga rwacu rwo kwigiraho, academy.zebracode.app, aho twandika kandi niba umunyeshuri yinjiye, ariko ntitwandike uwo ari we."
 }

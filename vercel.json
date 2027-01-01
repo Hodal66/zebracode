@@ -74,6 +74,10 @@
       "destination": "/api/academy?do=webhook"
     },
     {
+      "source": "/api/visits",
+      "destination": "/api/newsletter?do=visit"
+    },
+    {
       "source": "/api/admin/payments",
       "destination": "/api/admin/academy?do=payments"
     },
