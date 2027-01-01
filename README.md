@@ -61,6 +61,7 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 | --- | --- | --- |
 | `/api/inquiries` | POST | public contact / quote / academy forms (validation, honeypot, 5 per 10 min per IP) |
 | `/api/newsletter` | POST, GET | newsletter signup; also the confirm and unsubscribe links in emails |
+| `/api/visits` | POST | counts an opened page (a rewrite to `/api/newsletter`) |
 | `/api/calls` | GET | free times for the "Book a free call" calendar; the booking itself posts to `/api/inquiries` |
 | `/api/academy` | GET, POST | course fees and dates, registration, payment status and "I have paid" reports; also serves the pages of courses added in the dashboard |
 | `/api/payments/flutterwave` | POST | Flutterwave webhook (a rewrite to `/api/academy`) |
@@ -88,6 +89,17 @@ Run the Postgres integration test against any scratch database with `TEST_DATABA
 - **Income** is course fees marked paid, in the month they were paid. A refund takes the fee out of that month again. Payments for projects and care plans are not recorded on the website, so they are not in it.
 - **Customers** are requests marked Won and students who paid. A request counts in the month it was sent, because the date it was won is not stored.
 - **Pages:** a form on a service, city or course page counts for that page. For the contact, project and booking pages it counts for the page of ours that led there (`came_from`, from the browser's own referrer: no cookies). Older requests have no such page and count for the form page itself.
+
+## Visitors
+
+`/admin/visitors/` shows who visits the website and the academy: how many each day, here now, which pages, where they came from, country, device, and the latest visitors with the pages they opened. It reads `/api/admin/export?view=visitors`; the code is `api/_lib/visits.py`.
+
+- `assets/site.js` reports each opened page to `/api/visits`. No cookie is set and no IP address is kept. A visitor is a code made from the IP address and browser that changes each day (Kigali time), so somebody who comes back tomorrow counts again.
+- Not counted: signed-in admins, robots, people who chose Decline on the cookie banner, browsers that send Global Privacy Control, and error pages. Blockers can hide some visits too, so the real number is a little higher.
+- The academy counts for itself in its table `portal_visits`, which the website only reads.
+- At most 3,000 pages a day are kept, 300 for one visitor. The scheduled job deletes visits after 90 days.
+- To see which post or message brings people, add `?utm_source=name` to the link you share.
+- The privacy page describes all this. Change both together.
 
 ## Tickets
 

@@ -153,6 +153,17 @@
     });
     document.body.appendChild(b); document.body.classList.add('has-consent');
   })();
+  // ---- our own count of visits (api/_lib/visits.py): no cookie, nothing stored here, and not after Decline
+  (function () {
+    var no = null, source = '';
+    try { no = localStorage.getItem('zc-analytics-consent-2') || localStorage.getItem('zc-analytics-consent'); } catch (e) {}
+    if (no === 'no' || navigator.globalPrivacyControl || navigator.webdriver || $('.notfound')) return;
+    try { var ref = new URL(document.referrer); if (ref.origin !== location.origin) source = ref.hostname; } catch (e) {}
+    source = new URLSearchParams(location.search).get('utm_source') || source;
+    fetch('/api/visits', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: location.pathname, lang: document.documentElement.lang, source: source }) }).catch(function () {});
+  })();
+
   // ---- floating "Book a free call" button, above the WhatsApp one, on every page except the booking page
   (function () {
     var wa = $('.wa-float'), lang = document.documentElement.lang || 'en';

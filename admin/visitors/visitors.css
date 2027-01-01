@@ -1,0 +1,17 @@
+  /* On top of reports.css */
+  .vis-filters{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; } .vis-filters .btn{ margin-left:auto; }
+  .seg{ display:inline-flex; padding:3px; border:1px solid var(--line-2); border-radius:10px; background:var(--panel); } .seg button{ padding:7px 13px; border:0; border-radius:7px; background:none; font-size:.84rem; font-weight:600; color:var(--soft); } .seg button:hover{ color:var(--head); } .seg .on{ background:var(--blue); color:#fff; } .seg .on:hover{ color:#fff; }
+  #report[aria-busy]{ opacity:.6; } .panel h2{ font-size:1rem; } .rep-charts .tile{ padding:18px 20px; } .rep-charts .tile .sub{ min-height:0; margin:0; }
+  .vis-chart{ padding:18px 20px 12px; margin-bottom:18px; } .vis-chart .cols{ height:170px; margin-top:34px; gap:2px; }
+  .col{ position:relative; flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; justify-content:center; border-radius:6px 6px 0 0; } .col:hover{ background:var(--blue-soft); } .cols .col i{ max-width:34px; } .cols .col small{ white-space:nowrap; } .cols .col:first-child small{ left:0; transform:none; }
+  .col:hover .tip,.col:focus-visible .tip{ display:block; } .cols .tip.first{ left:0; transform:none; } .cols .tip.last{ left:auto; right:0; transform:none; }
+  .vis-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:18px; } .vis-list{ padding:18px 20px; } .vis-list ul,.vis-recent ul{ list-style:none; margin:10px 0 0; padding:0; }
+  .vis-list li{ padding:6px 0; } .vis-list li div{ display:flex; gap:14px; justify-content:space-between; font-size:.9rem; } .vis-list li span{ min-width:0; overflow-wrap:anywhere; } .vis-list li b{ color:var(--head); font-variant-numeric:tabular-nums; } .vis-list li > i{ display:block; height:4px; margin-top:5px; border-radius:2px; background:var(--blue); }
+  .vis-list em{ margin-left:8px; font-style:normal; font-size:.72rem; color:var(--soft); }
+  .vis-recent{ padding:18px 0 0; margin-bottom:14px; } .vis-recent > h2,.vis-recent > .sub{ padding:0 20px; } .vis-recent > .sub:last-child{ padding-bottom:18px; }
+  .visit{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) 80px 80px 120px; gap:14px; align-items:center; width:100%; padding:11px 20px; border:0; border-top:1px solid var(--line); background:none; text-align:left; font-size:.86rem; color:var(--soft); } .visit:hover{ background:var(--blue-soft); } .visit:focus-visible{ outline-offset:-3px; }
+  .visit .vis-who b{ display:block; color:var(--head); font-size:.92rem; } .visit > span{ min-width:0; overflow-wrap:anywhere; } .visit .at{ text-align:right; } .visit .live{ color:var(--won); font-weight:700; }
+  .vis-facts{ display:grid; grid-template-columns:auto 1fr; gap:8px 18px; margin:0 0 22px; font-size:.9rem; } .vis-facts dt{ color:var(--soft); } .vis-facts dd{ margin:0; color:var(--head); font-weight:600; }
+  .trail{ list-style:none; margin:10px 0 0; padding:0; } .trail li{ display:flex; gap:14px; padding:9px 0; border-top:1px solid var(--line); font-size:.9rem; overflow-wrap:anywhere; } .trail time{ flex:0 0 auto; color:var(--soft); font-variant-numeric:tabular-nums; } .vis-note{ max-width:90ch; }
+  @media (max-width:900px){ .vis-grid{ grid-template-columns:minmax(0,1fr); } .visit{ grid-template-columns:minmax(0,1fr) auto; gap:2px 14px; } .visit .site,.visit .n{ display:none; } .visit .from{ grid-row:2; } .visit .at{ grid-row:1; grid-column:2; } }
+  @media (max-width:600px){ .vis-filters .btn{ margin-left:0; } .cols .tip{ white-space:normal; width:190px; } }

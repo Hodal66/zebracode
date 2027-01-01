@@ -2027,5 +2027,11 @@
  "Pay the fee": "Payer les frais",
  "Please choose a course.": "Veuillez choisir une formation.",
  "Register for a course": "S’inscrire à une formation",
- "Send question": "Envoyer la question"
+ "Send question": "Envoyer la question",
+ "Last updated: 2027-01-01.": "Dernière mise à jour : 2027-01-01.",
+ "This website does not count you if you click Decline on the cookie banner. Neither website counts you if your browser sends the Global Privacy Control signal.": "Ce site ne vous compte pas si vous cliquez sur Refuser dans le bandeau des cookies. Aucun des deux sites ne vous compte si votre navigateur envoie le signal Global Privacy Control.",
+ "We also count visits ourselves, without cookies and without storing anything on your device. For each page you open we keep the page, the time, the website that led you to us, your country and city (estimated from your IP address), your type of device and your browser.": "Nous comptons aussi les visites nous-mêmes, sans cookies et sans rien enregistrer sur votre appareil. Pour chaque page ouverte, nous conservons la page, l’heure, le site web qui vous a conduit chez nous, votre pays et votre ville (estimés à partir de votre adresse IP), votre type d’appareil et votre navigateur.",
+ "We delete our own records of visits after 90 days. Backup copies can hold them for up to 30 days more.": "Nous supprimons nos propres données de visite après 90 jours. Les copies de sauvegarde peuvent les contenir jusqu’à 30 jours de plus.",
+ "We do not keep your IP address for this count. It is turned into a code that changes every day, so we cannot follow you from one day to the next.": "Nous ne conservons pas votre adresse IP pour ce comptage. Elle est transformée en un code qui change chaque jour, de sorte que nous ne pouvons pas vous suivre d’un jour à l’autre.",
+ "We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.": "Nous faisons de même sur notre plateforme d’apprentissage, academy.zebracode.app, où nous notons aussi si un étudiant est connecté, mais pas lequel."
 }

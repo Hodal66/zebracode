@@ -535,9 +535,14 @@ def privacy_page():
                        'Microsoft Clarity records how you use the site (pages viewed, clicks, scrolling and the type of device) so we can improve it. Text you type into our forms is hidden from these recordings.',
                        'Google Analytics measures visits: the pages you view, how you reached us, scrolling, downloads, clicks on links to other sites, use of our forms, your type of device and your approximate location.',
                        'Google’s tag may also detect an email address, phone number, name or postal address on our pages, including one you enter in a form. It turns these details into a hashed code before sending them, and Google can match that code with other data it holds.',
-                       '<p>Microsoft and Google handle this data under their own policies: <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">Microsoft Privacy Statement</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a></p>']],
+                       '<p>Microsoft and Google handle this data under their own policies: <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">Microsoft Privacy Statement</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a></p>',
+                       'We also count visits ourselves, without cookies and without storing anything on your device. For each page you open we keep the page, the time, the website that led you to us, your country and city (estimated from your IP address), your type of device and your browser.',
+                       'We do not keep your IP address for this count. It is turned into a code that changes every day, so we cannot follow you from one day to the next.',
+                       'We do the same on our learning platform, academy.zebracode.app, where we also note whether a student is signed in, but not which student.',
+                       'This website does not count you if you click Decline on the cookie banner. Neither website counts you if your browser sends the Global Privacy Control signal.']],
         ['How long we keep it', ['We keep enquiries for as long as needed to respond and manage the relationship, then delete or anonymise them. You can ask us to delete your data at any time.',
-                               'We keep newsletter addresses until you unsubscribe, and then only to make sure we do not write to you again. Addresses that are never confirmed are deleted after about 30 days.']],
+                               'We keep newsletter addresses until you unsubscribe, and then only to make sure we do not write to you again. Addresses that are never confirmed are deleted after about 30 days.',
+                               'We delete our own records of visits after 90 days. Backup copies can hold them for up to 30 days more.']],
         ['Your rights', ['You may ask to see, correct or delete the personal information we hold about you by emailing %s. We handle personal data in line with applicable Rwandan data protection law.' % mail]],
         ['Cookies', ['We use analytics cookies only if you click Accept on the cookie banner. If you decline, Microsoft Clarity, Google Tag Manager and Google Analytics do not load.',
                      'Google Analytics sets _ga and a second cookie that starts with _ga_. They tell visitors apart and last up to two years.',
@@ -545,7 +550,7 @@ def privacy_page():
                      'You can change your choice at any time with the Cookie settings link at the bottom of every page. Cookies that are already set stay until they expire or you clear them in your browser. Your browser also stores your choice so we do not ask again.',
                      'We do not show adverts on this site. Third-party content such as the video player may set its own technical cookies.']],
         ['Changes', ['We may update this policy and will change the date above when we do.']],
-    ], '2026-12-30')
+    ], '2027-01-01')
 
 
 def terms_page():

@@ -92,6 +92,9 @@ def monthly(now=None):
 
 
 def handle(req):
+    if req.query.get("view") == "visitors":
+        from . import visits
+        return visits.dashboard(req)
     if req.query.get("view") != "reports":
         return admin.export(req)
     ok, err = admin._authed(req)

@@ -102,6 +102,9 @@ def _from_link(req, action, token):
 
 
 def handle(req):
+    if req.query.get("do") == "visit":  # one function file for both, see visits.py
+        from . import visits
+        return visits.handle(req)
     action = next((a for a in ("confirm", "unsubscribe") if a in req.query), None)
     if action and req.method in ("GET", "HEAD", "POST"):
         return _from_link(req, action, req.query[action])
