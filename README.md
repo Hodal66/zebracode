@@ -44,6 +44,7 @@ Vercel runs the link check and the tests on every deploy (`buildCommand` in `ver
 ### Content
 
 - **Edit a service / course / project / article:** change its entry in `content/*.json`, rebuild, push. For an article's sharing image run `pip install fonttools brotli cairocffi pillow`, then `python3 scripts/make-og.py && python3 scripts/build.py`. Pages without an image fall back to `assets/og.png`.
+- **Change what Google shows for a service, course or article:** edit its `seoTitle` and `seoDesc` (articles use `desc`) in `content/*.json`; other pages have theirs in the `page(...)` call in `zebracode/pages.py`. Keep titles under 50 characters and descriptions under 158, and add the translations.
 - **Add a real testimonial:** add `{quote, name, role, company}` to `testimonials` in `zebracode/site.py`. The home page shows the testimonials section only when there is at least one. Only add feedback a client has approved.
 - **Add a product of our own:** use `"kind": "product"`. Set `"shot": true` when the preview in `assets/previews/` is a real screenshot.
 - **Change the picture at the top of a service, course or city page:** set its `"visual"` to a key of `SHOTS` in `zebracode/ui.py`. The screenshots are in `assets/previews/`; never show real customers in them.

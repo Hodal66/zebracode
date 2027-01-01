@@ -3,6 +3,8 @@
   {
    "slug": "website-development",
    "name": "Website Development",
+   "seoTitle": "Website Development in Rwanda",
+   "seoDesc": "Website development in Kigali, Rwanda: fast business websites and online stores that work well on phones and turn visitors into customers. Request a quote.",
    "icon": "globe",
    "visual": "shot-vuga",
    "short": "Fast, mobile-first websites and online stores that explain your business and turn visitors into enquiries.",
@@ -109,6 +111,8 @@
   {
    "slug": "mobile-app-development",
    "name": "Mobile App Development",
+   "seoTitle": "Mobile App Development in Kigali",
+   "seoDesc": "iOS and Android app development in Kigali, Rwanda. We plan, design, build and test your app, then guide you through publishing it to the app stores.",
    "icon": "phone",
    "visual": "shot-phones",
    "short": "iOS and Android apps, from first sketch to app-store launch.",
@@ -214,6 +218,8 @@
   {
    "slug": "web-application-development",
    "name": "Web Application Development",
+   "seoTitle": "Web Application Development in Rwanda",
+   "seoDesc": "Web application development in Kigali, Rwanda: dashboards, customer portals, booking systems and internal tools built around how your team works.",
    "icon": "layout",
    "visual": "shot-booking",
    "short": "Dashboards, portals and internal tools built around how your team actually works.",
@@ -320,6 +326,8 @@
   {
    "slug": "ui-ux-design",
    "name": "UI/UX Design",
+   "seoTitle": "UI/UX Design Services in Rwanda",
+   "seoDesc": "UI/UX design in Kigali, Rwanda for websites, apps and dashboards: user flows, wireframes, final screens and clickable prototypes ready for development.",
    "icon": "pen",
    "visual": "design",
    "short": "Interfaces designed around real users, tested before a line of code ships.",
@@ -426,6 +434,8 @@
   {
    "slug": "software-development",
    "name": "Software Development",
+   "seoTitle": "Custom Software Development in Rwanda",
+   "seoDesc": "Custom software development in Kigali, Rwanda: systems and APIs that follow your rules, connect the tools you already use and keep working as you grow.",
    "icon": "code",
    "visual": "shot-code",
    "short": "Custom systems and APIs for businesses whose needs outgrow off-the-shelf tools.",
@@ -531,6 +541,8 @@
   {
    "slug": "digital-marketing",
    "name": "Digital Marketing",
+   "seoTitle": "Digital Marketing Services in Rwanda",
+   "seoDesc": "Digital marketing in Kigali, Rwanda: clear positioning, content and campaigns that help the right customers find your business online and get in touch.",
    "icon": "megaphone",
    "visual": "growth",
    "short": "Positioning, content and campaigns that bring the right people to what you have built.",
@@ -634,6 +646,8 @@
   {
    "slug": "ai-training-monitoring",
    "name": "AI Training & Monitoring",
+   "seoTitle": "AI Training for Businesses in Rwanda",
+   "seoDesc": "AI training for teams in Kigali, Rwanda: learn which AI tools fit your work, how to use them safely and how to keep good habits, with ongoing support.",
    "icon": "cpu",
    "visual": "ai",
    "short": "Practical AI adoption for teams: tools, workflows and ongoing support.",
@@ -737,6 +751,8 @@
   {
    "slug": "technology-training",
    "name": "Technology Training",
+   "seoTitle": "Technology Training in Kigali, Rwanda",
+   "seoDesc": "Technology training in Kigali, Rwanda: practical courses in web and app development, design and digital skills from the team that builds for clients.",
    "icon": "cap",
    "visual": "learn",
    "short": "Courses in development, design and digital skills, taught by people who ship.",
@@ -840,6 +856,8 @@
   {
    "slug": "flight-ticket-services",
    "name": "Flight Ticket Services",
+   "seoTitle": "Flight Ticket Booking Help in Kigali",
+   "seoDesc": "Flight ticket help in Kigali, Rwanda: we search and compare options for personal and business travel, send you a fair quote and help you book.",
    "icon": "plane",
    "visual": "travel",
    "short": "Ticket search and booking assistance for personal and business travel.",
@@ -943,6 +961,8 @@
   {
    "slug": "study-abroad-assistance",
    "name": "Study Abroad & Scholarship Assistance",
+   "seoTitle": "Study Abroad & Scholarship Help in Rwanda",
+   "seoDesc": "Study abroad from Rwanda: we search worldwide for schools and scholarships that fit your profile, then guide you through every application step.",
    "icon": "book",
    "visual": "abroad",
    "short": "We help students find schools and scholarships around the world, then apply with confidence.",
@@ -1054,6 +1074,8 @@
   {
    "slug": "visa-application-assistance",
    "name": "Visa Application Assistance",
+   "seoTitle": "Visa Application Help in Kigali, Rwanda",
+   "seoDesc": "Visa application help in Kigali, Rwanda: we explain the requirements, help you prepare your documents and guide you through each step of the form.",
    "icon": "doc",
    "visual": "visa",
    "short": "Guidance through visa requirements, documents and application steps, so you apply carefully and completely.",
@@ -1317,6 +1339,8 @@
   {
    "slug": "business-digitalization",
    "name": "Business Digitalization",
+   "seoTitle": "Business Digitalization in Rwanda",
+   "seoDesc": "Business digitalization in Kigali, Rwanda: replace paper, spreadsheets and manual routines with simple digital tools your team will actually use.",
    "icon": "flow",
    "visual": "shot-request",
    "short": "Moving paper-based operations onto tools that save time and reduce error.",

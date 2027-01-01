@@ -5,10 +5,11 @@ import datetime
 from .data import CATEGORIES, COURSES, KINDS, LOCAL, POSTS, PROJECTS, SERVICES, project_by_slug, service_by_slug
 from .site import LAUNCHED, SITE, wa
 from .templates import (GENERAL_WA, KIND_LABEL, SERVICE_OPTIONS, booking_form, contact_aside, course_card, course_form, crumb_schema, crumbs, cta_band,
-                        faq, faq_schema, head, inquiry_form, org_schema, page, project_card, service_card, steps, website_schema)
+                        faq, faq_schema, head, inquiry_form, og_for, org_schema, page, project_card, service_card, steps, website_schema)
 from .ui import WA_ICON, icon, visual
 from .util import enc, esc, trim_desc
 
+ORG_REF = {'@type': 'Organization', '@id': SITE['url'] + '/#organization', 'name': SITE['name'], 'url': SITE['url']}  # points at the full details on the home page
 SM = LAUNCHED['swiftmarket']  # False: SwiftMarket plans, sign-up and sections are left out; its project page in content/projects.json stays
 HAS_PRODUCTS = any(p['kind'] == 'product' for p in PROJECTS)
 NUM = {12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen'}
@@ -139,7 +140,7 @@ def home():
         + cta_band('Have an idea? Let’s turn it into something meaningful.', 'Tell us what you want to build. We’ll come back to you with honest next steps.',
                    ['/start-a-project/', 'Start a Project'], ['/contact/', 'Contact Our Team'], GENERAL_WA)
     )
-    return page('ZEBRACODE: Digital Products, Design & Technology, Kigali', 'ZEBRACODE is a Kigali-based technology company building websites, apps and software, with AI training, Academy courses, study-abroad and scholarship support.',
+    return page('Websites, Apps & Software in Kigali, Rwanda | ZEBRACODE', 'ZEBRACODE is a Kigali-based technology company building websites, apps and software, with AI training, Academy courses, study-abroad and scholarship support.',
                 '/', body, [org_schema(), website_schema(), faq_schema(GENERAL_FAQS)])
 
 
@@ -158,7 +159,7 @@ def services_index():
         + sec(head('In Rwanda', 'Popular with Rwandan businesses', 'Guides to the projects businesses in Kigali and across Rwanda ask us about most.')
               + '<div class="svc-grid">' + ''.join(local_card(l) for l in LOCAL) + '</div>', 'sec-soft') + '\n'
         + cta_band('Not sure which service you need?', 'Describe your goal and we will point you to the right starting point.', ['/contact/', 'Talk to us'], None, GENERAL_WA))
-    return page('Our Services', 'All %d ZEBRACODE services: web, app and software, UI/UX, marketing, training, flights, study abroad and scholarships, visas and more.' % len(SERVICES),
+    return page('Web, App & Software Services in Rwanda', 'All %d ZEBRACODE services: web, app and software, UI/UX, marketing, training, flights, study abroad and scholarships, visas and more.' % len(SERVICES),
                 '/services/', body, [crumb_schema(c)])
 
 
@@ -177,8 +178,8 @@ def service_page(s):
         examples_html = ('<div class="quote-empty">%s<div><h3>Published examples are on the way</h3><p>We have not published a case study for this service yet. '
                          'Send your requirements and we will explain how we would approach your project.</p></div>%s</div>' % (icon('spark'), btn('#request', 'Describe your project')))
     schema = [crumb_schema(c), faq_schema(s['faqs']),
-              {'@context': 'https://schema.org', '@type': 'Service', 'name': s['name'], 'description': s['short'],
-               'provider': {'@type': 'Organization', 'name': 'ZEBRACODE', 'url': SITE['url']}, 'areaServed': ['RW', 'Worldwide']}]
+              {'@context': 'https://schema.org', '@type': 'Service', 'name': s['name'], 'description': s['short'], 'url': '%s/services/%s/' % (SITE['url'], s['slug']),
+               'provider': ORG_REF, 'areaServed': ['RW', 'Worldwide']}]
     body = (
         phero(crumb=crumbs(c), tag='Service', title=s['name'], lead=s['lead'], actions=btn('#request', '%s %s' % (req_label, icon('arrow'))) + wa_btn(wa_msg), vis=visual(s['visual'])) + '\n'
         + sec('<div class="split"><div>' + head('The service', 'What %s means' % lname) + ''.join('<p>%s</p>' % esc(p) for p in s['meaning']) + '</div>\n'
@@ -194,7 +195,7 @@ def service_page(s):
         + head('Get started', req_label, 'Fill in the short form and we will reply %s. Pricing depends on your requirements, so describe what you need and we will confirm a quote.' % SITE['reply']) + '\n'
         + inquiry_form('svcForm', 'service', SERVICE_OPTIONS, s['name'], page_name='/services/%s/' % s['slug'], submit=req_label) + '</div>' + contact_aside(wa_msg) + '</div></div></section>\n'
         + sec(head('Related', 'You may also need') + '<div class="svc-grid three">' + ''.join(service_card(x) for x in near) + '</div>'))
-    return page(s['name'], trim_desc('%s %s' % (s['short'], s['lead'])), '/services/%s/' % s['slug'], body, schema)
+    return page(s.get('seoTitle') or s['name'], s.get('seoDesc') or trim_desc('%s %s' % (s['short'], s['lead'])), '/services/%s/' % s['slug'], body, schema)
 
 
 # ============================================================ WORK
@@ -214,7 +215,7 @@ def work_index():
               '<div class="legend">' + legend + '</div>\n'
               '<div class="proj-grid" id="projGrid">' + ''.join(project_card(p) for p in PROJECTS) + '</div><p class="empty-msg" id="emptyMsg" hidden>No projects in this category yet.</p>') + '\n'
         + cta_band('Want your project here next?', 'Tell us what you are building and we will help you plan it.', ['/start-a-project/', 'Start a Project'], ['/contact/', 'Contact us'], GENERAL_WA))
-    return page('Our Work', desc, '/work/', body, [crumb_schema(c)])
+    return page('Our Work: Products & Design Concepts', desc, '/work/', body, [crumb_schema(c)])
 
 
 def project_page(p):
@@ -289,7 +290,7 @@ def courses_index():
         + sec('<h2 class="sr-only">All courses</h2><div class="svc-grid" data-courses>' + ''.join(course_card(k) for k in COURSES) + '</div>') + '\n'
         + cta_band('Not sure which course to pick?', 'Tell us your goal and we will suggest a starting point.', ['/academy/?course=help#register', 'Ask us'], None,
                    'Hello ZEBRACODE, I am interested in ZEBRACODE Academy. Please help me choose a course.'))
-    return page('Academy Courses', 'All ZEBRACODE Academy courses: Web Development, Mobile App Development, UI/UX Design, Programming, Digital Marketing and AI for Business.',
+    return page('Technology Courses at Our Rwanda Academy', 'All ZEBRACODE Academy courses: Web Development, Mobile App Development, UI/UX Design, Programming, Digital Marketing and AI for Business.',
                 '/academy/courses/', body, [crumb_schema(c)], extra_js=ACADEMY_JS)
 
 
@@ -299,8 +300,8 @@ def course_page(k):
     others = [x for x in COURSES if x['slug'] != k['slug']][:3]
     suits = ([head('Who it is for', 'This course suits') + li(k['audience'], 'users')] if k['audience'] else []) + \
         ([head('Requirements', 'What you need') + li(k['requirements'])] if k['requirements'] else [])  # a dashboard course may have neither
-    schema = [crumb_schema(c), {'@context': 'https://schema.org', '@type': 'Course', 'name': k['name'], 'description': k['intro'],
-                                'provider': {'@type': 'Organization', 'name': 'ZEBRACODE', 'url': SITE['url']}}]
+    schema = [crumb_schema(c), {'@context': 'https://schema.org', '@type': 'Course', 'name': k['name'], 'description': k['intro'], 'url': '%s/academy/courses/%s/' % (SITE['url'], k['slug']),
+                                'provider': ORG_REF}]
     body = (
         phero(crumb=crumbs(c), tag='Academy · %s' % k['level'], title=esc(k['name']), lead=esc(k['intro']),
               actions=btn('#register', 'Register') + wa_btn(wa_msg, 'Ask on WhatsApp'), vis=visual(k.get('visual', 'learn'))) + '\n'
@@ -312,7 +313,7 @@ def course_page(k):
         + course_form(k)
         + '</div>' + contact_aside(wa_msg) + '</div></div></section>\n'
         + sec(head('More courses', 'Keep exploring') + '<div class="svc-grid three">' + ''.join(course_card(x) for x in others) + '</div>'))
-    return page('%s Course' % k['name'], trim_desc('%s %s' % (k['short'], k['intro'])), '/academy/courses/%s/' % k['slug'], body, schema, extra_js=ACADEMY_JS)
+    return page(k.get('seoTitle') or '%s Course' % k['name'], k.get('seoDesc') or trim_desc('%s %s' % (k['short'], k['intro'])), '/academy/courses/%s/' % k['slug'], body, schema, extra_js=ACADEMY_JS)
 
 
 # ============================================================ SWIFTMARKET + PRICING
@@ -393,7 +394,7 @@ def pricing_page():
         + sm + '\n'
         + sec(head('FAQ', 'Pricing questions', '', True) + faq(PRICING_FAQS), 'narrow') + '\n'
         + cta_band('Ready for a quote?', 'Tell us about your project and we will come back with a clear price.', ['/start-a-project/', 'Request a Quote'], None, 'Hello ZEBRACODE, I would like a quotation for my project.'))
-    return page('Pricing', desc, '/pricing/', body, [crumb_schema(c), faq_schema(PRICING_FAQS)])
+    return page('Website, App & Software Pricing in Rwanda', desc, '/pricing/', body, [crumb_schema(c), faq_schema(PRICING_FAQS)])
 
 
 # ============================================================ CARE PLANS
@@ -427,7 +428,7 @@ def care_plans_page():
         + inquiry_form('careForm', 'service', ['Website care plan'], 'Website care plan', select_label='Plan', msg_label='About your website',
                        msg_placeholder='Your website address and what you need help with…', optional=False, page_name='/care-plans/', submit='Send request')
         + '</div>' + contact_aside(wa_msg) + '</div></div></section>')
-    return page('Website Care Plans', 'Monthly website care plans from ZEBRACODE in Kigali: hosting, security updates, backups, content changes and support for your website.',
+    return page('Website Maintenance & Care Plans in Rwanda', 'Monthly website care plans from ZEBRACODE in Kigali: hosting, security updates, backups, content changes and support for your website.',
                 '/care-plans/', body, schema, extra_js='\n<script src="/assets/care-plans.js" defer></script>')
 
 
@@ -458,7 +459,7 @@ def about_page():
         + sec(head('How we work', 'Our approach') + steps(PROCESS6), 'sec-soft') + '\n'
         + sec(head('The team', 'Meet the people behind ZEBRACODE') + '<div class="team">' + team + '</div>') + '\n'
         + cta_band('Let’s work together', 'Tell us what you are planning. We would like to hear about it.', ['/start-a-project/', 'Start a Project'], ['/contact/', 'Contact us'], GENERAL_WA))
-    return page('About ZEBRACODE', 'ZEBRACODE is a Kigali-based company combining technology, creativity, education and digital business solutions. Meet the team and our approach.',
+    return page('About Us: Technology Company in Kigali', 'ZEBRACODE is a Kigali-based company combining technology, creativity, education and digital business solutions. Meet the team and our approach.',
                 '/about/', body, [crumb_schema(c), org_schema()])
 
 
@@ -469,7 +470,7 @@ def contact_page():
         '<section class="sec sec-contact"><div class="wrap"><div class="req-grid light"><div>' + head('Message us', 'Send us a message')
         + inquiry_form('ctForm', 'contact', SERVICE_OPTIONS, select_label='What are you interested in?', msg_label='Message', msg_placeholder='Tell us a bit about what you need…', page_name='/contact/', submit='Send message')
         + '</div>' + contact_aside(GENERAL_WA) + '</div></div></section>')
-    return page('Contact', 'Contact ZEBRACODE in Kigali, Rwanda by form, email, phone or WhatsApp. We reply within one business day.', '/contact/', body, [crumb_schema(c)])
+    return page('Contact Us in Kigali, Rwanda', 'Contact ZEBRACODE in Kigali, Rwanda by form, email, phone or WhatsApp. We reply within one business day.', '/contact/', body, [crumb_schema(c)])
 
 
 def call_page():
@@ -478,7 +479,7 @@ def call_page():
         phero(crumb=crumbs(c), tag='Free call', title='Book a free call with our team', lead='Choose a day and time that suits you. We call you for up to 30 minutes to hear what you need and suggest next steps.') + '\n'
         '<section class="sec sec-contact"><div class="wrap"><div class="req-grid light"><div>' + head('Free call', 'Choose a day and time') + booking_form()
         + '</div>' + contact_aside('Hello ZEBRACODE, I would like to book a free call.', call=False) + '</div></div></section>')
-    return page('Book a Free Call', 'Book a free call with ZEBRACODE in Kigali. Pick a day and time in the calendar and we call you by phone or WhatsApp to talk about your project.',
+    return page('Book a Free Call About Your Project', 'Book a free call with ZEBRACODE in Kigali. Pick a day and time in the calendar and we call you by phone or WhatsApp to talk about your project.',
                 '/book-a-call/', body, [crumb_schema(c)], extra_js='\n<script src="/assets/booking.js" defer></script>')
 
 
@@ -493,7 +494,7 @@ def start_page():
         + head('Optional', 'Want a starting estimate first?', 'Answer four quick questions. The result is an automatic estimate, not a quote. We confirm your final price after reviewing the details.') + '\n'
         '<div class="quote-panel"><div class="qtop"><strong id="stepLabel" aria-live="polite">Step 1 of 4</strong><div class="qsteps"><span class="active" data-s="1"></span><span data-s="2"></span><span data-s="3"></span><span data-s="4"></span></div></div>\n'
         '<div class="qbody" id="quoteBody" data-clarity-mask="true"></div><div class="qbottom"><button class="btn btn-ghost btn-sm" id="backBtn" type="button" style="visibility:hidden">Back</button><button class="btn btn-solid btn-sm" id="nextBtn" type="button">Continue</button></div></div></div></section>')
-    return page('Start a Project', 'Start a project with ZEBRACODE: send a short request or try the guided estimate. We reply within one business day.', '/start-a-project/', body, [crumb_schema(c)],
+    return page('Start a Project & Request a Quote', 'Start a project with ZEBRACODE: send a short request or try the guided estimate. We reply within one business day.', '/start-a-project/', body, [crumb_schema(c)],
                 extra_js='\n<script src="/assets/wizard.js" defer></script>')
 
 
@@ -613,15 +614,15 @@ def post_page(p):
         parts.append('<h2>%s</h2>%s%s' % (esc(s['h']), ''.join('<p>%s</p>' % esc(t) for t in s['p']), lst))
     sources = ('<h2>Sources</h2><ul>%s</ul>' % ''.join('<li><a href="%s" target="_blank" rel="noopener">%s</a></li>' % (esc(u), esc(t)) for t, u in p['sources'])) if p.get('sources') else ''
     schema = [crumb_schema(c), {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': p['title'], 'description': p['desc'], 'datePublished': p['date'], 'dateModified': p['date'],
-                                'mainEntityOfPage': '%s/insights/%s/' % (SITE['url'], p['slug']), 'image': SITE['url'] + '/assets/og.png', 'author': {'@id': SITE['url'] + '/#organization'},
-                                'publisher': {'@id': SITE['url'] + '/#organization'}, 'inLanguage': 'en'}]
+                                'mainEntityOfPage': '%s/insights/%s/' % (SITE['url'], p['slug']), 'image': SITE['url'] + og_for('/insights/%s/' % p['slug']), 'author': ORG_REF,
+                                'publisher': ORG_REF, 'inLanguage': 'en'}]
     related = sec(head('Related services', 'How we can help') + '<div class="svc-grid three">' + ''.join(service_card(x) for x in rel) + '</div>', 'sec-soft') if rel else ''
     body = (
         phero(crumb=crumbs(c), tag='Insights', title=esc(p['title']), lead=esc(p['intro'])) + '\n'
         '<section class="sec"><div class="wrap narrow prose"><p class="small">Published %s · %s min read · ZEBRACODE team</p>%s%s</div></section>\n' % (fmt_date(p['date']), p['readMins'], ''.join(parts), sources)
         + related + '\n'
         + cta_band('Ready to start your project?', 'Tell us about your business and we will reply within one business day.', ['/start-a-project/', 'Start a Project'], None, GENERAL_WA))
-    return page(p.get('seoTitle') or p['title'], p['desc'], '/insights/%s/' % p['slug'], body, schema)
+    return page(p.get('seoTitle') or p['title'], p['desc'], '/insights/%s/' % p['slug'], body, schema, published=p['date'])
 
 
 # ============================================================ RWANDA SEARCH PAGES
@@ -638,7 +639,7 @@ def local_page(l):
     else:
         extra = ''
     schema = [crumb_schema(c), faq_schema(l['faqs']),
-              {'@context': 'https://schema.org', '@type': 'Service', 'name': l['title'], 'description': l['desc'], 'serviceType': svc['name'], 'provider': {'@id': SITE['url'] + '/#organization'},
+              {'@context': 'https://schema.org', '@type': 'Service', 'name': l['title'], 'description': l['desc'], 'serviceType': svc['name'], 'url': '%s/%s/' % (SITE['url'], l['slug']), 'provider': ORG_REF,
                'areaServed': {'@type': 'Country', 'name': 'Rwanda'}}]
     body = (
         phero(crumb=crumbs(c), tag='Kigali, Rwanda', title=esc(l['h1']), lead=esc(l['lead']), actions=btn('#request', 'Get a quote %s' % icon('arrow')) + wa_btn(msg), vis=visual(l['visual'])) + '\n'

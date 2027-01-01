@@ -125,13 +125,14 @@ def og_for(path):
     return '/assets/og/%s.jpg' % slug if slug and os.path.exists(os.path.join(ROOT, 'assets', 'og', slug + '.jpg')) else '/assets/og.png'
 
 
-def page(title, desc, path, body, schema=None, og_image=None, noindex=False, extra_js=''):
+def page(title, desc, path, body, schema=None, og_image=None, noindex=False, extra_js='', published=None):
     """Full HTML document. `schema` is a list of JSON-LD objects."""
     schema = schema or []
     og_image = og_image or og_for(path)
     url = SITE['url'] + path
     full_title = title if path == '/' else '%s | ZEBRACODE' % title
-    robots = '\n<meta name="robots" content="noindex, nofollow">' if noindex else ''
+    robots = '\n<meta name="robots" content="%s">' % ('noindex, nofollow' if noindex else 'max-image-preview:large')
+    og_type = ('<meta property="og:type" content="article"><meta property="article:published_time" content="%s">' % published) if published else '<meta property="og:type" content="website">'
     return '\n'.join([
         '<!DOCTYPE html>',
         '<html lang="en"><head>',
@@ -143,7 +144,7 @@ def page(title, desc, path, body, schema=None, og_image=None, noindex=False, ext
         '<meta name="google-site-verification" content="M_IM5uffjgMgrqXKoi0KQrX3ksAGNDHcESJNI9i-YGY">',
         '<meta name="msvalidate.01" content="ABB4547507CB781AEF939D0A51545947">',
         '<meta name="p:domain_verify" content="f1bb937709b64bc98868f5c9ec34e21a"/>',
-        '<meta property="og:type" content="website"><meta property="og:site_name" content="ZEBRACODE"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s%s">'
+        og_type + '<meta property="og:site_name" content="ZEBRACODE"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s%s">'
         % (esc(full_title), esc(desc), url, SITE['url'], og_image),
         '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s%s">'
         % (esc(full_title), esc(desc), SITE['url'], og_image),
