@@ -51,7 +51,7 @@ window.ZA = (function () {
     else { i = el('input'); i.type = o.type || 'text'; if (o.type === 'number') { i.min = 1; i.step = 1; i.inputMode = 'numeric'; } if (o.type === 'password') i.autocomplete = 'new-password'; }
     i.id = id; i.name = o.name; if (o.max) i.maxLength = o.max; if (o.placeholder) i.placeholder = o.placeholder;
     if (o.value !== undefined && o.value !== null) i.value = o.value;
-    w.appendChild(i); var hp = el('p', 'help', o.help || ''); hp.id = id + '-h'; if (o.help) w.appendChild(hp);
+    w.appendChild(i); if (o.type === 'password' && window.ZEye) window.ZEye(i); var hp = el('p', 'help', o.help || ''); hp.id = id + '-h'; if (o.help) w.appendChild(hp);
     var e = el('span', 'field-err'); e.id = id + '-e'; e.setAttribute('role', 'alert'); w.appendChild(e); i.setAttribute('aria-describedby', id + '-e' + (o.help ? ' ' + id + '-h' : ''));
     w.input = i; w.help = hp; return w;
   }

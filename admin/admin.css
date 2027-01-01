@@ -24,6 +24,9 @@
   label{ display:block; font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--soft); margin:16px 0 6px; }
   input,select,textarea{ width:100%; background:var(--input); border:1.5px solid var(--line-2); border-radius:8px; padding:10px 12px; }
   input:focus,select:focus,textarea:focus{ border-color:var(--blue); outline:none; box-shadow:0 0 0 3px var(--blue-soft); }
+  .secret{ display:block; position:relative; } .secret input{ padding-right:48px; } .secret input::-ms-reveal{ display:none; }
+  .eye{ position:absolute; right:1px; top:50%; transform:translateY(-50%); width:42px; height:40px; padding:0; border:0; border-radius:8px; background:none; color:var(--soft); cursor:pointer; display:grid; place-items:center; } .eye:hover{ color:var(--text); }
+  .eye svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; } input[type=password]+.eye .slash{ display:none; }
   .msg{ min-height:1.3em; margin-top:12px; font-size:.85rem; color:var(--lost); }
 
   /* login */
